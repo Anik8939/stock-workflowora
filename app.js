@@ -1105,13 +1105,18 @@
   if (studioEmailEl) studioEmailEl.textContent = studioEmail;
   if (footerCopyEmailBtn) footerCopyEmailBtn.textContent = studioEmail;
 
+  const copyStudioEmailLabel = document.getElementById("copyStudioEmailLabel");
+
   function copyStudioEmail(btnEl) {
     const done = () => {
       showToast(`Email copied: ${studioEmail}`);
       if (btnEl && btnEl === copyStudioEmailBtn) {
-        const orig = btnEl.textContent;
-        btnEl.textContent = "Copied ✓";
-        setTimeout(() => { btnEl.textContent = orig; }, 2000);
+        btnEl.classList.add("copied");
+        if (copyStudioEmailLabel) copyStudioEmailLabel.textContent = "Copied ✓";
+        setTimeout(() => {
+          btnEl.classList.remove("copied");
+          if (copyStudioEmailLabel) copyStudioEmailLabel.textContent = "Copy";
+        }, 2000);
       }
     };
     if (navigator.clipboard && navigator.clipboard.writeText) {
