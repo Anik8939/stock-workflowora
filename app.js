@@ -1097,10 +1097,38 @@
   const mainLink = document.getElementById("mainSiteLink");
   if (mainLink && config.mainSiteUrl) mainLink.href = config.mainSiteUrl;
 
-  const customMailLink = document.getElementById("customRequestLink");
-  if (customMailLink && config.supportEmail) {
-    customMailLink.href = `mailto:${config.supportEmail}?subject=${encodeURIComponent("Bespoke 4K Animation / Studio Pack Inquiry — Workflowora Stock")}`;
+  const studioEmail = config.supportEmail || "stock@workflowora.com";
+  const studioEmailEl = document.getElementById("studioDirectEmail");
+  const copyStudioEmailBtn = document.getElementById("copyStudioEmailBtn");
+  const footerCopyEmailBtn = document.getElementById("footerCopyEmailBtn");
+
+  if (studioEmailEl) studioEmailEl.textContent = studioEmail;
+  if (footerCopyEmailBtn) footerCopyEmailBtn.textContent = studioEmail;
+
+  function copyStudioEmail(btnEl) {
+    const done = () => {
+      showToast(`Email copied: ${studioEmail}`);
+      if (btnEl && btnEl === copyStudioEmailBtn) {
+        const orig = btnEl.textContent;
+        btnEl.textContent = "Copied ✓";
+        setTimeout(() => { btnEl.textContent = orig; }, 2000);
+      }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(studioEmail).then(done).catch(() => showToast(studioEmail));
+    } else {
+      const ta = document.createElement("textarea");
+      ta.value = studioEmail;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      done();
+    }
   }
+
+  if (copyStudioEmailBtn) copyStudioEmailBtn.addEventListener("click", () => copyStudioEmail(copyStudioEmailBtn));
+  if (footerCopyEmailBtn) footerCopyEmailBtn.addEventListener("click", () => copyStudioEmail(footerCopyEmailBtn));
 
   function checkDeepLink() {
     const hash = window.location.hash || "";
