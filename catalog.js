@@ -8,6 +8,7 @@
  */
 
 window.SITE_CONFIG = {
+  web3formsKey: "951c0bb5-b8d5-49a7-a28f-7bbc017b3b32",
   brandName: "Workflowora Stock",
   tagline: "Curated 4K Motion Loops & High-Res AI Visuals",
   mainSiteUrl: "https://www.workflowora.com",
