@@ -27,7 +27,7 @@ window.STOCK_ASSETS = [
     badge: "4K MOTION",
     resolution: "3840 × 2160 (4K UHD)",
     format: "MP4 / MOV (Clean, No Watermark)",
-    fps: "30 FPS • Seamless Loop",
+    fps: "60 FPS • Seamless Loop",
     license: "Royalty-Free Commercial License",
     description:
       "Clean isometric 3D-style animation illustrating an underground geothermal heat pump system supplying renewable heating and cooling to a modern home. Ideal for explainer videos, sustainability presentations, YouTube documentaries, and client commercials.",
