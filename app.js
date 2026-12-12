@@ -4,9 +4,8 @@
   const config = window.SITE_CONFIG || {};
   const assets = Array.isArray(window.STOCK_ASSETS) ? window.STOCK_ASSETS : [];
 
-  // Fresh v4 storage key so old dark-mode preference never traps the user in dark mode!
-  const STORAGE_THEME = "wf_stock_theme_v4";
-  const STORAGE_SAVED = "wf_stock_saved_v4";
+  const STORAGE_SAVED = "wf_stock_saved_v5";
+  const STORAGE_MOOD = "wf_stock_mood_v5";
 
   let savedIds = [];
   try {
@@ -16,20 +15,227 @@
     savedIds = [];
   }
 
-  // Strictly default to serene Morning Sanctuary ("light") unless user explicitly toggles!
-  const savedTheme = localStorage.getItem(STORAGE_THEME);
   const state = {
     query: "",
     type: "all",
     category: "all",
     sort: "featured",
-    theme: savedTheme === "dark" ? "dark" : "light"
+    mood: localStorage.getItem(STORAGE_MOOD) || config.defaultAtmosphere || "dawn"
   };
 
-  // Cache extracted palettes per asset ID
   const paletteCache = {};
 
-  // DOM References
+  // =========================================================================
+  // 1. LIVING 60FPS WEBGL GOLDEN-HOUR & SILK-LIGHT HERO SHADER
+  //    (Falls back seamlessly to smooth CSS gradient if WebGL unavailable)
+  // =========================================================================
+  const MOODS = {
+    dawn: {
+      // Serene Golden Sunrise + Botanical Jade + Warm Champagne Silk
+      c1: [0.06, 0.28, 0.24],
+      c2: [0.14, 0.47, 0.42],
+      c3: [0.85, 0.65, 0.38],
+      c4: [0.97, 0.86, 0.70]
+    },
+    mist: {
+      // Tranquil Coastal Sky + Soft Alpine Turquoise + Morning Ivory
+      c1: [0.08, 0.25, 0.36],
+      c2: [0.16, 0.52, 0.58],
+      c3: [0.56, 0.80, 0.84],
+      c4: [0.94, 0.96, 0.94]
+    },
+    atelier: {
+      // Luxury Velvet Obsidian-Emerald + Burnished Gold Caustics
+      c1: [0.04, 0.08, 0.07],
+      c2: [0.07, 0.24, 0.20],
+      c3: [0.58, 0.42, 0.20],
+      c4: [0.90, 0.76, 0.50]
+    }
+  };
+
+  let targetColors = MOODS[state.mood] || MOODS.dawn;
+  let currentColors = {
+    c1: [...targetColors.c1],
+    c2: [...targetColors.c2],
+    c3: [...targetColors.c3],
+    c4: [...targetColors.c4]
+  };
+
+  function initHeroWebGL() {
+    const canvas = document.getElementById("heroCanvas");
+    if (!canvas) return;
+
+    const gl = canvas.getContext("webgl", { alpha: false, antialias: false, powerPreference: "low-power" });
+    if (!gl) {
+      canvas.style.background =
+        "radial-gradient(ellipse 80% 80% at 20% 15%, #e7c992, transparent 58%), linear-gradient(135deg, #0d4a3e 0%, #1b6b5c 55%, #b88940 100%)";
+      return;
+    }
+
+    const vsSrc = `
+      attribute vec2 aPos;
+      void main() { gl_Position = vec4(aPos, 0.0, 1.0); }
+    `;
+
+    const fsSrc = `
+      precision mediump float;
+      uniform vec2 uRes;
+      uniform float uTime;
+      uniform vec2 uMouse;
+      uniform vec3 uC1;
+      uniform vec3 uC2;
+      uniform vec3 uC3;
+      uniform vec3 uC4;
+
+      float hash(vec2 p) {
+        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+      }
+
+      float noise(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        float a = hash(i);
+        float b = hash(i + vec2(1.0, 0.0));
+        float c = hash(i + vec2(0.0, 1.0));
+        float d = hash(i + vec2(1.0, 1.0));
+        return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+      }
+
+      float fbm(vec2 p) {
+        float v = 0.0;
+        float amp = 0.5;
+        mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);
+        for (int i = 0; i < 4; i++) {
+          v += amp * noise(p);
+          p = rot * p * 2.02;
+          amp *= 0.5;
+        }
+        return v;
+      }
+
+      void main() {
+        vec2 uv = gl_FragCoord.xy / uRes.xy;
+        vec2 p = (gl_FragCoord.xy - 0.5 * uRes.xy) / min(uRes.x, uRes.y);
+
+        float t = uTime * 0.14;
+        vec2 mouseShift = (uMouse - 0.5) * 0.22;
+
+        // Silky domain-warped liquid light field
+        vec2 q = vec2(
+          fbm(p * 1.45 + vec2(t * 0.6, t * 0.35) + mouseShift),
+          fbm(p * 1.45 + vec2(4.2 - t * 0.4, 1.8 + t * 0.5))
+        );
+
+        vec2 r = vec2(
+          fbm(p * 1.6 + 2.4 * q + vec2(1.7, 9.2) + 0.22 * t),
+          fbm(p * 1.6 + 2.4 * q + vec2(8.3, 2.8) - 0.18 * t)
+        );
+
+        float f = fbm(p * 1.35 + 2.1 * r);
+
+        // Smooth sunlit horizon progression
+        vec3 col = mix(uC1, uC2, smoothstep(0.18, 0.68, f));
+        col = mix(col, uC3, smoothstep(0.35, 0.85, length(q) * 0.85 + uv.x * 0.25));
+        float sunBeam = smoothstep(0.56, 0.96, f * 0.65 + r.x * 0.45 + (1.0 - uv.y) * 0.18);
+        col = mix(col, uC4, sunBeam * 0.82);
+
+        // Subtle organic film grain eliminates banding on 4K displays
+        float grain = (hash(gl_FragCoord.xy + fract(uTime) * 100.0) - 0.5) * 0.022;
+        col += grain;
+
+        gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+      }
+    `;
+
+    function compile(type, src) {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      return s;
+    }
+
+    const prog = gl.createProgram();
+    gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
+    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+    gl.linkProgram(prog);
+    gl.useProgram(prog);
+
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, "aPos");
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+    const uRes = gl.getUniformLocation(prog, "uRes");
+    const uTime = gl.getUniformLocation(prog, "uTime");
+    const uMouse = gl.getUniformLocation(prog, "uMouse");
+    const uC1 = gl.getUniformLocation(prog, "uC1");
+    const uC2 = gl.getUniformLocation(prog, "uC2");
+    const uC3 = gl.getUniformLocation(prog, "uC3");
+    const uC4 = gl.getUniformLocation(prog, "uC4");
+
+    let mouseX = 0.5, mouseY = 0.5, curMX = 0.5, curMY = 0.5;
+    window.addEventListener("mousemove", (e) => {
+      mouseX = e.clientX / window.innerWidth;
+      mouseY = 1.0 - e.clientY / window.innerHeight;
+    }, { passive: true });
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      gl.viewport(0, 0, canvas.width, canvas.height);
+    }
+    resize();
+    window.addEventListener("resize", resize);
+
+    let start = performance.now();
+    const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function lerpVec(cur, tgt, k) {
+      for (let i = 0; i < 3; i++) cur[i] += (tgt[i] - cur[i]) * k;
+    }
+
+    function frame(now) {
+      // Smoothly transition atmosphere colors when user clicks Dawn / Mist / Atelier
+      lerpVec(currentColors.c1, targetColors.c1, 0.045);
+      lerpVec(currentColors.c2, targetColors.c2, 0.045);
+      lerpVec(currentColors.c3, targetColors.c3, 0.045);
+      lerpVec(currentColors.c4, targetColors.c4, 0.045);
+      curMX += (mouseX - curMX) * 0.03;
+      curMY += (mouseY - curMY) * 0.03;
+
+      const elapsed = reduceMotion ? 2.4 : (now - start) / 1000;
+      gl.uniform2f(uRes, canvas.width, canvas.height);
+      gl.uniform1f(uTime, elapsed);
+      gl.uniform2f(uMouse, curMX, curMY);
+      gl.uniform3fv(uC1, currentColors.c1);
+      gl.uniform3fv(uC2, currentColors.c2);
+      gl.uniform3fv(uC3, currentColors.c3);
+      gl.uniform3fv(uC4, currentColors.c4);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+      if (!reduceMotion) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function setMood(moodKey) {
+    if (!MOODS[moodKey]) return;
+    state.mood = moodKey;
+    targetColors = MOODS[moodKey];
+    localStorage.setItem(STORAGE_MOOD, moodKey);
+    document.querySelectorAll("[data-mood]").forEach((btn) => {
+      btn.classList.toggle("active", btn.getAttribute("data-mood") === moodKey);
+    });
+  }
+
+  // =========================================================================
+  // 2. DOM ELEMENTS & UTILITIES
+  // =========================================================================
   const gridEl = document.getElementById("assetGrid");
   const countEl = document.getElementById("resultCount");
   const searchInput = document.getElementById("searchInput");
@@ -43,7 +249,7 @@
   const filterTabs = document.querySelectorAll(".filter-tab");
   const navFilterLinks = document.querySelectorAll("[data-nav-type]");
   const quickTagBtns = document.querySelectorAll(".quick-tag");
-  const themeToggle = document.getElementById("themeToggle");
+  const bentoTiles = document.querySelectorAll(".bento-tile");
 
   const savedDrawerBtn = document.getElementById("savedDrawerBtn");
   const savedCountBadge = document.getElementById("savedCountBadge");
@@ -96,70 +302,54 @@
       <svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
         <defs>
           <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#e0f2fe"/>
-            <stop offset="50%" stop-color="#ecfdf5"/>
-            <stop offset="100%" stop-color="#ffedd5"/>
+            <stop offset="0%" stop-color="#f3efe7"/>
+            <stop offset="100%" stop-color="#e5ded0"/>
           </linearGradient>
         </defs>
         <rect width="960" height="540" fill="url(#g)"/>
-        <text x="50%" y="44%" fill="#0d9488" font-family="sans-serif" font-size="22" font-weight="700" text-anchor="middle">${safeBadge}</text>
-        <text x="50%" y="54%" fill="#12211c" font-family="sans-serif" font-size="24" font-weight="700" text-anchor="middle">${safeTitle}</text>
-        <text x="50%" y="64%" fill="#5a7068" font-family="sans-serif" font-size="15" text-anchor="middle">Upload watermarked preview to media/ folder</text>
+        <text x="50%" y="44%" fill="#0d4a3e" font-family="sans-serif" font-size="22" font-weight="700" text-anchor="middle">${safeBadge}</text>
+        <text x="50%" y="54%" fill="#141311" font-family="sans-serif" font-size="24" font-weight="700" text-anchor="middle">${safeTitle}</text>
       </svg>
     `.trim();
     return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
   }
 
-  // ---------- AUTO COLOR PALETTE EXTRACTOR (Canvas Sampling) ----------
+  // ---------- AUTO COLOR HARMONY EXTRACTOR ----------
   function extractPaletteFromImg(imgEl, assetId, onDone) {
     if (paletteCache[assetId]) {
       onDone(paletteCache[assetId]);
       return;
     }
-    const fallback = ["#0D9488", "#38BDF8", "#84A98C", "#D4A373", "#264653"];
+    const fallback = ["#0D4A3E", "#C89B54", "#84A98C", "#D4A373", "#3B3832"];
     try {
-      const canvas = document.createElement("canvas");
-      const size = 28;
-      canvas.width = size;
-      canvas.height = size;
-      const ctx = canvas.getContext("2d", { willReadFrequently: true });
-      ctx.drawImage(imgEl, 0, 0, size, size);
-      const data = ctx.getImageData(0, 0, size, size).data;
-
+      const c = document.createElement("canvas");
+      const sz = 28;
+      c.width = sz;
+      c.height = sz;
+      const ctx = c.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(imgEl, 0, 0, sz, sz);
+      const data = ctx.getImageData(0, 0, sz, sz).data;
       const buckets = {};
       for (let i = 0; i < data.length; i += 4) {
         const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
         if (a < 200) continue;
-        // Skip near-pure white or near-pure black for richer editorial swatches
         const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-        if (lum > 240 || lum < 18) continue;
-        const qr = Math.round(r / 32) * 32;
-        const qg = Math.round(g / 32) * 32;
-        const qb = Math.round(b / 32) * 32;
-        const key = `${Math.min(255, qr)},${Math.min(255, qg)},${Math.min(255, qb)}`;
-        buckets[key] = (buckets[key] || 0) + 1;
+        if (lum > 238 || lum < 20) continue;
+        const k = `${Math.min(255, Math.round(r / 32) * 32)},${Math.min(255, Math.round(g / 32) * 32)},${Math.min(255, Math.round(b / 32) * 32)}`;
+        buckets[k] = (buckets[k] || 0) + 1;
       }
-
-      const sorted = Object.entries(buckets)
-        .sort((a, b) => b[1] - a[1])
-        .map(([k]) => k.split(",").map(Number));
-
+      const sorted = Object.entries(buckets).sort((a, b) => b[1] - a[1]).map(([k]) => k.split(",").map(Number));
       const chosen = [];
       for (const rgb of sorted) {
         if (chosen.length >= 5) break;
-        const tooClose = chosen.some(
-          (c) => Math.hypot(c[0] - rgb[0], c[1] - rgb[1], c[2] - rgb[2]) < 52
-        );
-        if (!tooClose) chosen.push(rgb);
+        if (!chosen.some((c0) => Math.hypot(c0[0] - rgb[0], c0[1] - rgb[1], c0[2] - rgb[2]) < 52)) {
+          chosen.push(rgb);
+        }
       }
-
-      const hexList = chosen.map(
-        ([r, g, b]) =>
-          "#" + [r, g, b].map((v) => Math.max(0, Math.min(255, v)).toString(16).padStart(2, "0")).join("").toUpperCase()
-      );
-      const result = hexList.length >= 3 ? hexList : fallback;
-      paletteCache[assetId] = result;
-      onDone(result);
+      const hexList = chosen.map(([r, g, b]) => "#" + [r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("").toUpperCase());
+      const res = hexList.length >= 3 ? hexList : fallback;
+      paletteCache[assetId] = res;
+      onDone(res);
     } catch (e) {
       paletteCache[assetId] = fallback;
       onDone(fallback);
@@ -169,36 +359,19 @@
   function renderPaletteSwatches(container, colors) {
     if (!container) return;
     container.innerHTML = colors
-      .map(
-        (hex) =>
-          `<button class="swatch-dot" type="button" style="background:${hex}" data-copy-hex="${hex}" title="Copy color ${hex}" aria-label="Copy hex color ${hex}"></button>`
-      )
+      .map((hex) => `<button class="swatch-dot" type="button" style="background:${hex}" data-copy-hex="${hex}" title="Copy ${hex}" aria-label="Copy hex ${hex}"></button>`)
       .join("");
     container.querySelectorAll("[data-copy-hex]").forEach((btn) => {
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
         const hex = btn.getAttribute("data-copy-hex");
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(hex).then(() => showToast(`Color ${hex} copied!`)).catch(() => showToast(hex));
+          navigator.clipboard.writeText(hex).then(() => showToast(`Copied ${hex}`)).catch(() => showToast(hex));
         } else {
-          showToast(`Color: ${hex}`);
+          showToast(hex);
         }
       });
     });
-  }
-
-  // ---------- THEME ----------
-  function applyTheme(theme) {
-    state.theme = theme === "dark" ? "dark" : "light";
-    document.documentElement.setAttribute("data-theme", state.theme);
-    localStorage.setItem(STORAGE_THEME, state.theme);
-    if (themeToggle) {
-      themeToggle.title = state.theme === "dark" ? "Switch to Morning Light" : "Switch to Evening Studio";
-      themeToggle.innerHTML =
-        state.theme === "dark"
-          ? `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`
-          : `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
-    }
   }
 
   // ---------- POLAR CHECKOUT ----------
@@ -209,7 +382,7 @@
     }
     try {
       if (window.Polar && window.Polar.EmbedCheckout && typeof window.Polar.EmbedCheckout.create === "function") {
-        await window.Polar.EmbedCheckout.create(checkoutUrl, { theme: state.theme });
+        await window.Polar.EmbedCheckout.create(checkoutUrl, { theme: "light" });
         return;
       }
     } catch (err) {
@@ -248,14 +421,13 @@
     const savedAssets = assets.filter((a) => savedIds.includes(a.id));
     if (savedAssets.length === 0) {
       savedDrawerBody.innerHTML = `
-        <div style="text-align:center; padding: 52px 18px; color: var(--ink-muted);">
+        <div style="text-align:center; padding: 56px 18px; color: var(--ink-muted);">
           <p style="font-weight:700; color:var(--ink); margin-bottom:6px;">Your Lightbox is empty</p>
-          <p style="font-size:0.87rem;">Tap the heart button on any motion loop or AI visual to bookmark it for your project.</p>
+          <p style="font-size:0.87rem;">Bookmark favorite motion loops and AI visuals here for fast commercial licensing.</p>
         </div>
       `;
       return;
     }
-
     savedDrawerBody.innerHTML = savedAssets
       .map(
         (item) => `
@@ -265,9 +437,9 @@
             <strong>${escapeHtml(item.title)}</strong>
             <span>${formatPrice(item.price)} • ${escapeHtml(item.badge || item.type)}</span>
             <div class="saved-item-actions">
-              <button class="btn-accent" style="padding:6px 11px; font-size:0.76rem; box-shadow:none;" data-checkout="${escapeHtml(item.polarCheckoutUrl)}">Buy Now</button>
-              <button class="btn-soft" style="padding:6px 10px; font-size:0.76rem;" data-open-modal="${escapeHtml(item.id)}">Inspect</button>
-              <button class="btn-soft" style="padding:6px 9px; font-size:0.76rem;" data-unsave="${escapeHtml(item.id)}">✕</button>
+              <button class="btn-primary btn-primary-sm" data-checkout="${escapeHtml(item.polarCheckoutUrl)}">Buy</button>
+              <button class="btn-outline" style="padding:6px 11px; font-size:0.76rem;" data-open-modal="${escapeHtml(item.id)}">Inspect</button>
+              <button class="btn-outline" style="padding:6px 10px; font-size:0.76rem;" data-unsave="${escapeHtml(item.id)}">✕</button>
             </div>
           </div>
         </div>
@@ -281,10 +453,7 @@
     savedDrawerBody.querySelectorAll("[data-open-modal]").forEach((btn) =>
       btn.addEventListener("click", () => {
         const found = assets.find((a) => a.id === btn.getAttribute("data-open-modal"));
-        if (found) {
-          savedDrawer.classList.remove("open");
-          openDetailModal(found);
-        }
+        if (found) { savedDrawer.classList.remove("open"); openDetailModal(found); }
       })
     );
     savedDrawerBody.querySelectorAll("[data-unsave]").forEach((btn) =>
@@ -292,7 +461,7 @@
     );
   }
 
-  // ---------- COUNTS & CATEGORIES ----------
+  // ---------- COUNTS & FILTERING ----------
   function populateCountsAndCategories() {
     const cats = Array.from(new Set(assets.map((a) => a.category).filter(Boolean))).sort();
     categorySelect.innerHTML = `<option value="all">All Categories</option>`;
@@ -310,8 +479,7 @@
       bundle: assets.filter((a) => a.type === "bundle").length
     };
     document.querySelectorAll("[data-tab-count]").forEach((el) => {
-      const k = el.getAttribute("data-tab-count");
-      el.textContent = String(counts[k] ?? 0);
+      el.textContent = String(counts[el.getAttribute("data-tab-count")] ?? 0);
     });
   }
 
@@ -321,55 +489,35 @@
       if (state.type !== "all" && item.type !== state.type) return false;
       if (state.category !== "all" && item.category !== state.category) return false;
       if (q) {
-        const hay = [
-          item.title,
-          item.category,
-          item.description,
-          item.resolution,
-          item.format,
-          ...(item.tags || [])
-        ]
-          .join(" ")
-          .toLowerCase();
+        const hay = [item.title, item.category, item.description, item.resolution, item.format, ...(item.tags || [])].join(" ").toLowerCase();
         return hay.includes(q);
       }
       return true;
     });
-
     if (state.sort === "price-asc") list.sort((a, b) => Number(a.price) - Number(b.price));
     else if (state.sort === "price-desc") list.sort((a, b) => Number(b.price) - Number(a.price));
     else if (state.sort === "newest") list.sort((a, b) => String(b.addedDate || "").localeCompare(String(a.addedDate || "")));
     else list.sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
-
     return list;
   }
 
-  // ---------- LIVE AUTOCOMPLETE SUGGESTIONS ----------
   function renderSuggestions(query) {
     if (!suggestionsEl) return;
     const q = query.trim().toLowerCase();
-    if (!q) {
-      suggestionsEl.classList.remove("open");
-      return;
-    }
-    const matches = assets
-      .filter((item) => {
-        const hay = [item.title, item.category, ...(item.tags || [])].join(" ").toLowerCase();
-        return hay.includes(q);
-      })
-      .slice(0, 5);
-
-    if (matches.length === 0) {
-      suggestionsEl.classList.remove("open");
-      return;
-    }
+    if (!q) { suggestionsEl.classList.remove("open"); return; }
+    const matches = assets.filter((item) => [item.title, item.category, ...(item.tags || [])].join(" ").toLowerCase().includes(q)).slice(0, 5);
+    if (matches.length === 0) { suggestionsEl.classList.remove("open"); return; }
 
     suggestionsEl.innerHTML = matches
       .map(
         (m) => `
         <button class="suggestion-item" type="button" data-suggest-id="${escapeHtml(m.id)}">
-          <span>${escapeHtml(m.title)}</span>
-          <span class="suggestion-meta">${escapeHtml(m.badge || m.type)} • ${formatPrice(m.price)}</span>
+          <img class="suggestion-thumb" src="${escapeHtml(encodeURI(m.thumbnail))}" alt="" />
+          <span class="suggestion-text">
+            <strong>${escapeHtml(m.title)}</strong>
+            <span>${escapeHtml(m.category)} • ${escapeHtml(m.resolution)}</span>
+          </span>
+          <span class="suggestion-price">${formatPrice(m.price)}</span>
         </button>
       `
       )
@@ -382,7 +530,6 @@
         if (found) openDetailModal(found);
       });
     });
-
     suggestionsEl.classList.add("open");
   }
 
@@ -401,20 +548,19 @@
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(url).then(() => showToast("Direct asset link copied!")).catch(() => showToast(url));
     } else {
-      showToast("Link: " + url);
+      showToast(url);
     }
   }
 
-  // ---------- RENDERERS ----------
-  function renderSpotlightCard(item) {
+  // ---------- GALLERY RENDERERS ----------
+  function renderMonographCard(item) {
     const isVideo = item.type === "video" && Boolean(item.previewVideo);
     const saved = isSaved(item.id);
-    const badgeClass = item.type === "video" ? "badge-video" : item.type === "bundle" ? "badge-bundle" : "badge-image";
-    const badgeLabel = item.badge || (item.type === "video" ? "4K VIDEO" : "AI VISUAL");
+    const badgeLabel = item.badge || (item.type === "video" ? "4K MOTION" : "STUDIO VISUAL");
 
     return `
-      <article class="spotlight-card hover-video-card" data-id="${escapeHtml(item.id)}">
-        <div class="spotlight-media scrub-zone" data-open-modal="${escapeHtml(item.id)}" oncontextmenu="return false;">
+      <article class="monograph-card hover-video-card" data-id="${escapeHtml(item.id)}">
+        <div class="monograph-media scrub-zone" data-open-modal="${escapeHtml(item.id)}" oncontextmenu="return false;">
           <img
             class="media-thumb"
             src="${escapeHtml(encodeURI(item.thumbnail))}"
@@ -436,7 +582,7 @@
               : ""
           }
           <div class="media-top-row">
-            <span class="badge-type ${badgeClass}">${escapeHtml(badgeLabel)}</span>
+            <span class="badge-type">${escapeHtml(badgeLabel)}</span>
             <div class="media-float-actions">
               <button class="float-icon-btn ${saved ? "saved" : ""}" type="button" data-save="${escapeHtml(item.id)}" title="Save to Lightbox">${heartSvg(saved)}</button>
               <button class="float-icon-btn" type="button" data-share="${escapeHtml(item.id)}" title="Copy Direct Link">${shareSvg()}</button>
@@ -444,31 +590,31 @@
           </div>
         </div>
 
-        <div class="spotlight-body">
-          <span class="release-pill">✦ Featured Release • ${escapeHtml(item.category)}</span>
-          <h2 class="spotlight-title" data-open-modal="${escapeHtml(item.id)}">${escapeHtml(item.title)}</h2>
-          <p class="spotlight-desc">${escapeHtml(item.description)}</p>
+        <div class="monograph-body">
+          <div class="monograph-kicker"><span class="kicker-line"></span><span>${escapeHtml(item.category)}</span></div>
+          <h2 class="monograph-title" data-open-modal="${escapeHtml(item.id)}">${escapeHtml(item.title)}</h2>
+          <p class="monograph-desc">${escapeHtml(item.description)}</p>
 
           <div class="palette-row">
-            <span class="palette-label">Color Harmony:</span>
+            <span class="palette-label">Color Harmony</span>
             <div class="palette-swatches" data-palette-for="${escapeHtml(item.id)}"></div>
           </div>
 
-          <div class="spec-grid-2">
+          <div class="spec-table">
             <div class="spec-cell"><span>Resolution</span><strong>${escapeHtml(item.resolution)}</strong></div>
             <div class="spec-cell"><span>Motion Spec</span><strong>${escapeHtml(item.fps || item.format)}</strong></div>
-            <div class="spec-cell"><span>Delivery</span><strong>Clean Master (Zero Watermark)</strong></div>
-            <div class="spec-cell"><span>License</span><strong>Lifetime Commercial</strong></div>
+            <div class="spec-cell"><span>Master Delivery</span><strong>Clean (Zero Watermark)</strong></div>
+            <div class="spec-cell"><span>Rights</span><strong>Lifetime Commercial</strong></div>
           </div>
 
-          <div class="card-footer">
+          <div class="cta-row">
             <div class="price-wrap">
               <span class="price-val">${formatPrice(item.price)}</span>
-              <span class="price-note">✓ Royalty-Free License Included</span>
+              <span class="price-sub">Royalty-Free License Included</span>
             </div>
-            <div class="card-btns">
-              <button class="btn-soft" type="button" data-open-modal="${escapeHtml(item.id)}">Studio Inspector</button>
-              <button class="btn-accent" type="button" data-checkout="${escapeHtml(item.polarCheckoutUrl)}">Buy &amp; Download</button>
+            <div class="cta-buttons">
+              <button class="btn-outline" type="button" data-open-modal="${escapeHtml(item.id)}">Studio Inspector</button>
+              <button class="btn-primary" type="button" data-checkout="${escapeHtml(item.polarCheckoutUrl)}">License &amp; Download</button>
             </div>
           </div>
         </div>
@@ -479,8 +625,7 @@
   function renderGridCard(item) {
     const isVideo = item.type === "video" && Boolean(item.previewVideo);
     const saved = isSaved(item.id);
-    const badgeClass = item.type === "video" ? "badge-video" : item.type === "bundle" ? "badge-bundle" : "badge-image";
-    const badgeLabel = item.badge || (item.type === "video" ? "4K VIDEO" : "AI VISUAL");
+    const badgeLabel = item.badge || (item.type === "video" ? "4K MOTION" : "STUDIO VISUAL");
 
     return `
       <article class="asset-card hover-video-card" data-id="${escapeHtml(item.id)}">
@@ -501,13 +646,13 @@
               ? `<video class="media-video" muted loop playsinline preload="none" disablePictureInPicture controlsList="nodownload"
                   data-src="${escapeHtml(encodeURI(item.previewVideo))}"
                   data-fallback="${escapeHtml(encodeURI(item.previewVideoFallback || ""))}"></video>
-                <div class="play-pill">▶ Hover to scrub</div>
+                <div class="play-pill">▶ Hover</div>
                 <div class="scrub-time-pill">0:00</div>
                 <div class="scrub-bar"><div class="scrub-fill"></div></div>`
               : ""
           }
           <div class="media-top-row">
-            <span class="badge-type ${badgeClass}">${escapeHtml(badgeLabel)}</span>
+            <span class="badge-type">${escapeHtml(badgeLabel)}</span>
             <div class="media-float-actions">
               <button class="float-icon-btn ${saved ? "saved" : ""}" type="button" data-save="${escapeHtml(item.id)}" title="Save to Lightbox">${heartSvg(saved)}</button>
               <button class="float-icon-btn" type="button" data-share="${escapeHtml(item.id)}" title="Copy Direct Link">${shareSvg()}</button>
@@ -515,24 +660,14 @@
           </div>
         </div>
 
-        <div class="card-body">
-          <div class="card-cat">${escapeHtml(item.category)}</div>
-          <h3 class="card-title" data-open-modal="${escapeHtml(item.id)}">${escapeHtml(item.title)}</h3>
-          <div class="card-meta">${escapeHtml(item.resolution)} • ${escapeHtml(item.fps || item.format)}</div>
-
-          <div class="palette-row" style="margin-top:2px;">
-            <div class="palette-swatches" data-palette-for="${escapeHtml(item.id)}"></div>
+        <div class="card-caption">
+          <div class="card-caption-left">
+            <h3 class="card-title" data-open-modal="${escapeHtml(item.id)}">${escapeHtml(item.title)}</h3>
+            <div class="card-meta">${escapeHtml(item.category)} • ${escapeHtml(item.resolution)}</div>
           </div>
-
-          <div class="card-footer">
-            <div class="price-wrap">
-              <span class="price-val">${formatPrice(item.price)}</span>
-              <span class="price-note">Commercial License</span>
-            </div>
-            <div class="card-btns">
-              <button class="btn-soft" type="button" data-open-modal="${escapeHtml(item.id)}">Inspect</button>
-              <button class="btn-accent" type="button" data-checkout="${escapeHtml(item.polarCheckoutUrl)}">Buy Now</button>
-            </div>
+          <div class="card-caption-right">
+            <span class="price-val" style="font-size:1.12rem;">${formatPrice(item.price)}</span>
+            <button class="btn-primary btn-primary-sm" type="button" data-checkout="${escapeHtml(item.polarCheckoutUrl)}">Buy</button>
           </div>
         </div>
       </article>
@@ -541,14 +676,14 @@
 
   function renderGrid() {
     const filtered = getFilteredAssets();
-    countEl.textContent = `${filtered.length} ${filtered.length === 1 ? "asset" : "assets"}`;
+    countEl.textContent = `${filtered.length} ${filtered.length === 1 ? "release" : "releases"}`;
 
     if (filtered.length === 0) {
       gridEl.innerHTML = `
         <div class="empty-state">
-          <h3>No matching visuals found</h3>
-          <p>Try another search phrase or reset your filters to explore the full studio library.</p>
-          <button class="btn-accent" id="resetFiltersBtn" type="button">Show All Assets</button>
+          <h3>New works arriving in this collection soon</h3>
+          <p>No assets match your current filter yet. Reset filters to view all published studio masters.</p>
+          <button class="btn-primary" id="resetFiltersBtn" type="button">Explore All Releases</button>
         </div>
       `;
       const btn = document.getElementById("resetFiltersBtn");
@@ -556,24 +691,19 @@
       return;
     }
 
-    gridEl.innerHTML = filtered.length === 1 ? renderSpotlightCard(filtered[0]) : filtered.map(renderGridCard).join("");
+    gridEl.innerHTML = filtered.length === 1 ? renderMonographCard(filtered[0]) : filtered.map(renderGridCard).join("");
     attachCardBehaviors();
   }
 
   function attachCardBehaviors() {
-    // Thumbnail error fallback + Auto-Extract Real Color Harmony Swatches
     gridEl.querySelectorAll(".media-thumb").forEach((img) => {
       const assetId = img.getAttribute("data-asset-id");
       const onLoaded = () => {
         const target = gridEl.querySelector(`[data-palette-for="${assetId}"]`);
         if (target) extractPaletteFromImg(img, assetId, (colors) => renderPaletteSwatches(target, colors));
       };
-
-      if (img.complete && img.naturalWidth > 0) {
-        onLoaded();
-      } else {
-        img.addEventListener("load", onLoaded);
-      }
+      if (img.complete && img.naturalWidth > 0) onLoaded();
+      else img.addEventListener("load", onLoaded);
 
       img.addEventListener("error", () => {
         const fb = img.getAttribute("data-fallback");
@@ -587,7 +717,6 @@
       });
     });
 
-    // Interactive Hover Playback + Smooth Mouse-Scrub Timeline
     gridEl.querySelectorAll(".hover-video-card").forEach((card) => {
       const video = card.querySelector(".media-video");
       const scrubZone = card.querySelector(".scrub-zone");
@@ -614,18 +743,13 @@
       scrubZone.addEventListener("mouseenter", () => {
         if (!video.src) video.src = video.getAttribute("data-src");
         const p = video.play();
-        if (p && typeof p.then === "function") {
-          p.then(() => card.classList.add("is-playing")).catch(() => {});
-        }
+        if (p && typeof p.then === "function") p.then(() => card.classList.add("is-playing")).catch(() => {});
       });
 
-      // Mouse-scrubbing horizontally when holding Shift OR gliding near bottom edge
       scrubZone.addEventListener("mousemove", (e) => {
         if (!video.duration || !card.classList.contains("is-playing")) return;
         const rect = scrubZone.getBoundingClientRect();
-        const relY = (e.clientY - rect.top) / rect.height;
-        // Glide across bottom 28% of preview frame to scrub timeline interactively
-        if (relY > 0.72) {
+        if ((e.clientY - rect.top) / rect.height > 0.72) {
           const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
           video.currentTime = pct * video.duration;
           if (scrubFill) scrubFill.style.width = `${pct * 100}%`;
@@ -646,36 +770,22 @@
         if (asset) openDetailModal(asset);
       })
     );
-
     gridEl.querySelectorAll("[data-save]").forEach((btn) =>
-      btn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        toggleSaved(btn.getAttribute("data-save"));
-      })
+      btn.addEventListener("click", (e) => { e.stopPropagation(); toggleSaved(btn.getAttribute("data-save")); })
     );
-
     gridEl.querySelectorAll("[data-share]").forEach((btn) =>
-      btn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        copyShareLink(btn.getAttribute("data-share"));
-      })
+      btn.addEventListener("click", (e) => { e.stopPropagation(); copyShareLink(btn.getAttribute("data-share")); })
     );
-
     gridEl.querySelectorAll("[data-checkout]").forEach((btn) =>
-      btn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        openPolarCheckout(btn.getAttribute("data-checkout"));
-      })
+      btn.addEventListener("click", (e) => { e.stopPropagation(); openPolarCheckout(btn.getAttribute("data-checkout")); })
     );
   }
 
-  // ---------- STUDIO INSPECTOR MODAL (WITH 9:16 REELS CROP GUIDE + BG SWITCHER + SPEED) ----------
+  // ---------- STUDIO INSPECTOR MODAL (CROP TESTER + FRAME STEP + STAGE + PALETTE) ----------
   function openDetailModal(item) {
     const isVideo = item.type === "video" && Boolean(item.previewVideo);
     const saved = isSaved(item.id);
-    if (history.replaceState) {
-      history.replaceState(null, "", `#asset=${encodeURIComponent(item.id)}`);
-    }
+    if (history.replaceState) history.replaceState(null, "", `#asset=${encodeURIComponent(item.id)}`);
 
     const mediaHtml = isVideo
       ? `<video id="modalPreviewVideo" src="${escapeHtml(encodeURI(item.previewVideo))}" poster="${escapeHtml(encodeURI(item.thumbnail))}"
@@ -696,18 +806,16 @@
         <div class="studio-tools-bar">
           <div class="tool-group">
             <span>Framing:</span>
-            <button class="tool-chip active" type="button" data-crop="full">16:9 Full</button>
+            <button class="tool-chip active" type="button" data-crop="full">16:9</button>
             <button class="tool-chip" type="button" data-crop="9:16">9:16 Reels</button>
-            <button class="tool-chip" type="button" data-crop="1:1">1:1 Square</button>
+            <button class="tool-chip" type="button" data-crop="1:1">1:1</button>
           </div>
-
           <div class="tool-group">
             <span>Stage:</span>
-            <button class="tool-chip active" type="button" data-stage="stage-dark">Cinema</button>
-            <button class="tool-chip" type="button" data-stage="stage-light">Daylight</button>
+            <button class="tool-chip active" type="button" data-stage="stage-dark">Obsidian</button>
+            <button class="tool-chip" type="button" data-stage="stage-light">Ivory</button>
             <button class="tool-chip" type="button" data-stage="stage-grid">Grid</button>
           </div>
-
           ${
             isVideo
               ? `<div class="tool-group">
@@ -715,6 +823,8 @@
                   <button class="tool-chip" type="button" data-rate="0.5">0.5×</button>
                   <button class="tool-chip active" type="button" data-rate="1">1×</button>
                   <button class="tool-chip" type="button" data-rate="1.5">1.5×</button>
+                  <button class="tool-chip" type="button" id="stepBackBtn" title="Step back 1 frame">−1f</button>
+                  <button class="tool-chip" type="button" id="stepFwdBtn" title="Step forward 1 frame">+1f</button>
                 </div>`
               : ""
           }
@@ -722,12 +832,12 @@
       </div>
 
       <div class="modal-info">
-        <span class="card-cat">${escapeHtml(item.category)}</span>
+        <div class="monograph-kicker"><span class="kicker-line"></span><span>${escapeHtml(item.category)}</span></div>
         <h2>${escapeHtml(item.title)}</h2>
         <p class="modal-desc">${escapeHtml(item.description)}</p>
 
-        <div class="palette-row" style="margin-bottom: 14px;">
-          <span class="palette-label">Palette (click to copy):</span>
+        <div class="palette-row" style="margin-bottom: 16px;">
+          <span class="palette-label">Color Harmony</span>
           <div class="palette-swatches" id="modalPaletteSwatches"></div>
         </div>
 
@@ -735,7 +845,7 @@
           <div class="spec-row"><span class="spec-label">Asset ID</span><span class="spec-val">${escapeHtml(item.id.toUpperCase())}</span></div>
           <div class="spec-row"><span class="spec-label">Resolution</span><span class="spec-val">${escapeHtml(item.resolution)}</span></div>
           <div class="spec-row"><span class="spec-label">Master File</span><span class="spec-val">${escapeHtml(item.format)}</span></div>
-          <div class="spec-row"><span class="spec-label">Motion / Spec</span><span class="spec-val">${escapeHtml(item.fps || "Standard")}</span></div>
+          <div class="spec-row"><span class="spec-label">Specs</span><span class="spec-val">${escapeHtml(item.fps || "Standard")}</span></div>
           <div class="spec-row"><span class="spec-label">License</span><span class="spec-val">${escapeHtml(item.license)}</span></div>
         </div>
 
@@ -744,25 +854,23 @@
         </div>
 
         <div class="modal-cta-row">
-          <button class="btn-accent" id="modalBuyBtn" type="button">Buy Clean Master — ${formatPrice(item.price)}</button>
-          <button class="btn-soft" id="modalSaveBtn" type="button" title="Save to Lightbox">${heartSvg(saved)}</button>
-          <button class="btn-soft" id="modalShareBtn" type="button" title="Copy Direct Link">${shareSvg()}</button>
+          <button class="btn-primary" id="modalBuyBtn" type="button">License Clean Master — ${formatPrice(item.price)}</button>
+          <button class="btn-outline" id="modalSaveBtn" style="padding:0 15px;" type="button" title="Save to Lightbox">${heartSvg(saved)}</button>
+          <button class="btn-outline" id="modalShareBtn" style="padding:0 15px;" type="button" title="Copy Direct Link">${shareSvg()}</button>
         </div>
-        <div class="modal-secure">Watermarked preview only • Instant clean download via Polar (Cards, Apple Pay, Google Pay)</div>
+        <div class="modal-secure">Watermarked preview only • Instant clean delivery via Polar (Cards, Apple Pay, Google Pay)</div>
       </div>
     `;
 
-    // Populate modal color swatches
     const modalSwatches = document.getElementById("modalPaletteSwatches");
     if (paletteCache[item.id]) {
       renderPaletteSwatches(modalSwatches, paletteCache[item.id]);
     } else {
-      const tmpImg = new Image();
-      tmpImg.onload = () => extractPaletteFromImg(tmpImg, item.id, (c) => renderPaletteSwatches(modalSwatches, c));
-      tmpImg.src = encodeURI(item.thumbnail);
+      const tmp = new Image();
+      tmp.onload = () => extractPaletteFromImg(tmp, item.id, (c) => renderPaletteSwatches(modalSwatches, c));
+      tmp.src = encodeURI(item.thumbnail);
     }
 
-    // Framing Safe-Zone Controls (16:9 / 9:16 / 1:1)
     const cropOverlay = document.getElementById("cropGuideOverlay");
     const cropFrame = document.getElementById("cropFrame");
     const cropLabel = document.getElementById("cropFrameLabel");
@@ -771,9 +879,8 @@
         const mode = btn.getAttribute("data-crop");
         detailContent.querySelectorAll("[data-crop]").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
-        if (mode === "full") {
-          cropOverlay.classList.remove("active");
-        } else {
+        if (mode === "full") cropOverlay.classList.remove("active");
+        else {
           cropOverlay.classList.add("active");
           cropFrame.className = "crop-frame " + (mode === "9:16" ? "ratio-9-16" : "ratio-1-1");
           cropLabel.textContent = mode === "9:16" ? "9:16 Reels / Shorts Safe Zone" : "1:1 Square Feed Safe Zone";
@@ -781,26 +888,20 @@
       });
     });
 
-    // Stage Background Switcher (Cinema / Daylight / Grid)
     const stageBox = document.getElementById("modalStageBox");
     detailContent.querySelectorAll("[data-stage]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const st = btn.getAttribute("data-stage");
         detailContent.querySelectorAll("[data-stage]").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
-        stageBox.className = "modal-media-box " + st;
+        stageBox.className = "modal-media-box " + btn.getAttribute("data-stage");
       });
     });
 
-    // Video Speed & Fallback
     const mVid = document.getElementById("modalPreviewVideo");
     if (mVid) {
       if (item.previewVideoFallback) {
         mVid.addEventListener("error", () => {
-          if (!mVid.dataset.triedFb) {
-            mVid.dataset.triedFb = "1";
-            mVid.src = encodeURI(item.previewVideoFallback);
-          }
+          if (!mVid.dataset.triedFb) { mVid.dataset.triedFb = "1"; mVid.src = encodeURI(item.previewVideoFallback); }
         });
       }
       detailContent.querySelectorAll("[data-rate]").forEach((btn) => {
@@ -810,6 +911,10 @@
           btn.classList.add("active");
         });
       });
+      const backBtn = document.getElementById("stepBackBtn");
+      const fwdBtn = document.getElementById("stepFwdBtn");
+      if (backBtn) backBtn.addEventListener("click", () => { mVid.pause(); mVid.currentTime = Math.max(0, mVid.currentTime - 1 / 30); });
+      if (fwdBtn) fwdBtn.addEventListener("click", () => { mVid.pause(); mVid.currentTime = Math.min(mVid.duration || 999, mVid.currentTime + 1 / 30); });
     }
 
     document.getElementById("modalBuyBtn").addEventListener("click", () => openPolarCheckout(item.polarCheckoutUrl));
@@ -836,33 +941,33 @@
   const legalDocs = {
     license: () => `
       <h2>Royalty-Free Commercial License</h2>
-      <p>Every purchase on <strong>${escapeHtml(config.brandName)}</strong> grants you a worldwide, perpetual, non-exclusive commercial license to use the clean master asset across unlimited projects.</p>
+      <p>Every purchase on <strong>${escapeHtml(config.brandName)}</strong> grants a worldwide, perpetual, non-exclusive commercial license to use the clean master asset across unlimited projects.</p>
       <h3>Permitted Uses</h3>
       <ul>
-        <li>Monetized YouTube channels, documentaries, reels, client commercials, paid ads, apps, and websites.</li>
+        <li>Monetized YouTube channels, documentaries, reels, client commercials, paid social ads, apps, and websites.</li>
         <li>Full creative modification including cropping, color grading, compositing, looping, and speed adjustments.</li>
-        <li>Zero recurring fees or attribution required.</li>
+        <li>Zero ongoing royalties or attribution required.</li>
       </ul>
       <h3>Restrictions</h3>
       <ul>
-        <li>You may not resell, redistribute, sublicense, or upload the unmodified standalone file to another stock marketplace or free asset directory.</li>
+        <li>You may not resell, redistribute, sublicense, or upload the unmodified standalone file to another stock marketplace or free asset library.</li>
       </ul>
     `,
     refunds: () => `
       <h2>Terms &amp; Digital Refund Policy</h2>
       <p>All assets on <strong>${escapeHtml(config.brandName)}</strong> are instant-download digital products processed securely via Polar (Merchant of Record).</p>
-      <h3>Instant Clean Delivery</h3>
-      <p>Immediately upon completing checkout, you receive direct access to download the clean, unwatermarked full-resolution files along with an email receipt.</p>
+      <h3>Instant Delivery</h3>
+      <p>Right after checkout completes, you receive immediate access to download the clean, unwatermarked full-resolution files plus an email receipt.</p>
       <h3>Support &amp; Refunds</h3>
-      <p>Because digital files cannot be returned once downloaded, completed orders are generally final. If you experience a corrupted file, duplicate charge, or download issue, email <strong>${escapeHtml(config.supportEmail)}</strong> within 14 days for a prompt replacement or refund.</p>
+      <p>Because digital files cannot be returned once downloaded, completed orders are generally final. If you experience a corrupted file, duplicate charge, or download issue, email <strong>${escapeHtml(config.supportEmail)}</strong> within 14 days for an immediate replacement or refund.</p>
     `,
     privacy: () => `
       <h2>Privacy Policy</h2>
-      <p><strong>${escapeHtml(config.brandName)}</strong> does not collect or store credit card or banking information. All checkout processing, tax/VAT compliance, and private file fulfillment are handled by Polar.sh.</p>
+      <p><strong>${escapeHtml(config.brandName)}</strong> does not collect or store credit card details. All billing, sales tax/VAT compliance, and private file fulfillment are handled by Polar.sh.</p>
       <h3>Local Preferences</h3>
-      <p>Theme preferences and Lightbox bookmarks are stored strictly inside your own browser.</p>
+      <p>Hero atmosphere preferences and Lightbox bookmarks are stored strictly inside your own browser.</p>
       <h3>Contact</h3>
-      <p>For licensing inquiries or custom bulk packs, contact <strong>${escapeHtml(config.supportEmail)}</strong>.</p>
+      <p>Licensing inquiries or custom bulk packs: <strong>${escapeHtml(config.supportEmail)}</strong></p>
     `
   };
 
@@ -893,6 +998,7 @@
     if (searchSelect) searchSelect.value = newType;
     filterTabs.forEach((b) => b.classList.toggle("active", b.dataset.type === newType));
     navFilterLinks.forEach((l) => l.classList.toggle("active", l.dataset.navType === newType));
+    bentoTiles.forEach((t) => t.classList.toggle("active", t.dataset.bentoType === newType && !t.dataset.bentoSearch));
     renderGrid();
   }
 
@@ -901,11 +1007,27 @@
     state.sort = "featured";
     categorySelect.value = "all";
     sortSelect.value = "featured";
+    bentoTiles.forEach((t) => t.classList.remove("active"));
     syncSearchInputs("", false);
     syncTypeUI("all");
   }
 
-  if (themeToggle) themeToggle.addEventListener("click", () => applyTheme(state.theme === "dark" ? "light" : "dark"));
+  document.querySelectorAll("[data-mood]").forEach((btn) => {
+    btn.addEventListener("click", () => setMood(btn.getAttribute("data-mood")));
+  });
+
+  bentoTiles.forEach((tile) => {
+    tile.addEventListener("click", () => {
+      const bType = tile.getAttribute("data-bento-type") || "all";
+      const bSearch = tile.getAttribute("data-bento-search") || "";
+      bentoTiles.forEach((t) => t.classList.remove("active"));
+      tile.classList.add("active");
+      syncSearchInputs(bSearch, false);
+      syncTypeUI(bType);
+      document.getElementById("catalog").scrollIntoView({ behavior: "smooth" });
+    });
+  });
+
   if (searchInput) {
     searchInput.addEventListener("input", () => syncSearchInputs(searchInput.value, true));
     searchInput.addEventListener("focus", () => { if (searchInput.value.trim()) renderSuggestions(searchInput.value); });
@@ -924,9 +1046,7 @@
   if (sortSelect) sortSelect.addEventListener("change", () => { state.sort = sortSelect.value; renderGrid(); });
 
   document.addEventListener("click", (e) => {
-    if (suggestionsEl && !e.target.closest(".search-wrap")) {
-      suggestionsEl.classList.remove("open");
-    }
+    if (suggestionsEl && !e.target.closest(".search-wrap")) suggestionsEl.classList.remove("open");
   });
 
   filterTabs.forEach((b) => b.addEventListener("click", () => syncTypeUI(b.dataset.type)));
@@ -968,7 +1088,7 @@
   });
 
   window.addEventListener("scroll", () => {
-    document.body.classList.toggle("scrolled", window.scrollY > 340);
+    document.body.classList.toggle("scrolled", window.scrollY > 120);
   }, { passive: true });
 
   const yearEl = document.getElementById("footerYear");
@@ -979,7 +1099,7 @@
 
   const customMailLink = document.getElementById("customRequestLink");
   if (customMailLink && config.supportEmail) {
-    customMailLink.href = `mailto:${config.supportEmail}?subject=${encodeURIComponent("Custom 4K Asset / Bulk Pack Inquiry — Workflowora Stock")}`;
+    customMailLink.href = `mailto:${config.supportEmail}?subject=${encodeURIComponent("Bespoke 4K Animation / Studio Pack Inquiry — Workflowora Stock")}`;
   }
 
   function checkDeepLink() {
@@ -992,7 +1112,8 @@
   }
 
   // Boot
-  applyTheme(state.theme);
+  setMood(state.mood);
+  initHeroWebGL();
   populateCountsAndCategories();
   updateSavedBadge();
   renderGrid();

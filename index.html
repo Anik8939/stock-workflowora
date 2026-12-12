@@ -1,244 +1,284 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Workflowora Stock — Luminous 4K Motion Loops &amp; Studio AI Visuals</title>
-  <meta name="description" content="Discover serene, cinema-grade 4K motion loops and studio AI visuals with instant royalty-free commercial licensing and clean master downloads." />
+  <title>Workflowora Stock — Curated 4K Motion Cinema &amp; Studio Visuals</title>
+  <meta name="description" content="Explore sunlit, cinema-grade 4K motion loops, isometric explainers, and curated studio AI visuals with instant royalty-free commercial licensing." />
   <link rel="canonical" href="https://stock.workflowora.com/" />
-  <meta property="og:title" content="Workflowora Stock — Luminous 4K Motion Loops & Studio AI Visuals" />
-  <meta property="og:description" content="Curated 4K stock animations and high-resolution studio visuals with instant watermark-free downloads." />
+  <meta property="og:title" content="Workflowora Stock — Curated 4K Motion Cinema & Studio Visuals" />
+  <meta property="og:description" content="Curated 4K stock animations and studio visuals with instant clean master delivery." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://stock.workflowora.com/" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500;1,600&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 
   <!-- Official Polar Embedded Checkout -->
   <script src="https://cdn.jsdelivr.net/npm/@polar-sh/checkout@latest/dist/embed.global.js" defer data-auto-init></script>
 </head>
 <body>
-  <!-- SERENE STICKY NAVIGATION -->
+  <!-- FLOATING TRANSPARENT -> FROSTED ALABASTER NAVBAR -->
   <header class="navbar">
     <div class="container nav-inner">
       <a href="/" class="brand">
-        <span class="brand-mark" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+        <span class="brand-monogram" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none">
             <path d="M3.5 6.5L7.6 17.5H9.9L12 11.4L14.1 17.5H16.4L20.5 6.5H18L15.2 14.3L13 8H11L8.8 14.3L6 6.5H3.5Z" fill="#FFFFFF"/>
           </svg>
         </span>
-        <span>Workflowora</span>
-        <span class="brand-pill">Stock</span>
+        <span class="brand-name">Workflowora<span class="brand-word-stock">Stock</span></span>
       </a>
 
-      <nav class="nav-center" aria-label="Main Navigation">
+      <nav class="nav-links" aria-label="Primary Navigation">
         <a href="#catalog" class="nav-link active" data-nav-type="all">Explore</a>
-        <a href="#catalog" class="nav-link" data-nav-type="video">Motion Loops</a>
-        <a href="#catalog" class="nav-link" data-nav-type="image">AI Visuals</a>
+        <a href="#catalog" class="nav-link" data-nav-type="video">4K Motion</a>
+        <a href="#catalog" class="nav-link" data-nav-type="image">Studio Visuals</a>
         <a href="#catalog" class="nav-link" data-nav-type="bundle">Bundles</a>
-        <a href="#licensing" class="nav-link">Licensing</a>
+        <a href="#standard" class="nav-link">Licensing</a>
       </nav>
 
       <div class="nav-mini-search" role="search">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color:var(--accent)"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input id="miniSearchInput" type="text" placeholder="Filter studio library..." aria-label="Quick filter assets" />
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color:var(--ink-dim)"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="miniSearchInput" type="text" placeholder="Search studio library..." aria-label="Quick search" />
       </div>
 
       <div class="nav-actions">
-        <button id="savedDrawerBtn" class="icon-btn" type="button" title="Saved Lightbox">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-          <span class="saved-badge zero" id="savedCountBadge">0</span>
+        <button id="savedDrawerBtn" class="nav-pill-btn" type="button" title="Saved Lightbox">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <span class="hide-xs">Lightbox</span>
+          <span class="saved-count zero" id="savedCountBadge">0</span>
         </button>
-        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle Theme"></button>
-        <a id="mainSiteLink" href="https://www.workflowora.com" target="_blank" rel="noopener" class="btn-nav-cta">
+        <a id="mainSiteLink" href="https://www.workflowora.com" target="_blank" rel="noopener" class="nav-solid-btn">
           <span class="hide-xs">Workflowora</span> ↗
         </a>
       </div>
     </div>
   </header>
 
-  <!-- LUMINOUS MORNING SANCTUARY HERO -->
+  <!-- LIVING 60FPS WEBGL GOLDEN-HOUR SANCTUARY HERO -->
   <section class="hero">
-    <div class="aurora-layer" aria-hidden="true">
-      <div class="aurora-orb orb-sun"></div>
-      <div class="aurora-orb orb-sky"></div>
-      <div class="aurora-orb orb-sage"></div>
-    </div>
+    <canvas id="heroCanvas" aria-hidden="true"></canvas>
+    <div class="hero-scrim" aria-hidden="true"></div>
 
     <div class="container hero-inner">
-      <div class="hero-badge">
-        <span class="badge-pulse"></span>
-        <span>Curated 4K Motion &amp; Studio Visuals • Instant Royalty-Free Delivery</span>
-      </div>
-
+      <div class="hero-kicker">Workflowora Creative Atelier</div>
       <h1>
-        Visuals Crafted to Bring<br />
-        <span class="serif-italic">Calm &amp; Clarity</span> to Every Story.
+        Luminous <span class="serif">4K Motion</span> &amp;<br />
+        Curated Studio Visuals.
       </h1>
-
       <p class="hero-sub">
-        Explore cinema-grade 4K motion loops, isometric explainers, and high-resolution studio visuals—with live framing previews, auto color harmonies, and instant watermark-free downloads.
+        Thoughtfully crafted isometric animations, seamless 4K loops, and editorial imagery—ready for instant royalty-free commercial download.
       </p>
 
       <div class="search-wrap" role="search">
         <div class="hero-search">
-          <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input id="searchInput" class="search-input" type="text" placeholder="Search 4K animations, renewable energy, isometric loops..." aria-label="Search stock library" autocomplete="off" />
-          <span class="kbd-chip" title="Press / to search">/</span>
-          <button id="searchClear" class="search-clear" type="button" aria-label="Clear search">✕</button>
-          <span class="search-sep" aria-hidden="true"></span>
-          <select id="searchSelect" class="search-select" aria-label="Asset Type">
-            <option value="all">All Media</option>
-            <option value="video">Motion Videos</option>
-            <option value="image">AI Visuals</option>
-            <option value="bundle">Bundles</option>
-          </select>
-          <button id="searchBtn" class="search-btn" type="button">Explore</button>
+          <div class="search-type-wrap">
+            <select id="searchSelect" class="search-select" aria-label="Filter by Media Type">
+              <option value="all">All Assets</option>
+              <option value="video">4K Motion</option>
+              <option value="image">Studio Visuals</option>
+              <option value="bundle">Bundles</option>
+            </select>
+          </div>
+          <div class="search-input-box">
+            <input id="searchInput" class="search-input" type="text" placeholder="Search 4K loops, renewable energy, isometric explainers..." aria-label="Search assets" autocomplete="off" />
+            <button id="searchClear" class="search-clear" type="button" aria-label="Clear search">✕</button>
+          </div>
+          <button id="searchBtn" class="search-btn" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span>Search</span>
+          </button>
         </div>
         <div id="searchSuggestions" class="search-suggestions" role="listbox"></div>
       </div>
 
       <div class="hero-tags">
-        <span class="hero-tags-label">Discover:</span>
+        <span class="hero-tags-label">Curated searches:</span>
         <button class="quick-tag" type="button" data-search="renewable energy">Renewable Energy</button>
         <button class="quick-tag" type="button" data-search="isometric">Isometric 3D</button>
-        <button class="quick-tag" type="button" data-search="4k">4K Motion Loop</button>
+        <button class="quick-tag" type="button" data-search="4k">4K Seamless Loop</button>
         <button class="quick-tag" type="button" data-search="heat pump">Heat Pump</button>
-        <button class="quick-tag" type="button" data-search="sustainability">Sustainability</button>
       </div>
+    </div>
 
-      <div class="hero-trust">
-        <span class="hero-trust-item">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
-          4K UHD Clean Masters
-        </span>
-        <span class="hero-trust-item">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
-          Live 9:16 Reels &amp; 1:1 Crop Tester
-        </span>
-        <span class="hero-trust-item">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
-          One-Time Lifetime Commercial License
-        </span>
+    <div class="hero-footer-bar">
+      <div class="container hero-footer-inner">
+        <span>Instant clean masters • Lifetime royalty-free commercial license</span>
+        <div class="mood-switcher" role="group" aria-label="Hero Light Atmosphere">
+          <button class="mood-btn active" type="button" data-mood="dawn">
+            <span class="mood-swatch" style="background:#e7c992;"></span>Golden Dawn
+          </button>
+          <button class="mood-btn" type="button" data-mood="mist">
+            <span class="mood-swatch" style="background:#8ed1d8;"></span>Alpine Mist
+          </button>
+          <button class="mood-btn" type="button" data-mood="atelier">
+            <span class="mood-swatch" style="background:#1c5246;"></span>Atelier Night
+          </button>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- STICKY FILTER BAR -->
-  <div class="filter-bar-wrap">
-    <div class="container filter-bar">
-      <div class="filter-tabs" role="tablist">
-        <button class="filter-tab active" type="button" data-type="all">All Assets <span class="tab-count" data-tab-count="all">0</span></button>
-        <button class="filter-tab" type="button" data-type="video">Motion Videos <span class="tab-count" data-tab-count="video">0</span></button>
-        <button class="filter-tab" type="button" data-type="image">AI Visuals <span class="tab-count" data-tab-count="image">0</span></button>
-        <button class="filter-tab" type="button" data-type="bundle">Bundles <span class="tab-count" data-tab-count="bundle">0</span></button>
+  <!-- CURATED VISUAL COLLECTIONS BENTO -->
+  <section class="collections-section" aria-label="Curated Collections">
+    <div class="container">
+      <div class="editorial-header">
+        <div>
+          <span class="editorial-eyebrow">Curated Collections</span>
+          <h2>Browse by <span class="serif">Visual Craft</span></h2>
+        </div>
+        <p class="editorial-note">Select a studio discipline below to filter the live catalog, test framing safe zones, and license clean masters.</p>
       </div>
 
-      <div class="filter-controls">
-        <span id="resultCount" class="result-count">Loading...</span>
-        <select id="categorySelect" class="select-pill" aria-label="Category Filter">
-          <option value="all">All Categories</option>
-        </select>
-        <select id="sortSelect" class="select-pill" aria-label="Sort Assets">
-          <option value="featured">Sort: Featured</option>
-          <option value="newest">Sort: Newest</option>
-          <option value="price-asc">Price: Low to High</option>
-          <option value="price-desc">Price: High to Low</option>
-        </select>
+      <div class="bento-grid">
+        <button class="bento-tile" type="button" data-bento-type="video" data-bento-search="">
+          <img class="bento-img" src="assets/col-motion.webp" alt="4K Motion Cinema collection artwork" />
+          <div class="bento-overlay">
+            <div class="bento-index">
+              <span>01 / Cinema</span>
+              <span class="bento-arrow">↗</span>
+            </div>
+            <div class="bento-meta">
+              <h3>4K Motion Loops</h3>
+              <span>Seamless UHD animations &amp; explainers</span>
+            </div>
+          </div>
+        </button>
+
+        <button class="bento-tile" type="button" data-bento-type="all" data-bento-search="isometric">
+          <img class="bento-img" src="assets/col-isometric.webp" alt="Isometric and Tech collection artwork" />
+          <div class="bento-overlay">
+            <div class="bento-index">
+              <span>02 / Precision</span>
+              <span class="bento-arrow">↗</span>
+            </div>
+            <div class="bento-meta">
+              <h3>Isometric &amp; Energy</h3>
+              <span>Architectural systems &amp; clean tech</span>
+            </div>
+          </div>
+        </button>
+
+        <button class="bento-tile" type="button" data-bento-type="image" data-bento-search="">
+          <img class="bento-img" src="assets/col-editorial.webp" alt="Studio AI Visuals collection artwork" />
+          <div class="bento-overlay">
+            <div class="bento-index">
+              <span>03 / Editorial</span>
+              <span class="bento-arrow">↗</span>
+            </div>
+            <div class="bento-meta">
+              <h3>Studio AI Visuals</h3>
+              <span>Sunlit scenes &amp; print-grade imagery</span>
+            </div>
+          </div>
+        </button>
+
+        <button class="bento-tile" type="button" data-bento-type="bundle" data-bento-search="">
+          <img class="bento-img" src="assets/col-bundles.webp" alt="Curated Studio Bundles collection artwork" />
+          <div class="bento-overlay">
+            <div class="bento-index">
+              <span>04 / Collector</span>
+              <span class="bento-arrow">↗</span>
+            </div>
+            <div class="bento-meta">
+              <h3>Curated Bundles</h3>
+              <span>Multi-asset thematic studio packs</span>
+            </div>
+          </div>
+        </button>
       </div>
     </div>
-  </div>
+  </section>
 
-  <!-- STUDIO GALLERY -->
+  <!-- LIVE CATALOG GALLERY -->
   <main id="catalog" class="catalog-section">
     <div class="container">
+      <div class="catalog-toolbar">
+        <div class="filter-tabs" role="tablist">
+          <button class="filter-tab active" type="button" data-type="all">All Releases <span class="tab-count" data-tab-count="all">0</span></button>
+          <button class="filter-tab" type="button" data-type="video">4K Motion <span class="tab-count" data-tab-count="video">0</span></button>
+          <button class="filter-tab" type="button" data-type="image">Studio Visuals <span class="tab-count" data-tab-count="image">0</span></button>
+          <button class="filter-tab" type="button" data-type="bundle">Bundles <span class="tab-count" data-tab-count="bundle">0</span></button>
+        </div>
+
+        <div class="toolbar-right">
+          <span id="resultCount" class="result-count">Loading...</span>
+          <select id="categorySelect" class="select-pill" aria-label="Filter by Category">
+            <option value="all">All Categories</option>
+          </select>
+          <select id="sortSelect" class="select-pill" aria-label="Sort Catalog">
+            <option value="featured">Sort: Featured</option>
+            <option value="newest">Sort: Newest</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+          </select>
+        </div>
+      </div>
+
       <div id="assetGrid" class="asset-grid"></div>
     </div>
   </main>
 
-  <!-- CREATOR ADVANTAGE (BEYOND LEGACY STOCK SITES) -->
-  <section class="sanctuary-section">
-    <div class="container">
-      <div class="section-head">
-        <div>
-          <span class="section-kicker">Designed for Modern Editors</span>
-          <h2>Built to Feel Effortless — Engineered Beyond Legacy Stock.</h2>
-        </div>
-        <p>No bloated subscriptions, no hidden credit traps, and studio-first preview tools that save you time before you even download.</p>
-      </div>
+  <!-- EDITORIAL MAGAZINE SPREAD — THE WORKFLOWORA STANDARD -->
+  <section id="standard" class="manifesto-section">
+    <div class="container manifesto-grid">
+      <div>
+        <span class="editorial-eyebrow">The Workflowora Standard</span>
+        <h2 style="font-size: clamp(1.75rem, 3vw, 2.5rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.14; margin-bottom: 28px;">
+          Built for Editors Who Care About <span class="serif" style="color:var(--emerald);">Every Frame.</span>
+        </h2>
 
-      <div class="pillar-grid">
-        <div class="pillar-card">
-          <div class="pillar-icon pi-teal">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-          </div>
-          <h3>Live 9:16 Reels &amp; Speed Inspector</h3>
-          <p>Test how any horizontal 4K clip frames inside vertical YouTube Shorts, Reels, or 1:1 feeds—and preview 0.5× to 1.5× speed right in your browser.</p>
-        </div>
-
-        <div class="pillar-card">
-          <div class="pillar-icon pi-sky">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="10.5" r="2.5"/><circle cx="8.5" cy="7.5" r="2.5"/><circle cx="6.5" cy="12.5" r="2.5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.7-.7 1.7-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16c3.3 0 6-2.7 6-6 0-4.9-4.5-8.6-10-8.6z"/></svg>
-          </div>
-          <h3>Automatic Color Harmony Swatches</h3>
-          <p>Every asset automatically reveals its dominant color palette so designers can copy exact HEX codes to match typography, lower thirds, and brand decks.</p>
-        </div>
-
-        <div class="pillar-card">
-          <div class="pillar-icon pi-sun">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-          </div>
-          <h3>Protected Previews, Instant Masters</h3>
-          <p>Web previews stay diagonally watermarked while clean, full-resolution masters unlock immediately after checkout via Polar's global payment vault.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- LICENSING & CUSTOM STUDIO BANNER -->
-  <section id="licensing" class="license-section">
-    <div class="container">
-      <div class="license-grid">
-        <div class="license-box">
-          <span class="section-kicker">Lifetime Royalty-Free Standard</span>
-          <h3>Simple Commercial Rights on Every Download</h3>
-          <p class="license-sub">Pay once per asset or bundle and use it confidently across personal, client, and commercial productions worldwide.</p>
-          <ul class="check-list">
-            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Monetized YouTube &amp; Social Reels</li>
-            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Unlimited Client Commercial Work</li>
-            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Paid Ads, SaaS &amp; Landing Pages</li>
-            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Courses, Documentaries &amp; Pitch Decks</li>
-            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Zero Watermarks on Master Files</li>
-            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>No Attribution Required</li>
-          </ul>
-        </div>
-
-        <div class="studio-cta-box">
-          <div>
-            <span class="section-kicker" style="color:#99f6e4;">Custom Studio &amp; Bulk Packs</span>
-            <h3>Need Bespoke 4K Animations or Themed Bundles?</h3>
-            <p>Producing an explainer series, brand launch, or agency campaign? Request custom isometric motion loops or multi-asset studio packs tailored to your brief.</p>
-            <div class="compat-pills">
-              <span class="compat-pill">Premiere Pro</span>
-              <span class="compat-pill">After Effects</span>
-              <span class="compat-pill">DaVinci Resolve</span>
-              <span class="compat-pill">Final Cut Pro</span>
-              <span class="compat-pill">CapCut</span>
-              <span class="compat-pill">Figma &amp; Web</span>
+        <div class="manifesto-list">
+          <div class="manifesto-row">
+            <span class="manifesto-num">01</span>
+            <div>
+              <h3>Live 9:16 Reels Framing &amp; Frame-by-Frame Inspector</h3>
+              <p>Verify vertical Shorts/Reels composition, test 0.5×–1.5× speed, step frame-by-frame (−1f / +1f), and inspect assets on Obsidian, Ivory, or Grid stages before licensing.</p>
             </div>
           </div>
-          <a id="customRequestLink" href="mailto:support@workflowora.com" class="btn-sunlit">Request Custom Pack →</a>
+
+          <div class="manifesto-row">
+            <span class="manifesto-num">02</span>
+            <div>
+              <h3>Automatic Color Harmony Extraction</h3>
+              <p>Every visual reveals its real dominant color palette right on the canvas so motion designers can copy exact HEX values for titles, lower thirds, and brand decks.</p>
+            </div>
+          </div>
+
+          <div class="manifesto-row">
+            <span class="manifesto-num">03</span>
+            <div>
+              <h3>Protected Previews, Instant Clean Vault</h3>
+              <p>Public web previews stay diagonally watermarked. Checkout via Polar immediately unlocks your unwatermarked 4K master file with lifetime commercial rights.</p>
+            </div>
+          </div>
         </div>
       </div>
+
+      <aside class="atelier-card">
+        <div class="atelier-kicker">Lifetime Royalty-Free Rights</div>
+        <h3>One License. <span class="serif">Zero Subscriptions.</span></h3>
+        <p>Pay once per master asset or studio bundle—no credit traps, no renewal anxiety, and full compatibility with Premiere Pro, After Effects, DaVinci Resolve, CapCut, and Figma.</p>
+
+        <ul class="license-bullets">
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Monetized YouTube &amp; Reels</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Unlimited Client Projects</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Paid Ads &amp; SaaS Websites</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Zero Watermarks on Masters</li>
+        </ul>
+
+        <a id="customRequestLink" href="mailto:support@workflowora.com" class="btn-champagne">Commission Custom Pack →</a>
+      </aside>
     </div>
   </section>
 
   <!-- FOOTER -->
   <footer class="footer">
     <div class="container footer-inner">
-      <div>© <span id="footerYear">2026</span> Workflowora Stock. Luminous Creative Assets.</div>
+      <div>© <span id="footerYear">2026</span> Workflowora Stock. Curated Visual Atelier.</div>
       <div class="footer-links">
         <button type="button" data-legal="license">Commercial License</button>
         <button type="button" data-legal="refunds">Terms &amp; Refunds</button>
@@ -253,7 +293,7 @@
     <aside class="drawer-panel">
       <div class="drawer-head">
         <h3>Saved Lightbox</h3>
-        <button id="closeSavedDrawer" class="icon-btn" type="button" aria-label="Close Lightbox">✕</button>
+        <button id="closeSavedDrawer" class="btn-outline" style="padding:6px 12px;" type="button" aria-label="Close">✕</button>
       </div>
       <div id="savedDrawerBody" class="drawer-body"></div>
     </aside>
