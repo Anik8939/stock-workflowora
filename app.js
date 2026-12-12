@@ -20,10 +20,12 @@
     type: "all",
     category: "all",
     sort: "featured",
-    mood: localStorage.getItem(STORAGE_MOOD) || config.defaultAtmosphere || "dawn"
+    mood: localStorage.getItem(STORAGE_MOOD) || config.defaultAtmosphere || "dawn",
+    expandedId: null
   };
 
   const paletteCache = {};
+  const durationCache = {};
 
   // =========================================================================
   // 1. LIVING 60FPS WEBGL GOLDEN-HOUR & SILK-LIGHT HERO SHADER
@@ -552,90 +554,68 @@
     }
   }
 
-  // ---------- GALLERY RENDERERS ----------
-  function renderMonographCard(item) {
-    const isVideo = item.type === "video" && Boolean(item.previewVideo);
-    const saved = isSaved(item.id);
-    const badgeLabel = item.badge || (item.type === "video" ? "4K MOTION" : "STUDIO VISUAL");
-
-    return `
-      <article class="monograph-card hover-video-card" data-id="${escapeHtml(item.id)}">
-        <div class="monograph-media scrub-zone" data-open-modal="${escapeHtml(item.id)}" oncontextmenu="return false;">
-          <img
-            class="media-thumb"
-            src="${escapeHtml(encodeURI(item.thumbnail))}"
-            data-fallback="${escapeHtml(encodeURI(item.thumbnailFallback || ""))}"
-            data-title="${escapeHtml(item.title)}"
-            data-badge="${escapeHtml(badgeLabel)}"
-            data-asset-id="${escapeHtml(item.id)}"
-            alt="${escapeHtml(item.title)}"
-            draggable="false"
-          />
-          ${
-            isVideo
-              ? `<video class="media-video" muted loop playsinline preload="metadata" disablePictureInPicture controlsList="nodownload"
-                  data-src="${escapeHtml(encodeURI(item.previewVideo))}"
-                  data-fallback="${escapeHtml(encodeURI(item.previewVideoFallback || ""))}"></video>
-                <div class="play-pill">▶ Hover to play &amp; scrub</div>
-                <div class="scrub-time-pill">0:00</div>
-                <div class="scrub-bar"><div class="scrub-fill"></div></div>`
-              : ""
-          }
-          <div class="media-top-row">
-            <span class="badge-type">${escapeHtml(badgeLabel)}</span>
-            <div class="media-float-actions">
-              <button class="float-icon-btn ${saved ? "saved" : ""}" type="button" data-save="${escapeHtml(item.id)}" title="Save to Lightbox">${heartSvg(saved)}</button>
-              <button class="float-icon-btn" type="button" data-share="${escapeHtml(item.id)}" title="Copy Direct Link">${shareSvg()}</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="monograph-body">
-          <div class="monograph-kicker"><span class="kicker-line"></span><span>${escapeHtml(item.category)}</span></div>
-          <h2 class="monograph-title" data-open-modal="${escapeHtml(item.id)}">${escapeHtml(item.title)}</h2>
-          <p class="monograph-desc">${escapeHtml(item.description)}</p>
-
-          <div class="palette-row">
-            <span class="palette-label">Color Harmony</span>
-            <div class="palette-swatches" data-palette-for="${escapeHtml(item.id)}"></div>
-          </div>
-
-          <div class="spec-table">
-            <div class="spec-cell"><span>Resolution</span><strong>${escapeHtml(item.resolution)}</strong></div>
-            <div class="spec-cell"><span>Motion Spec</span><strong>${escapeHtml(item.fps || item.format)}</strong></div>
-            <div class="spec-cell"><span>Master Delivery</span><strong>Clean (Zero Watermark)</strong></div>
-            <div class="spec-cell"><span>Rights</span><strong>Lifetime Commercial</strong></div>
-          </div>
-
-          <div class="cta-row">
-            <div class="price-wrap">
-              <span class="price-val">${formatPrice(item.price)}</span>
-              <span class="price-sub">Royalty-Free License Included</span>
-            </div>
-            <div class="cta-buttons">
-              <button class="btn-outline" type="button" data-open-modal="${escapeHtml(item.id)}">Studio Inspector</button>
-              <button class="btn-primary" type="button" data-checkout="${escapeHtml(item.polarCheckoutUrl)}">License &amp; Download</button>
-            </div>
-          </div>
-        </div>
-      </article>
-    `;
+  // ---------- FPS & METADATA HELPERS (60 FPS NATIVE) ----------
+  function parseFpsNumber(item) {
+    if (!item || item.type !== "video") return 60;
+    const raw = String(item.fps || "");
+    const m = raw.match(/(\d+(?:\.\d+)?)\s*fps/i);
+    if (m) return Number(m[1]);
+    return 60;
   }
 
-  function renderGridCard(item) {
+  function formatDurationMMSS(sec) {
+    if (!sec || Number.isNaN(sec) || !Number.isFinite(sec)) return "";
+    const total = Math.round(sec);
+    const m = Math.floor(total / 60);
+    const s = total % 60;
+    return `${m < 10 ? "0" : ""}${m}:${s < 10 ? "0" : ""}${s}`;
+  }
+
+  function getResolutionShort(item) {
+    const res = String(item.resolution || "");
+    if (/8k|7680|6000/i.test(res)) return "8K";
+    if (/4k|3840|2160/i.test(res)) return "4K";
+    if (/1080|hd/i.test(res)) return "HD";
+    return item.type === "video" ? "4K" : "HI-RES";
+  }
+
+  function getGridColumnCount() {
+    if (!gridEl) return 4;
+    const style = window.getComputedStyle(gridEl);
+    const cols = style.gridTemplateColumns.split(" ").filter(Boolean).length;
+    return Math.max(1, cols);
+  }
+
+  // ---------- COMPACT STOCK TILE RENDERER (ADOBE STOCK-STYLE SMALL CARDS) ----------
+  function renderCompactTile(item) {
     const isVideo = item.type === "video" && Boolean(item.previewVideo);
     const saved = isSaved(item.id);
-    const badgeLabel = item.badge || (item.type === "video" ? "4K MOTION" : "STUDIO VISUAL");
+    const isExpanded = state.expandedId === item.id;
+    const fpsNum = parseFpsNumber(item);
+    const resShort = getResolutionShort(item);
+    const cachedDur = durationCache[item.id] || "";
+
+    const mediaIconSvg = isVideo
+      ? `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4z"/></svg>`
+      : item.type === "bundle"
+      ? `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>`
+      : `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`;
+
+    const specBadgeContent = isVideo
+      ? `${mediaIconSvg} <span class="tile-dur" data-dur-for="${escapeHtml(item.id)}">${escapeHtml(cachedDur)}</span> <span class="tile-spec-tag">${escapeHtml(resShort)}</span> <span class="tile-spec-tag">${fpsNum}FPS</span>`
+      : item.type === "bundle"
+      ? `${mediaIconSvg} <span>BUNDLE</span> <span class="tile-spec-tag">${escapeHtml(resShort)}</span>`
+      : `${mediaIconSvg} <span class="tile-spec-tag">${escapeHtml(resShort)}</span> <span>AI</span>`;
 
     return `
-      <article class="asset-card hover-video-card" data-id="${escapeHtml(item.id)}">
-        <div class="media-wrap scrub-zone" data-open-modal="${escapeHtml(item.id)}" oncontextmenu="return false;">
+      <article class="stock-tile hover-video-card ${isExpanded ? "is-expanded" : ""}" data-id="${escapeHtml(item.id)}" data-toggle-expand="${escapeHtml(item.id)}">
+        <div class="tile-media scrub-zone" oncontextmenu="return false;">
           <img
             class="media-thumb"
             src="${escapeHtml(encodeURI(item.thumbnail))}"
             data-fallback="${escapeHtml(encodeURI(item.thumbnailFallback || ""))}"
             data-title="${escapeHtml(item.title)}"
-            data-badge="${escapeHtml(badgeLabel)}"
+            data-badge="${escapeHtml(item.badge || resShort)}"
             data-asset-id="${escapeHtml(item.id)}"
             alt="${escapeHtml(item.title)}"
             loading="lazy"
@@ -643,42 +623,148 @@
           />
           ${
             isVideo
-              ? `<video class="media-video" muted loop playsinline preload="none" disablePictureInPicture controlsList="nodownload"
+              ? `<video class="media-video" muted loop playsinline preload="metadata" disablePictureInPicture controlsList="nodownload"
                   data-src="${escapeHtml(encodeURI(item.previewVideo))}"
-                  data-fallback="${escapeHtml(encodeURI(item.previewVideoFallback || ""))}"></video>
-                <div class="play-pill">▶ Hover</div>
-                <div class="scrub-time-pill">0:00</div>
+                  data-fallback="${escapeHtml(encodeURI(item.previewVideoFallback || ""))}"
+                  data-asset-id="${escapeHtml(item.id)}"></video>
                 <div class="scrub-bar"><div class="scrub-fill"></div></div>`
               : ""
           }
-          <div class="media-top-row">
-            <span class="badge-type">${escapeHtml(badgeLabel)}</span>
-            <div class="media-float-actions">
-              <button class="float-icon-btn ${saved ? "saved" : ""}" type="button" data-save="${escapeHtml(item.id)}" title="Save to Lightbox">${heartSvg(saved)}</button>
-              <button class="float-icon-btn" type="button" data-share="${escapeHtml(item.id)}" title="Copy Direct Link">${shareSvg()}</button>
-            </div>
+
+          <div class="tile-top-actions ${saved ? "has-saved" : ""}">
+            <button class="float-icon-btn ${saved ? "saved" : ""}" type="button" data-save="${escapeHtml(item.id)}" title="Save to Lightbox">${heartSvg(saved)}</button>
+            <button class="float-icon-btn" type="button" data-share="${escapeHtml(item.id)}" title="Copy Direct Link">${shareSvg()}</button>
+          </div>
+
+          <div class="tile-bottom-bar">
+            <span class="tile-spec-pill">${specBadgeContent}</span>
+            <span class="tile-price-pill">${formatPrice(item.price)}</span>
           </div>
         </div>
 
-        <div class="card-caption">
-          <div class="card-caption-left">
-            <h3 class="card-title" data-open-modal="${escapeHtml(item.id)}">${escapeHtml(item.title)}</h3>
-            <div class="card-meta">${escapeHtml(item.category)} • ${escapeHtml(item.resolution)}</div>
-          </div>
-          <div class="card-caption-right">
-            <span class="price-val" style="font-size:1.12rem;">${formatPrice(item.price)}</span>
-            <button class="btn-primary btn-primary-sm" type="button" data-checkout="${escapeHtml(item.polarCheckoutUrl)}">Buy</button>
-          </div>
+        <div class="tile-caption">
+          <h3 class="tile-title" title="${escapeHtml(item.title)}">${escapeHtml(item.title)}</h3>
+          <span class="tile-cat">${escapeHtml(item.category.split("&")[0].trim())}</span>
         </div>
       </article>
     `;
   }
 
-  function renderGrid() {
+  // ---------- INLINE EXPANDABLE CINEMA PANEL (CLICK SMALL CARD -> BIG PRO THEATER) ----------
+  function renderCinemaExpandPanel(item, idx, total) {
+    const isVideo = item.type === "video" && Boolean(item.previewVideo);
+    const saved = isSaved(item.id);
+    const fpsNum = parseFpsNumber(item);
+    const durText = isVideo ? (durationCache[item.id] || "Seamless Loop") : "Still Master";
+    const fileTypeShort = String(item.format || "MP4 / MOV").split("(")[0].trim();
+
+    const mediaHtml = isVideo
+      ? `<video id="expandPreviewVideo" src="${escapeHtml(encodeURI(item.previewVideo))}" poster="${escapeHtml(encodeURI(item.thumbnail))}"
+          controls autoplay muted loop playsinline disablePictureInPicture controlsList="nodownload" oncontextmenu="return false;"></video>`
+      : `<img id="expandPreviewImg" src="${escapeHtml(encodeURI(item.thumbnail))}" alt="${escapeHtml(item.title)}" draggable="false" oncontextmenu="return false;" />`;
+
+    return `
+      <section class="cinema-expand-panel" id="cinemaExpandPanel" aria-label="Expanded Asset Preview">
+        <div class="expand-topbar">
+          <div class="expand-breadcrumb">
+            <strong>${String(idx + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}</strong>
+            <span>•</span>
+            <span>${escapeHtml(item.id.toUpperCase())}</span>
+            <span>•</span>
+            <span>${escapeHtml(item.category)}</span>
+          </div>
+          <div class="expand-nav-controls">
+            <button class="expand-nav-btn" type="button" id="expandPrevBtn" title="Previous asset (←)" ${total <= 1 ? "disabled" : ""}>‹</button>
+            <button class="expand-nav-btn" type="button" id="expandNextBtn" title="Next asset (→)" ${total <= 1 ? "disabled" : ""}>›</button>
+            <button class="expand-nav-btn" type="button" id="expandCloseBtn" title="Close preview (Esc)">✕</button>
+          </div>
+        </div>
+
+        <div class="expand-body">
+          <div>
+            <div class="expand-stage-box stage-dark" id="expandStageBox">
+              ${mediaHtml}
+              <div class="crop-guide-overlay" id="expandCropOverlay">
+                <div class="crop-frame ratio-9-16" id="expandCropFrame">
+                  <span class="crop-frame-label" id="expandCropLabel">9:16 Reels / Shorts Safe Zone</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="expand-tools-bar">
+              <div class="expand-tool-group">
+                <span>Framing:</span>
+                <button class="expand-chip active" type="button" data-ecrop="full">16:9</button>
+                <button class="expand-chip" type="button" data-ecrop="9:16">9:16 Reels</button>
+                <button class="expand-chip" type="button" data-ecrop="1:1">1:1</button>
+              </div>
+              <div class="expand-tool-group">
+                <span>Stage:</span>
+                <button class="expand-chip active" type="button" data-estage="stage-dark">Obsidian</button>
+                <button class="expand-chip" type="button" data-estage="stage-light">Ivory</button>
+                <button class="expand-chip" type="button" data-estage="stage-grid">Grid</button>
+              </div>
+              ${
+                isVideo
+                  ? `<div class="expand-tool-group">
+                      <span>Speed:</span>
+                      <button class="expand-chip" type="button" data-erate="0.5">0.5×</button>
+                      <button class="expand-chip active" type="button" data-erate="1">1×</button>
+                      <button class="expand-chip" type="button" data-erate="1.5">1.5×</button>
+                      <button class="expand-chip" type="button" id="expandStepBack" title="Step back 1 frame (${fpsNum}fps)">−1f</button>
+                      <button class="expand-chip" type="button" id="expandStepFwd" title="Step forward 1 frame (${fpsNum}fps)">+1f</button>
+                    </div>`
+                  : ""
+              }
+            </div>
+          </div>
+
+          <div class="expand-info">
+            <h2 class="expand-title">${escapeHtml(item.title)}</h2>
+            <p class="expand-desc">${escapeHtml(item.description)}</p>
+
+            <div class="pro-spec-matrix">
+              <div class="spec-metric"><span>Dimensions</span><strong>${escapeHtml(item.resolution)}</strong></div>
+              <div class="spec-metric"><span>File Type</span><strong>${escapeHtml(fileTypeShort)}</strong></div>
+              <div class="spec-metric"><span>Frame Rate</span><strong class="spec-highlight">${isVideo ? `${fpsNum} FPS` : "Still"}</strong></div>
+              <div class="spec-metric"><span>Duration</span><strong id="expandDurVal">${escapeHtml(durText)}</strong></div>
+              <div class="spec-metric"><span>Category</span><strong>${escapeHtml(item.category)}</strong></div>
+              <div class="spec-metric"><span>License Type</span><strong>Commercial</strong></div>
+            </div>
+
+            <div class="palette-row">
+              <span class="palette-label">Color Harmony</span>
+              <div class="palette-swatches" id="expandPaletteSwatches"></div>
+            </div>
+
+            <div class="expand-tags">
+              ${(item.tags || []).slice(0, 8).map((t) => `<button class="expand-tag-chip" type="button" data-filter-tag="${escapeHtml(t)}">#${escapeHtml(t)}</button>`).join("")}
+            </div>
+
+            <div class="expand-cta-box">
+              <div class="expand-price-row">
+                <span class="expand-price-val">${formatPrice(item.price)}</span>
+                <span class="expand-price-sub">✓ Lifetime Royalty-Free Clean Master</span>
+              </div>
+              <div class="expand-actions-row">
+                <button class="btn-expand-buy" id="expandBuyBtn" type="button">License &amp; Download Clean Master</button>
+                <button class="btn-expand-icon ${saved ? "saved" : ""}" id="expandSaveBtn" type="button" title="Save to Lightbox">${heartSvg(saved)}</button>
+                <button class="btn-expand-icon" id="expandShareBtn" type="button" title="Copy Direct Link">${shareSvg()}</button>
+              </div>
+              <div class="expand-wm-note">Watermarked preview only • Instant clean delivery via Polar (Cards, Apple Pay, Google Pay)</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  function renderGrid(scrollToExpand = false) {
     const filtered = getFilteredAssets();
     countEl.textContent = `${filtered.length} ${filtered.length === 1 ? "release" : "releases"}`;
 
     if (filtered.length === 0) {
+      state.expandedId = null;
       gridEl.innerHTML = `
         <div class="empty-state">
           <h3>New works arriving in this collection soon</h3>
@@ -691,20 +777,41 @@
       return;
     }
 
-    gridEl.innerHTML = filtered.length === 1 ? renderMonographCard(filtered[0]) : filtered.map(renderGridCard).join("");
-    attachCardBehaviors();
+    // Ensure expandedId still exists in filtered list
+    const expandedIndex = state.expandedId ? filtered.findIndex((a) => a.id === state.expandedId) : -1;
+    if (state.expandedId && expandedIndex === -1) {
+      state.expandedId = null;
+    }
+
+    const cols = getGridColumnCount();
+    const insertAfterIndex =
+      expandedIndex >= 0
+        ? Math.min(filtered.length - 1, Math.floor(expandedIndex / cols) * cols + cols - 1)
+        : -1;
+
+    let htmlOut = "";
+    filtered.forEach((item, idx) => {
+      htmlOut += renderCompactTile(item);
+      if (idx === insertAfterIndex) {
+        htmlOut += renderCinemaExpandPanel(filtered[expandedIndex], expandedIndex, filtered.length);
+      }
+    });
+
+    gridEl.innerHTML = htmlOut;
+    attachCardBehaviors(filtered);
+    if (expandedIndex >= 0) {
+      attachExpandPanelBehaviors(filtered[expandedIndex], filtered, expandedIndex);
+      if (scrollToExpand) {
+        const panel = document.getElementById("cinemaExpandPanel");
+        if (panel) {
+          requestAnimationFrame(() => panel.scrollIntoView({ behavior: "smooth", block: "nearest" }));
+        }
+      }
+    }
   }
 
-  function attachCardBehaviors() {
+  function attachCardBehaviors(filteredList) {
     gridEl.querySelectorAll(".media-thumb").forEach((img) => {
-      const assetId = img.getAttribute("data-asset-id");
-      const onLoaded = () => {
-        const target = gridEl.querySelector(`[data-palette-for="${assetId}"]`);
-        if (target) extractPaletteFromImg(img, assetId, (colors) => renderPaletteSwatches(target, colors));
-      };
-      if (img.complete && img.naturalWidth > 0) onLoaded();
-      else img.addEventListener("load", onLoaded);
-
       img.addEventListener("error", () => {
         const fb = img.getAttribute("data-fallback");
         if (fb && !img.dataset.triedFallback) {
@@ -721,8 +828,9 @@
       const video = card.querySelector(".media-video");
       const scrubZone = card.querySelector(".scrub-zone");
       const scrubFill = card.querySelector(".scrub-fill");
-      const timePill = card.querySelector(".scrub-time-pill");
       if (!video || !scrubZone) return;
+
+      const assetId = video.getAttribute("data-asset-id");
 
       video.addEventListener("error", () => {
         const fb = video.getAttribute("data-fallback");
@@ -733,10 +841,18 @@
         }
       });
 
+      video.addEventListener("loadedmetadata", () => {
+        if (video.duration && assetId) {
+          const fmt = formatDurationMMSS(video.duration);
+          durationCache[assetId] = fmt;
+          const durEl = card.querySelector(`[data-dur-for="${assetId}"]`);
+          if (durEl) durEl.textContent = fmt;
+        }
+      });
+
       video.addEventListener("timeupdate", () => {
-        if (video.duration) {
-          if (scrubFill) scrubFill.style.width = `${(video.currentTime / video.duration) * 100}%`;
-          if (timePill) timePill.textContent = `${formatTime(video.currentTime)} / ${formatTime(video.duration)}`;
+        if (video.duration && scrubFill) {
+          scrubFill.style.width = `${(video.currentTime / video.duration) * 100}%`;
         }
       });
 
@@ -764,123 +880,71 @@
       });
     });
 
-    gridEl.querySelectorAll("[data-open-modal]").forEach((el) =>
-      el.addEventListener("click", () => {
-        const asset = assets.find((a) => a.id === el.getAttribute("data-open-modal"));
-        if (asset) openDetailModal(asset);
-      })
-    );
+    // Click any compact tile -> toggle big inline Cinema Expand Panel!
+    gridEl.querySelectorAll("[data-toggle-expand]").forEach((tile) => {
+      tile.addEventListener("click", () => {
+        const id = tile.getAttribute("data-toggle-expand");
+        if (state.expandedId === id) {
+          closeExpandedPanel();
+        } else {
+          openExpandedAsset(id, true);
+        }
+      });
+    });
+
     gridEl.querySelectorAll("[data-save]").forEach((btn) =>
       btn.addEventListener("click", (e) => { e.stopPropagation(); toggleSaved(btn.getAttribute("data-save")); })
     );
     gridEl.querySelectorAll("[data-share]").forEach((btn) =>
       btn.addEventListener("click", (e) => { e.stopPropagation(); copyShareLink(btn.getAttribute("data-share")); })
     );
-    gridEl.querySelectorAll("[data-checkout]").forEach((btn) =>
-      btn.addEventListener("click", (e) => { e.stopPropagation(); openPolarCheckout(btn.getAttribute("data-checkout")); })
-    );
   }
 
-  // ---------- STUDIO INSPECTOR MODAL (CROP TESTER + FRAME STEP + STAGE + PALETTE) ----------
-  function openDetailModal(item) {
-    const isVideo = item.type === "video" && Boolean(item.previewVideo);
-    const saved = isSaved(item.id);
-    if (history.replaceState) history.replaceState(null, "", `#asset=${encodeURIComponent(item.id)}`);
+  function attachExpandPanelBehaviors(item, filteredList, idx) {
+    const panel = document.getElementById("cinemaExpandPanel");
+    if (!panel) return;
 
-    const mediaHtml = isVideo
-      ? `<video id="modalPreviewVideo" src="${escapeHtml(encodeURI(item.previewVideo))}" poster="${escapeHtml(encodeURI(item.thumbnail))}"
-          controls autoplay muted loop playsinline disablePictureInPicture controlsList="nodownload" oncontextmenu="return false;"></video>`
-      : `<img id="modalPreviewImg" src="${escapeHtml(encodeURI(item.thumbnail))}" alt="${escapeHtml(item.title)}" draggable="false" oncontextmenu="return false;" />`;
-
-    detailContent.innerHTML = `
-      <div>
-        <div class="modal-media-box stage-dark" id="modalStageBox">
-          ${mediaHtml}
-          <div class="crop-guide-overlay" id="cropGuideOverlay">
-            <div class="crop-frame ratio-9-16" id="cropFrame">
-              <span class="crop-frame-label" id="cropFrameLabel">9:16 Reels / Shorts Safe Zone</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="studio-tools-bar">
-          <div class="tool-group">
-            <span>Framing:</span>
-            <button class="tool-chip active" type="button" data-crop="full">16:9</button>
-            <button class="tool-chip" type="button" data-crop="9:16">9:16 Reels</button>
-            <button class="tool-chip" type="button" data-crop="1:1">1:1</button>
-          </div>
-          <div class="tool-group">
-            <span>Stage:</span>
-            <button class="tool-chip active" type="button" data-stage="stage-dark">Obsidian</button>
-            <button class="tool-chip" type="button" data-stage="stage-light">Ivory</button>
-            <button class="tool-chip" type="button" data-stage="stage-grid">Grid</button>
-          </div>
-          ${
-            isVideo
-              ? `<div class="tool-group">
-                  <span>Speed:</span>
-                  <button class="tool-chip" type="button" data-rate="0.5">0.5×</button>
-                  <button class="tool-chip active" type="button" data-rate="1">1×</button>
-                  <button class="tool-chip" type="button" data-rate="1.5">1.5×</button>
-                  <button class="tool-chip" type="button" id="stepBackBtn" title="Step back 1 frame">−1f</button>
-                  <button class="tool-chip" type="button" id="stepFwdBtn" title="Step forward 1 frame">+1f</button>
-                </div>`
-              : ""
-          }
-        </div>
-      </div>
-
-      <div class="modal-info">
-        <div class="monograph-kicker"><span class="kicker-line"></span><span>${escapeHtml(item.category)}</span></div>
-        <h2>${escapeHtml(item.title)}</h2>
-        <p class="modal-desc">${escapeHtml(item.description)}</p>
-
-        <div class="palette-row" style="margin-bottom: 16px;">
-          <span class="palette-label">Color Harmony</span>
-          <div class="palette-swatches" id="modalPaletteSwatches"></div>
-        </div>
-
-        <div class="spec-list">
-          <div class="spec-row"><span class="spec-label">Asset ID</span><span class="spec-val">${escapeHtml(item.id.toUpperCase())}</span></div>
-          <div class="spec-row"><span class="spec-label">Resolution</span><span class="spec-val">${escapeHtml(item.resolution)}</span></div>
-          <div class="spec-row"><span class="spec-label">Master File</span><span class="spec-val">${escapeHtml(item.format)}</span></div>
-          <div class="spec-row"><span class="spec-label">Specs</span><span class="spec-val">${escapeHtml(item.fps || "Standard")}</span></div>
-          <div class="spec-row"><span class="spec-label">License</span><span class="spec-val">${escapeHtml(item.license)}</span></div>
-        </div>
-
-        <div class="tag-cloud">
-          ${(item.tags || []).map((t) => `<span class="tag-chip">#${escapeHtml(t)}</span>`).join("")}
-        </div>
-
-        <div class="modal-cta-row">
-          <button class="btn-primary" id="modalBuyBtn" type="button">License Clean Master — ${formatPrice(item.price)}</button>
-          <button class="btn-outline" id="modalSaveBtn" style="padding:0 15px;" type="button" title="Save to Lightbox">${heartSvg(saved)}</button>
-          <button class="btn-outline" id="modalShareBtn" style="padding:0 15px;" type="button" title="Copy Direct Link">${shareSvg()}</button>
-        </div>
-        <div class="modal-secure">Watermarked preview only • Instant clean delivery via Polar (Cards, Apple Pay, Google Pay)</div>
-      </div>
-    `;
-
-    const modalSwatches = document.getElementById("modalPaletteSwatches");
+    // Auto-extract color harmony swatches
+    const swatchHost = document.getElementById("expandPaletteSwatches");
     if (paletteCache[item.id]) {
-      renderPaletteSwatches(modalSwatches, paletteCache[item.id]);
+      renderPaletteSwatches(swatchHost, paletteCache[item.id]);
     } else {
       const tmp = new Image();
-      tmp.onload = () => extractPaletteFromImg(tmp, item.id, (c) => renderPaletteSwatches(modalSwatches, c));
+      tmp.onload = () => extractPaletteFromImg(tmp, item.id, (c) => renderPaletteSwatches(swatchHost, c));
       tmp.src = encodeURI(item.thumbnail);
     }
 
-    const cropOverlay = document.getElementById("cropGuideOverlay");
-    const cropFrame = document.getElementById("cropFrame");
-    const cropLabel = document.getElementById("cropFrameLabel");
-    detailContent.querySelectorAll("[data-crop]").forEach((btn) => {
+    // Navigation: Prev / Next / Close
+    const prevBtn = document.getElementById("expandPrevBtn");
+    const nextBtn = document.getElementById("expandNextBtn");
+    const closeBtn = document.getElementById("expandCloseBtn");
+
+    if (prevBtn) {
+      prevBtn.addEventListener("click", () => {
+        const prevIdx = (idx - 1 + filteredList.length) % filteredList.length;
+        openExpandedAsset(filteredList[prevIdx].id, false);
+      });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => {
+        const nextIdx = (idx + 1) % filteredList.length;
+        openExpandedAsset(filteredList[nextIdx].id, false);
+      });
+    }
+    if (closeBtn) closeBtn.addEventListener("click", closeExpandedPanel);
+
+    // 9:16 Reels / 1:1 Framing Safe-Zone Overlay
+    const cropOverlay = document.getElementById("expandCropOverlay");
+    const cropFrame = document.getElementById("expandCropFrame");
+    const cropLabel = document.getElementById("expandCropLabel");
+    panel.querySelectorAll("[data-ecrop]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const mode = btn.getAttribute("data-crop");
-        detailContent.querySelectorAll("[data-crop]").forEach((b) => b.classList.remove("active"));
+        const mode = btn.getAttribute("data-ecrop");
+        panel.querySelectorAll("[data-ecrop]").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
-        if (mode === "full") cropOverlay.classList.remove("active");
-        else {
+        if (mode === "full") {
+          cropOverlay.classList.remove("active");
+        } else {
           cropOverlay.classList.add("active");
           cropFrame.className = "crop-frame " + (mode === "9:16" ? "ratio-9-16" : "ratio-1-1");
           cropLabel.textContent = mode === "9:16" ? "9:16 Reels / Shorts Safe Zone" : "1:1 Square Feed Safe Zone";
@@ -888,56 +952,102 @@
       });
     });
 
-    const stageBox = document.getElementById("modalStageBox");
-    detailContent.querySelectorAll("[data-stage]").forEach((btn) => {
+    // Stage Switcher (Obsidian / Ivory / Grid)
+    const stageBox = document.getElementById("expandStageBox");
+    panel.querySelectorAll("[data-estage]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        detailContent.querySelectorAll("[data-stage]").forEach((b) => b.classList.remove("active"));
+        panel.querySelectorAll("[data-estage]").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
-        stageBox.className = "modal-media-box " + btn.getAttribute("data-stage");
+        stageBox.className = "expand-stage-box " + btn.getAttribute("data-estage");
       });
     });
 
-    const mVid = document.getElementById("modalPreviewVideo");
-    if (mVid) {
+    // Video Speed, Exact 60 FPS Frame Stepping & Live Duration Detection
+    const eVid = document.getElementById("expandPreviewVideo");
+    const fpsNum = parseFpsNumber(item);
+    if (eVid) {
       if (item.previewVideoFallback) {
-        mVid.addEventListener("error", () => {
-          if (!mVid.dataset.triedFb) { mVid.dataset.triedFb = "1"; mVid.src = encodeURI(item.previewVideoFallback); }
+        eVid.addEventListener("error", () => {
+          if (!eVid.dataset.triedFb) { eVid.dataset.triedFb = "1"; eVid.src = encodeURI(item.previewVideoFallback); }
         });
       }
-      detailContent.querySelectorAll("[data-rate]").forEach((btn) => {
+      eVid.addEventListener("loadedmetadata", () => {
+        if (eVid.duration) {
+          const fmt = formatDurationMMSS(eVid.duration);
+          durationCache[item.id] = fmt;
+          const durMetric = document.getElementById("expandDurVal");
+          if (durMetric) durMetric.textContent = fmt;
+          const tileDur = gridEl.querySelector(`[data-dur-for="${item.id}"]`);
+          if (tileDur) tileDur.textContent = fmt;
+        }
+      });
+      panel.querySelectorAll("[data-erate]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          mVid.playbackRate = Number(btn.getAttribute("data-rate"));
-          detailContent.querySelectorAll("[data-rate]").forEach((b) => b.classList.remove("active"));
+          eVid.playbackRate = Number(btn.getAttribute("data-erate"));
+          panel.querySelectorAll("[data-erate]").forEach((b) => b.classList.remove("active"));
           btn.classList.add("active");
         });
       });
-      const backBtn = document.getElementById("stepBackBtn");
-      const fwdBtn = document.getElementById("stepFwdBtn");
-      if (backBtn) backBtn.addEventListener("click", () => { mVid.pause(); mVid.currentTime = Math.max(0, mVid.currentTime - 1 / 30); });
-      if (fwdBtn) fwdBtn.addEventListener("click", () => { mVid.pause(); mVid.currentTime = Math.min(mVid.duration || 999, mVid.currentTime + 1 / 30); });
+      const stepSec = 1 / fpsNum;
+      const backBtn = document.getElementById("expandStepBack");
+      const fwdBtn = document.getElementById("expandStepFwd");
+      if (backBtn) backBtn.addEventListener("click", () => { eVid.pause(); eVid.currentTime = Math.max(0, eVid.currentTime - stepSec); });
+      if (fwdBtn) fwdBtn.addEventListener("click", () => { eVid.pause(); eVid.currentTime = Math.min(eVid.duration || 999, eVid.currentTime + stepSec); });
     }
 
-    document.getElementById("modalBuyBtn").addEventListener("click", () => openPolarCheckout(item.polarCheckoutUrl));
-    document.getElementById("modalSaveBtn").addEventListener("click", () => {
-      toggleSaved(item.id);
-      document.getElementById("modalSaveBtn").innerHTML = heartSvg(isSaved(item.id));
+    // Clickable tags filter the gallery
+    panel.querySelectorAll("[data-filter-tag]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        syncSearchInputs(btn.getAttribute("data-filter-tag"), false);
+      });
     });
-    document.getElementById("modalShareBtn").addEventListener("click", () => copyShareLink(item.id));
 
-    detailModal.classList.add("open");
-    document.body.style.overflow = "hidden";
+    // Checkout, Save, Share
+    document.getElementById("expandBuyBtn").addEventListener("click", () => openPolarCheckout(item.polarCheckoutUrl));
+    document.getElementById("expandSaveBtn").addEventListener("click", () => toggleSaved(item.id));
+    document.getElementById("expandShareBtn").addEventListener("click", () => copyShareLink(item.id));
   }
 
-  function closeDetailModal() {
-    detailModal.classList.remove("open");
-    detailContent.innerHTML = "";
-    document.body.style.overflow = "";
+  function openExpandedAsset(assetId, shouldScroll = true) {
+    state.expandedId = assetId;
+    if (history.replaceState) {
+      history.replaceState(null, "", `#asset=${encodeURIComponent(assetId)}`);
+    }
+    renderGrid(shouldScroll);
+  }
+
+  function closeExpandedPanel() {
+    state.expandedId = null;
     if (history.replaceState && window.location.hash.startsWith("#asset=")) {
       history.replaceState(null, "", window.location.pathname);
     }
+    renderGrid(false);
   }
 
-  // ---------- LEGAL MODALS ----------
+  // Keep openDetailModal alias so Saved Drawer, Autocomplete & Deep-Link seamlessly open the big inline expand panel
+  function openDetailModal(item) {
+    if (!item) return;
+    // If asset is hidden by current filter, reset filters so user always sees it
+    const filtered = getFilteredAssets();
+    if (!filtered.some((a) => a.id === item.id)) {
+      state.type = "all";
+      state.category = "all";
+      state.query = "";
+      if (searchInput) searchInput.value = "";
+      if (miniSearchInput) miniSearchInput.value = "";
+      if (categorySelect) categorySelect.value = "all";
+      if (searchSelect) searchSelect.value = "all";
+      filterTabs.forEach((b) => b.classList.toggle("active", b.dataset.type === "all"));
+      navFilterLinks.forEach((l) => l.classList.toggle("active", l.dataset.navType === "all"));
+    }
+    openExpandedAsset(item.id, true);
+  }
+
+  function closeDetailModal() {
+    closeExpandedPanel();
+  }
+
+// ---------- LEGAL MODALS ----------
   const legalDocs = {
     license: () => `
       <h2>Royalty-Free Commercial License</h2>
@@ -1076,14 +1186,35 @@
   document.querySelectorAll("[data-legal]").forEach((btn) => btn.addEventListener("click", () => openLegalModal(btn.dataset.legal)));
 
   document.addEventListener("keydown", (e) => {
-    if (e.key === "/" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") {
+    const typing = document.activeElement && (document.activeElement.tagName === "INPUT" || document.activeElement.tagName === "TEXTAREA");
+    if (e.key === "/" && !typing) {
       e.preventDefault();
       searchInput.focus();
     } else if (e.key === "Escape") {
-      if (detailModal.classList.contains("open")) closeDetailModal();
       if (legalModal.classList.contains("open")) closeLegalModal();
-      if (savedDrawer.classList.contains("open")) savedDrawer.classList.remove("open");
+      else if (savedDrawer.classList.contains("open")) savedDrawer.classList.remove("open");
+      else if (state.expandedId) closeExpandedPanel();
       if (suggestionsEl) suggestionsEl.classList.remove("open");
+    } else if (!typing && state.expandedId && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
+      const filtered = getFilteredAssets();
+      const curIdx = filtered.findIndex((a) => a.id === state.expandedId);
+      if (curIdx >= 0 && filtered.length > 1) {
+        e.preventDefault();
+        const nextIdx = e.key === "ArrowRight"
+          ? (curIdx + 1) % filtered.length
+          : (curIdx - 1 + filtered.length) % filtered.length;
+        openExpandedAsset(filtered[nextIdx].id, false);
+      }
+    }
+  });
+
+  // Reposition inline expand panel cleanly on viewport resize if grid column count changes
+  let lastGridCols = getGridColumnCount();
+  window.addEventListener("resize", () => {
+    const nowCols = getGridColumnCount();
+    if (nowCols !== lastGridCols) {
+      lastGridCols = nowCols;
+      if (state.expandedId) renderGrid(false);
     }
   });
 
