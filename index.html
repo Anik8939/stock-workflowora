@@ -1,25 +1,31 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Workflowora Stock — 4K Motion Loops &amp; High-Res AI Visuals</title>
+  <title>Workflowora Stock — 4K Motion Loops &amp; Studio AI Visuals</title>
   <meta name="description" content="Download royalty-free 4K motion graphics, isometric animations, and high-resolution AI visuals with instant commercial licensing from Workflowora Stock." />
   <link rel="canonical" href="https://stock.workflowora.com/" />
-  <meta property="og:title" content="Workflowora Stock — 4K Motion Loops & High-Res AI Visuals" />
+  <meta property="og:title" content="Workflowora Stock — 4K Motion Loops & Studio AI Visuals" />
   <meta property="og:description" content="Curated commercial stock animations and high-resolution AI images with instant watermark-free downloads." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://stock.workflowora.com/" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 
   <!-- Official Polar Embedded Checkout Script -->
   <script src="https://cdn.jsdelivr.net/npm/@polar-sh/checkout@latest/dist/embed.global.js" defer data-auto-init></script>
 </head>
 <body>
+  <!-- TOP ANNOUNCEMENT BAR -->
+  <div class="promo-strip">
+    <span class="promo-badge">Studio Launch</span>
+    All assets include a <strong>Lifetime Royalty-Free Commercial License</strong> — instant clean download right after checkout.
+  </div>
+
   <!-- NAVIGATION -->
   <header class="navbar">
     <div class="container nav-inner">
@@ -30,34 +36,38 @@
       </a>
 
       <nav class="nav-links" aria-label="Primary Navigation">
-        <a href="#catalog" class="nav-link active" data-nav-type="all">Explore All</a>
+        <a href="#catalog" class="nav-link active" data-nav-type="all">Explore</a>
         <a href="#catalog" class="nav-link" data-nav-type="video">Motion Videos</a>
         <a href="#catalog" class="nav-link" data-nav-type="image">AI Images</a>
-        <a href="#catalog" class="nav-link" data-nav-type="bundle">Bundles</a>
+        <a href="#catalog" class="nav-link" data-nav-type="bundle">Bundle Packs</a>
         <a href="#licensing" class="nav-link">Licensing</a>
       </nav>
 
       <div class="nav-actions">
-        <button class="btn-outline" data-legal="license">Commercial License</button>
-        <a id="mainSiteLink" href="https://www.workflowora.com" target="_blank" rel="noopener" class="btn-outline">Workflowora Tools ↗</a>
+        <button id="themeToggle" class="theme-toggle" type="button" title="Toggle Light / Dark Theme" aria-label="Switch Theme"></button>
+        <button class="btn-nav-ghost" type="button" data-legal="license">License Terms</button>
+        <a id="mainSiteLink" href="https://www.workflowora.com" target="_blank" rel="noopener" class="btn-nav-primary">Workflowora ↗</a>
       </div>
     </div>
   </header>
 
-  <!-- HERO & SEARCH -->
+  <!-- EDITORIAL HERO BANNER -->
   <section class="hero">
     <div class="container hero-content">
-      <div class="hero-pill">
-        <span class="hero-pill-dot"></span>
-        <span>Royalty-Free Commercial Assets • Instant Watermark-Free Delivery</span>
+      <div class="hero-eyebrow">
+        <span class="eyebrow-dot"></span>
+        <span>Curated Commercial Stock Library • Zero Watermarks After Purchase</span>
       </div>
-      <h1>4K Motion Loops &amp; Studio AI Visuals Built for Creators</h1>
+      <h1>
+        Studio-Grade <span class="hero-gradient-text">4K Motion Loops</span><br />
+        &amp; High-Res AI Visuals
+      </h1>
       <p class="hero-sub">
-        Browse clean, production-ready isometric animations, motion loops, and high-resolution visual assets. Preview instantly, license in seconds.
+        Hand-crafted isometric animations, seamless video loops, and ultra-sharp commercial images built for video editors, agencies, and creators.
       </p>
 
       <div class="search-shell" role="search">
-        <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="11" cy="11" r="8"></circle>
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
         </svg>
@@ -65,24 +75,89 @@
           id="searchInput"
           class="search-input"
           type="text"
-          placeholder="Search 4K animations, renewable energy, isometric loops, AI backgrounds..."
+          placeholder="Search 4K animations, renewable energy, isometric loops, AI visuals..."
           aria-label="Search stock assets"
         />
         <button id="searchClear" class="search-clear" type="button" aria-label="Clear search">✕</button>
+        <span class="search-divider" aria-hidden="true"></span>
         <select id="searchTypeSelect" class="search-type-select" aria-label="Asset Type">
           <option value="all">All Assets</option>
           <option value="video">Motion Videos</option>
           <option value="image">AI Images</option>
           <option value="bundle">Bundles</option>
         </select>
+        <button id="searchSubmitBtn" class="search-submit-btn" type="button">Search</button>
       </div>
 
       <div class="quick-tags" aria-label="Popular Searches">
-        <button class="quick-tag" data-search="renewable energy">Renewable Energy</button>
-        <button class="quick-tag" data-search="isometric">Isometric</button>
-        <button class="quick-tag" data-search="4k">4K Motion</button>
-        <button class="quick-tag" data-search="heat pump">Heat Pump</button>
-        <button class="quick-tag" data-search="loop">Seamless Loop</button>
+        <span class="quick-tags-label">Trending:</span>
+        <button class="quick-tag" type="button" data-search="renewable energy">Renewable Energy</button>
+        <button class="quick-tag" type="button" data-search="isometric">Isometric 3D</button>
+        <button class="quick-tag" type="button" data-search="4k">4K Motion</button>
+        <button class="quick-tag" type="button" data-search="heat pump">Heat Pump</button>
+        <button class="quick-tag" type="button" data-search="loop">Seamless Loop</button>
+      </div>
+
+      <div class="hero-metrics">
+        <div class="metric-item">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+          <span>4K UHD &amp; High-Res Originals</span>
+        </div>
+        <div class="metric-item">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+          <span>One-Time Commercial License</span>
+        </div>
+        <div class="metric-item">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+          <span>Instant Secure Download via Polar</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COLLECTION SHORTCUT RIBBON -->
+  <section class="category-ribbon" aria-label="Browse by Asset Type">
+    <div class="container">
+      <div class="ribbon-grid">
+        <button class="ribbon-card active" type="button" data-ribbon-type="all">
+          <span class="ribbon-icon ri-blue">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          </span>
+          <span class="ribbon-text">
+            <strong>All Creative Assets</strong>
+            <span>Full commercial catalog</span>
+          </span>
+        </button>
+
+        <button class="ribbon-card" type="button" data-ribbon-type="video">
+          <span class="ribbon-icon ri-violet">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+          </span>
+          <span class="ribbon-text">
+            <strong>4K Motion Videos</strong>
+            <span>Seamless loops &amp; explainers</span>
+          </span>
+        </button>
+
+        <button class="ribbon-card" type="button" data-ribbon-type="image">
+          <span class="ribbon-icon ri-emerald">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          </span>
+          <span class="ribbon-text">
+            <strong>High-Res AI Visuals</strong>
+            <span>Print &amp; web ready scenes</span>
+          </span>
+        </button>
+
+        <button class="ribbon-card" type="button" data-ribbon-type="bundle">
+          <span class="ribbon-icon ri-amber">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+          </span>
+          <span class="ribbon-text">
+            <strong>Niche Bundle Packs</strong>
+            <span>Save more with themed sets</span>
+          </span>
+        </button>
       </div>
     </div>
   </section>
@@ -116,12 +191,29 @@
     </div>
   </main>
 
+  <!-- SOFTWARE COMPATIBILITY STRIP -->
+  <section class="compat-strip">
+    <div class="container">
+      <div class="compat-label">Ready for every modern editing &amp; design workflow</div>
+      <div class="compat-logos">
+        <span class="compat-pill">Adobe Premiere Pro</span>
+        <span class="compat-pill">After Effects</span>
+        <span class="compat-pill">DaVinci Resolve</span>
+        <span class="compat-pill">Final Cut Pro</span>
+        <span class="compat-pill">CapCut</span>
+        <span class="compat-pill">Figma &amp; Web</span>
+        <span class="compat-pill">PowerPoint &amp; Keynote</span>
+      </div>
+    </div>
+  </section>
+
   <!-- LICENSING & TRUST -->
   <section id="licensing" class="trust-section">
     <div class="container">
       <div class="section-header">
-        <h2>Simple Licensing. Zero Watermarks After Purchase.</h2>
-        <p>Every asset is stored securely and delivered directly after checkout—ready for YouTube, client commercials, websites, and presentations.</p>
+        <span class="section-kicker">Simple &amp; Creator-Friendly</span>
+        <h2>Clear Licensing. Zero Watermarks After Checkout.</h2>
+        <p>Every asset is securely stored and delivered directly after payment—built for YouTube creators, agencies, and commercial productions.</p>
       </div>
 
       <div class="trust-grid">
@@ -138,7 +230,7 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           </div>
           <h3>Instant Clean Downloads</h3>
-          <p>Web previews carry a diagonal protection watermark. Right after checkout, you unlock the clean, full-resolution master files.</p>
+          <p>Web previews display a diagonal protection watermark. Right after checkout, you unlock the clean, full-resolution master files.</p>
         </div>
 
         <div class="trust-card">
@@ -153,8 +245,8 @@
           <div class="trust-icon">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
           </div>
-          <h3>Production-Ready Formats</h3>
-          <p>Exported for Premiere Pro, After Effects, DaVinci Resolve, CapCut, Figma, and modern web projects out of the box.</p>
+          <h3>Production-Ready Quality</h3>
+          <p>Carefully curated 4K animations and crisp high-resolution visuals engineered to drop straight into your timeline.</p>
         </div>
       </div>
     </div>
