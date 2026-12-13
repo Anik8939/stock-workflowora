@@ -23,7 +23,7 @@ window.STOCK_ASSETS = [
     title: "Renewable Energy Heat Pump — 4K Motion Graphic Loop",
     type: "video", // "video" | "image" | "bundle"
     category: "Technology & Energy",
-    price: 9, // <-- Polar.sh e tumi jei price set korecho seta ekhane bosao
+    price: 19, // <-- Polar.sh e tumi jei price set korecho seta ekhane bosao
     badge: "4K MOTION",
     resolution: "3840 × 2160 (4K UHD)",
     format: "MP4 / MOV (Clean, No Watermark)",
