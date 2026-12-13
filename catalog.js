@@ -1,10 +1,7 @@
 /**
  * WORKFLOWORA STOCK — ASSET CATALOG & SITE SETTINGS
  * =================================================
- * Notun asset add korar niyom:
- * 1. Watermarked preview file gulo GitHub er `media/` folder e upload koro.
- * 2. Polar.sh e clean original file diye product + Checkout Link banao.
- * 3. Niche `STOCK_ASSETS` array er vitor ekta notun object copy-paste kore save dao!
+ * Auto-verified production catalog for stock.workflowora.com
  */
 
 window.SITE_CONFIG = {
@@ -12,18 +9,18 @@ window.SITE_CONFIG = {
   brandName: "Workflowora Stock",
   tagline: "Curated 4K Motion Loops & High-Res AI Visuals",
   mainSiteUrl: "https://www.workflowora.com",
-  supportEmail: "stock@workflowora.com", // <-- Tomar real support email bosao
+  supportEmail: "stock@workflowora.com",
   currencySymbol: "$",
-  polarTheme: "dark" // "dark" or "light"
+  polarTheme: "dark"
 };
 
 window.STOCK_ASSETS = [
   {
     id: "wf-vid-001",
     title: "Renewable Energy Heat Pump — 4K Motion Graphic Loop",
-    type: "video", // "video" | "image" | "bundle"
+    type: "video",
     category: "Technology & Energy",
-    price: 19, // <-- Polar.sh e tumi jei price set korecho seta ekhane bosao
+    price: 19,
     badge: "4K MOTION",
     resolution: "3840 × 2160 (4K UHD)",
     format: "MP4 / MOV (Clean, No Watermark)",
@@ -31,7 +28,6 @@ window.STOCK_ASSETS = [
     license: "Royalty-Free Commercial License",
     description:
       "Clean isometric 3D-style animation illustrating an underground geothermal heat pump system supplying renewable heating and cooling to a modern home. Ideal for explainer videos, sustainability presentations, YouTube documentaries, and client commercials.",
-    // Primary path (exact Colab filename) + short fallback path (if renamed)
     thumbnail:
       "media/Isometric animation of geothermal heat pump system under house showing renewable energy_THUMBNAIL.jpg",
     thumbnailFallback: "media/geothermal-heat-pump_THUMBNAIL.jpg",
@@ -50,34 +46,56 @@ window.STOCK_ASSETS = [
       "4k animation",
       "infographic",
       "architecture",
+      "60fps",
       "motion loop"
     ],
     featured: true,
     addedDate: "2026-12-13"
-  }
-
-  /* =====================================================================
-   * NOTUN ASSET ADD KORAR TEMPLATE (Comment muche copy-paste koro):
-   * =====================================================================
-  ,{
-    id: "wf-img-002",
-    title: "Minimalist Architectural Workspace — 8K AI Stock Image",
-    type: "image", // "video" | "image" | "bundle"
-    category: "Business & Workspace",
-    price: 9,
-    badge: "HIGH-RES AI",
-    resolution: "6000 × 4000 px (300 DPI)",
-    format: "JPG / PNG (Clean, No Watermark)",
-    fps: "Still Image",
+  },
+  {
+    id: "wf-vid-002",
+    title: "Layered Puff Pastry Dough Folding — 4K 60fps Loop",
+    type: "video",
+    category: "Food & Culinary",
+    price: 19,
+    badge: "4K MOTION",
+    resolution: "3840 × 2160 (4K UHD)",
+    format: "MP4 / MOV (Clean, No Watermark)",
+    fps: "60 FPS • Seamless Loop",
+    duration: "00:08",
     license: "Royalty-Free Commercial License",
     description:
-      "Ultra-sharp architectural desk scene crafted for SaaS hero banners, blog headers, and editorial campaigns.",
-    thumbnail: "media/your-image_PREVIEW.jpg",
-    previewVideo: "",
-    polarCheckoutUrl: "https://buy.polar.sh/YOUR_CHECKOUT_LINK_HERE",
-    tags: ["workspace", "minimalist", "saas", "background", "ai image"],
+      "Smooth 4K 60fps studio animation showing layered puff pastry dough folding and unfolding against a dark studio backdrop. Delivered as a clean, unwatermarked 3840 × 2160 (4K UHD) commercial master (60 FPS • Seamless Loop).",
+    thumbnail:
+      "media/layered-puff-pastry-dough-folding-and-unfolding-on-dark-studio-b_THUMBNAIL.jpg",
+    previewVideo:
+      "media/layered-puff-pastry-dough-folding-and-unfolding-on-dark-studio-b_PREVIEW.mp4",
+    polarCheckoutUrl:
+      "https://buy.polar.sh/polar_cl_Z6nR1I4Hrp0y6BFWRkAJXHHGizugQzdjcIyQZ3C5xM9",
+    palette: [
+      "#453037",
+      "#66494A",
+      "#543C40",
+      "#CAB187",
+      "#AB8F65"
+    ],
+    tags: [
+      "puff pastry",
+      "dough folding",
+      "baking",
+      "pastry",
+      "culinary",
+      "food animation",
+      "layered dough",
+      "bakery",
+      "dark studio",
+      "3d render",
+      "motion graphics",
+      "4k",
+      "60fps",
+      "seamless loop"
+    ],
     featured: false,
-    addedDate: "2026-12-14"
+    addedDate: "2026-12-13"
   }
-  */
 ];
