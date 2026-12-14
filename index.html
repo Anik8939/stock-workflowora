@@ -26,6 +26,180 @@
 
   <!-- Official Polar Embedded Checkout -->
   <script src="https://cdn.jsdelivr.net/npm/@polar-sh/checkout@latest/dist/embed.global.js" defer data-auto-init></script>
+
+  <!-- Auto-Reverting Holiday Promo Banner & Strikethrough Price Styles -->
+  <style id="wf-holiday-promo-styles">
+    .wf-promo-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1200;
+      background: linear-gradient(90deg, #082921 0%, #0d4a3e 50%, #0a352b 100%);
+      color: #f7f4ec;
+      border-bottom: 1px solid rgba(231, 201, 146, 0.35);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.22);
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+    }
+    .wf-promo-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 8px 40px 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      font-size: 13px;
+      line-height: 1.35;
+      position: relative;
+    }
+    .wf-promo-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(231, 201, 146, 0.16);
+      color: #f2d599;
+      border: 1px solid rgba(231, 201, 146, 0.4);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .wf-promo-copy {
+      color: #f5f2ea;
+      font-weight: 500;
+      text-align: center;
+    }
+    .wf-promo-copy del {
+      color: rgba(245, 242, 234, 0.62);
+      margin: 0 4px 0 3px;
+      font-weight: 500;
+    }
+    .wf-promo-copy strong {
+      color: #f5d89a;
+      font-weight: 700;
+    }
+    .wf-promo-code-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      border: 1px dashed rgba(231, 201, 146, 0.65);
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease;
+      white-space: nowrap;
+    }
+    .wf-promo-code-btn:hover {
+      background: rgba(231, 201, 146, 0.22);
+      border-color: #f2d599;
+    }
+    .wf-promo-code-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #f5d89a;
+      letter-spacing: 0.04em;
+    }
+    .wf-promo-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #e7c992;
+      color: #0b241e;
+      border: none;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+      white-space: nowrap;
+    }
+    .wf-promo-cta:hover {
+      background: #f3dba9;
+      transform: translateY(-1px);
+    }
+    .wf-promo-close {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: rgba(245, 242, 234, 0.7);
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .wf-promo-close:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+    }
+    /* Strikethrough regular price -> highlighted sale price on cards & inspector */
+    .wf-old-price {
+      text-decoration: line-through;
+      opacity: 0.65;
+      margin-right: 5px;
+      font-weight: 500;
+      font-size: 0.88em;
+    }
+    .wf-new-price {
+      color: #f5d89a;
+      font-weight: 700;
+    }
+    .wf-modal-promo-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 12px;
+      margin: 0 0 12px 0;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(13, 74, 62, 0.42), rgba(231, 201, 146, 0.14));
+      border: 1px solid rgba(231, 201, 146, 0.38);
+      font-size: 12.5px;
+      color: #f5f2ea;
+    }
+    .wf-modal-promo-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .wf-modal-promo-left del {
+      color: rgba(245, 242, 234, 0.6);
+      font-weight: 500;
+    }
+    .wf-modal-promo-left strong {
+      color: #f5d89a;
+      font-weight: 700;
+    }
+    @media (max-width: 640px) {
+      .wf-promo-inner {
+        padding: 8px 34px 8px 12px;
+        gap: 6px 8px;
+        font-size: 12px;
+      }
+      .wf-promo-kicker {
+        font-size: 9.5px;
+        padding: 2px 7px;
+      }
+    }
+  </style>
 </head>
 <body>
   <!-- FLOATING TRANSPARENT -> FROSTED ALABASTER NAVBAR -->
@@ -338,7 +512,286 @@
   <!-- TOAST -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="catalog.js?v=5.5"></script>
+  <script src="catalog.js?v=5.6"></script>
   <script src="app.js?v=5.5"></script>
+  <!-- Auto-Reverting Holiday Promo Controller (inactive & zero-footprint after Dec 25, 2026) -->
+  <script id="wf-holiday-promo-script">
+  (function () {
+    if (!window.__WF_PROMO_ACTIVE) return;
+    var cfg = window.SITE_CONFIG && window.SITE_CONFIG.holidayPromo;
+    if (!cfg) return;
+
+    var cur = (window.SITE_CONFIG && window.SITE_CONFIG.currencySymbol) || "$";
+    var saleText = cur + cfg.salePrice;
+    var regText = cur + cfg.regularPrice;
+    var endMs = new Date(cfg.endsAt).getTime();
+    var dismissKey = "wf_promo_dismissed_" + cfg.code + "_" + cfg.endsAt;
+
+    function showNotice(msg) {
+      var toast = document.getElementById("toast");
+      if (toast) {
+        toast.textContent = msg;
+        toast.classList.add("show");
+        clearTimeout(toast._wfTimer);
+        toast._wfTimer = setTimeout(function () {
+          toast.classList.remove("show");
+        }, 2600);
+      }
+    }
+
+    function copyPromoCode(btnEl) {
+      var code = cfg.code;
+      function done() {
+        showNotice("Discount code " + code + " copied!");
+        if (btnEl) {
+          var lbl = btnEl.querySelector("[data-copy-lbl]");
+          if (lbl) {
+            var prev = lbl.textContent;
+            lbl.textContent = "Copied!";
+            setTimeout(function () { lbl.textContent = prev; }, 1800);
+          }
+        }
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(done).catch(function () {
+          fallbackCopy(code);
+          done();
+        });
+      } else {
+        fallbackCopy(code);
+        done();
+      }
+    }
+
+    function fallbackCopy(text) {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    /* 1. Top Holiday Promo Banner (with safe navbar/hero offset and instant clean restore on close) */
+    var bar = null;
+    var navbar = document.querySelector(".navbar");
+    var hero = document.querySelector(".hero");
+    var origNavTop = navbar ? navbar.style.top : "";
+    var origHeroPadTop = hero ? hero.style.paddingTop : "";
+    var baseHeroPadPx = hero ? parseFloat(getComputedStyle(hero).paddingTop) || 0 : 0;
+
+    function syncBarOffsets() {
+      if (!bar || !bar.parentNode) return;
+      var h = bar.offsetHeight || 40;
+      if (navbar) {
+        var pos = getComputedStyle(navbar).position;
+        if (pos === "fixed" || pos === "sticky") {
+          navbar.style.top = h + "px";
+        }
+      }
+      if (hero) {
+        hero.style.paddingTop = (baseHeroPadPx + h) + "px";
+      }
+    }
+
+    function removeBannerAndRestore() {
+      if (bar && bar.parentNode) {
+        bar.parentNode.removeChild(bar);
+      }
+      bar = null;
+      if (navbar) navbar.style.top = origNavTop;
+      if (hero) hero.style.paddingTop = origHeroPadTop;
+    }
+
+    function openTargetBundle() {
+      var catalogEl = document.getElementById("catalog");
+      if (catalogEl) {
+        catalogEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      var bundleTab = document.querySelector('.filter-tab[data-type="bundle"]');
+      if (bundleTab) bundleTab.click();
+      setTimeout(function () {
+        var grid = document.getElementById("assetGrid");
+        if (!grid) return;
+        var card = findTargetCard(grid);
+        if (card) card.click();
+      }, 220);
+    }
+
+    function mountBanner() {
+      try {
+        if (sessionStorage.getItem(dismissKey) === "1") return;
+      } catch (e) {}
+
+      bar = document.createElement("div");
+      bar.id = "wfHolidayBar";
+      bar.className = "wf-promo-bar";
+      bar.setAttribute("role", "region");
+      bar.setAttribute("aria-label", "Holiday Promotion");
+      bar.innerHTML =
+        '<div class="wf-promo-inner">' +
+          '<span class="wf-promo-kicker">✦ ' + cfg.bannerKicker + '</span>' +
+          '<span class="wf-promo-copy">' +
+            cfg.bannerHeadline + ' — <del>' + regText + '</del><strong>' + saleText + '</strong> ' +
+            '(Save ' + cur + cfg.discountAmount + ' • ' + cfg.bannerEndText + ')' +
+          '</span>' +
+          '<button type="button" class="wf-promo-code-btn" id="wfPromoCopyBtn" title="Copy discount code">' +
+            '<span>Code:</span> <span class="wf-promo-code-tag">' + cfg.code + '</span> ' +
+            '<span data-copy-lbl>Copy</span>' +
+          '</button>' +
+          '<button type="button" class="wf-promo-cta" id="wfPromoViewBtn">' + cfg.ctaLabel + ' →</button>' +
+          '<button type="button" class="wf-promo-close" id="wfPromoCloseBtn" aria-label="Dismiss holiday banner">✕</button>' +
+        '</div>';
+
+      document.body.insertBefore(bar, document.body.firstChild);
+      syncBarOffsets();
+      window.addEventListener("resize", syncBarOffsets);
+
+      var copyBtn = document.getElementById("wfPromoCopyBtn");
+      if (copyBtn) copyBtn.addEventListener("click", function () { copyPromoCode(copyBtn); });
+
+      var viewBtn = document.getElementById("wfPromoViewBtn");
+      if (viewBtn) viewBtn.addEventListener("click", openTargetBundle);
+
+      var closeBtn = document.getElementById("wfPromoCloseBtn");
+      if (closeBtn) {
+        closeBtn.addEventListener("click", function () {
+          try { sessionStorage.setItem(dismissKey, "1"); } catch (e) {}
+          removeBannerAndRestore();
+        });
+      }
+    }
+
+    /* 2. Strikethrough $49 -> $29 Enhancement on Target Card & Studio Inspector Modal */
+    function isTargetContainer(el) {
+      if (!el) return false;
+      var idAttr = (el.getAttribute && (el.getAttribute("data-id") || el.getAttribute("data-asset-id"))) || "";
+      if (idAttr.toLowerCase() === cfg.targetAssetId.toLowerCase()) return true;
+      var img = el.querySelector && el.querySelector('img[src*="' + cfg.targetThumbnailMatch + '"]');
+      if (img) return true;
+      var txt = (el.textContent || "").toLowerCase();
+      return txt.indexOf(cfg.targetAssetId.toLowerCase()) !== -1 || txt.indexOf("christmas studio cutouts") !== -1;
+    }
+
+    function findTargetCard(grid) {
+      if (!grid) return null;
+      var children = grid.children;
+      for (var i = 0; i < children.length; i++) {
+        if (isTargetContainer(children[i])) return children[i];
+      }
+      return null;
+    }
+
+    function applyStrikeToElement(rootEl) {
+      if (!rootEl) return;
+      var nodes = rootEl.querySelectorAll("*");
+      for (var i = 0; i < nodes.length; i++) {
+        var el = nodes[i];
+        if (el.getAttribute("data-wf-sale") === "1") continue;
+        if (el.closest && el.closest(".wf-modal-promo-strip")) continue;
+        if (el.children.length === 0) {
+          var t = (el.textContent || "").trim();
+          if (t === saleText) {
+            el.setAttribute("data-wf-sale", "1");
+            el.innerHTML = '<del class="wf-old-price">' + regText + '</del><span class="wf-new-price">' + saleText + '</span>';
+          }
+        }
+      }
+    }
+
+    function enhanceCatalogGrid() {
+      var grid = document.getElementById("assetGrid");
+      if (!grid) return;
+      var card = findTargetCard(grid);
+      if (card) applyStrikeToElement(card);
+    }
+
+    function enhanceDetailModal() {
+      var modalBody = document.getElementById("detailModalBody");
+      if (!modalBody || !isTargetContainer(modalBody)) return;
+      applyStrikeToElement(modalBody);
+
+      if (!modalBody.querySelector(".wf-modal-promo-strip")) {
+        var checkoutLink =
+          modalBody.querySelector('a[data-polar-checkout]') ||
+          modalBody.querySelector('a[href*="polar.sh"]');
+        if (checkoutLink && checkoutLink.parentNode) {
+          var strip = document.createElement("div");
+          strip.className = "wf-modal-promo-strip";
+          strip.innerHTML =
+            '<div class="wf-modal-promo-left">' +
+              '<span>✦ Holiday Offer:</span>' +
+              '<del>' + regText + '</del>' +
+              '<strong>' + saleText + '</strong>' +
+              '<span>(Save ' + cur + cfg.discountAmount + ' • ' + cfg.bannerEndText + ')</span>' +
+            '</div>' +
+            '<button type="button" class="wf-promo-code-btn">' +
+              '<span class="wf-promo-code-tag">' + cfg.code + '</span> ' +
+              '<span data-copy-lbl>Copy</span>' +
+            '</button>';
+          var stripBtn = strip.querySelector("button");
+          if (stripBtn) stripBtn.addEventListener("click", function () { copyPromoCode(stripBtn); });
+          checkoutLink.parentNode.insertBefore(strip, checkoutLink);
+        }
+      }
+    }
+
+    function enhanceSavedDrawer() {
+      var drawerBody = document.getElementById("savedDrawerBody");
+      if (!drawerBody) return;
+      var items = drawerBody.children;
+      for (var i = 0; i < items.length; i++) {
+        if (isTargetContainer(items[i])) applyStrikeToElement(items[i]);
+      }
+    }
+
+    var rafQueued = false;
+    function scheduleEnhance() {
+      if (rafQueued) return;
+      rafQueued = true;
+      requestAnimationFrame(function () {
+        rafQueued = false;
+        if (Date.now() > endMs) {
+          removeBannerAndRestore();
+          return;
+        }
+        enhanceCatalogGrid();
+        enhanceDetailModal();
+        enhanceSavedDrawer();
+      });
+    }
+
+    function startPromoUI() {
+      mountBanner();
+      scheduleEnhance();
+
+      ["assetGrid", "detailModalBody", "savedDrawerBody"].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el && window.MutationObserver) {
+          var obs = new MutationObserver(scheduleEnhance);
+          obs.observe(el, { childList: true, subtree: true });
+        }
+      });
+
+      /* Auto-remove banner if tab stays open past Dec 25, 2026 23:59:59 */
+      var remaining = endMs - Date.now();
+      if (remaining > 0 && remaining < 2147483647) {
+        setTimeout(function () {
+          removeBannerAndRestore();
+          window.__WF_PROMO_ACTIVE = false;
+        }, remaining + 1000);
+      }
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", startPromoUI);
+    } else {
+      startPromoUI();
+    }
+  })();
+  </script>
+
 </body>
 </html>

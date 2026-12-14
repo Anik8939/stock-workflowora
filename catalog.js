@@ -2,6 +2,7 @@
  * WORKFLOWORA STOCK — ASSET CATALOG & SITE SETTINGS
  * =================================================
  * Auto-verified production catalog for stock.workflowora.com (12 Live Assets)
+ * Includes Auto-Reverting Holiday Sale Config (reverts to $49 automatically after Dec 25, 2026)
  */
 
 window.SITE_CONFIG = {
@@ -11,7 +12,22 @@ window.SITE_CONFIG = {
   mainSiteUrl: "https://www.workflowora.com",
   supportEmail: "stock@workflowora.com",
   currencySymbol: "$",
-  polarTheme: "dark"
+  polarTheme: "dark",
+  holidayPromo: {
+    enabled: true,
+    endsAt: "2026-12-25T23:59:59",
+    code: "XMAS29",
+    discountAmount: 20,
+    targetAssetId: "wf-bnd-012",
+    targetThumbnailMatch: "seedvr2-upscaled-4k-20261214-140229_COLLAGE_PREVIEW.jpg",
+    regularPrice: 49,
+    salePrice: 29,
+    saleBadge: "HOLIDAY SALE • $20 OFF",
+    bannerKicker: "HOLIDAY LAUNCH OFFER",
+    bannerHeadline: "Christmas 50× 4K PNG Bundle",
+    bannerEndText: "Ends Dec 25",
+    ctaLabel: "View Bundle"
+  }
 };
 
 window.STOCK_ASSETS = [
@@ -532,3 +548,38 @@ window.STOCK_ASSETS = [
     "addedDate": "2026-12-14"
   }
 ];
+
+/* Auto-apply Holiday Promo only while enabled and before endsAt; reverts 100% to regular $49 afterward */
+(function applyWorkfloworaHolidayPromo() {
+  var cfg = window.SITE_CONFIG && window.SITE_CONFIG.holidayPromo;
+  if (!cfg || !cfg.enabled) {
+    window.__WF_PROMO_ACTIVE = false;
+    return;
+  }
+  var endMs = new Date(cfg.endsAt).getTime();
+  if (isNaN(endMs) || Date.now() > endMs) {
+    window.__WF_PROMO_ACTIVE = false;
+    return;
+  }
+  window.__WF_PROMO_ACTIVE = true;
+  var list = window.STOCK_ASSETS || [];
+  for (var i = 0; i < list.length; i++) {
+    if (list[i].id === cfg.targetAssetId) {
+      var item = list[i];
+      var reg = typeof cfg.regularPrice === "number" ? cfg.regularPrice : item.price;
+      item.regularPrice = reg;
+      item.price = cfg.salePrice;
+      if (cfg.saleBadge) item.badge = cfg.saleBadge;
+      item.promoCode = cfg.code;
+      item.description =
+        "Holiday Launch Offer: Save $" + cfg.discountAmount +
+        " — Now $" + cfg.salePrice + " (Regular $" + reg +
+        ") with code " + cfg.code + " until Dec 25, 2026. " + item.description;
+      var baseUrl = (item.polarCheckoutUrl || "").split("?")[0];
+      if (baseUrl && cfg.code) {
+        item.polarCheckoutUrl = baseUrl + "?discount_code=" + encodeURIComponent(cfg.code);
+      }
+      break;
+    }
+  }
+})();
