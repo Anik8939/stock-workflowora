@@ -1,7 +1,7 @@
 /**
  * WORKFLOWORA STOCK — ASSET CATALOG & SITE SETTINGS
  * =================================================
- * Auto-verified production catalog for stock.workflowora.com (11 Live Assets)
+ * Auto-verified production catalog for stock.workflowora.com (12 Live Assets)
  */
 
 window.SITE_CONFIG = {
@@ -485,6 +485,50 @@ window.STOCK_ASSETS = [
       "digital asset"
     ],
     "featured": false,
+    "addedDate": "2026-12-14"
+  },
+  {
+    "id": "wf-bnd-012",
+    "title": "Christmas Studio Cutouts — 50× 4K Transparent PNG Bundle",
+    "type": "bundle",
+    "category": "Holiday & Seasonal",
+    "price": 49,
+    "badge": "50× 4K PNG BUNDLE",
+    "resolution": "3840 × 2160 px (4K UHD • 300 DPI • 50 PNGs)",
+    "format": "ZIP Archive (50× Transparent PNGs)",
+    "fps": "50 Assets • Transparent PNG",
+    "duration": "",
+    "license": "Royalty-Free Commercial License",
+    "description": "Complete studio collection of 50 unwatermarked 4K UHD (3840 × 2160 px) isolated Christmas transparent PNG cutouts. Delivered in an organized ZIP archive with crisp alpha edges and lifetime royalty-free commercial rights for YouTube thumbnails, holiday ads, social media designs, and client campaigns.",
+    "thumbnail": "media/seedvr2-upscaled-4k-20261214-140229_COLLAGE_PREVIEW.jpg",
+    "previewVideo": "",
+    "polarCheckoutUrl": "https://buy.polar.sh/polar_cl_6ORbBL9zeofxgpoDN06rdp8olMFKtJdUE6CA80RmM1i",
+    "palette": [
+      "#1E2125",
+      "#393633",
+      "#7F5144",
+      "#9B9374",
+      "#CEC3B0"
+    ],
+    "tags": [
+      "christmas",
+      "xmas",
+      "holiday",
+      "festive",
+      "christmas bundle",
+      "50 assets",
+      "bundle pack",
+      "xmas ornament",
+      "gift box",
+      "winter holiday",
+      "3d render",
+      "transparent png",
+      "isolated cutout",
+      "alpha channel",
+      "4k",
+      "commercial stock"
+    ],
+    "featured": true,
     "addedDate": "2026-12-14"
   }
 ];
