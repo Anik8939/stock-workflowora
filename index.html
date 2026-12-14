@@ -150,15 +150,17 @@
     }
     /* Strikethrough regular price -> highlighted sale price on cards & inspector */
     .wf-old-price {
-      text-decoration: line-through;
-      opacity: 0.65;
-      margin-right: 5px;
+      text-decoration: line-through !important;
+      text-decoration-thickness: 1.6px;
+      text-decoration-color: rgba(255, 255, 255, 0.82);
+      color: rgba(255, 255, 255, 0.58);
+      margin-right: 6px;
       font-weight: 500;
       font-size: 0.88em;
     }
     .wf-new-price {
       color: #f5d89a;
-      font-weight: 700;
+      font-weight: 800;
     }
     .wf-modal-promo-strip {
       display: flex;
@@ -690,12 +692,15 @@
       for (var i = 0; i < nodes.length; i++) {
         var el = nodes[i];
         if (el.getAttribute("data-wf-sale") === "1") continue;
-        if (el.closest && el.closest(".wf-modal-promo-strip")) continue;
+        if (el.closest && el.closest('[data-wf-sale="1"], .wf-modal-promo-strip, .wf-old-price, .wf-new-price')) continue;
+        if (el.querySelector && el.querySelector(".wf-old-price, .wf-new-price")) continue;
         if (el.children.length === 0) {
           var t = (el.textContent || "").trim();
           if (t === saleText) {
             el.setAttribute("data-wf-sale", "1");
-            el.innerHTML = '<del class="wf-old-price">' + regText + '</del><span class="wf-new-price">' + saleText + '</span>';
+            el.innerHTML =
+              '<del class="wf-old-price" data-wf-sale="1">' + regText + '</del>' +
+              '<span class="wf-new-price" data-wf-sale="1">' + saleText + '</span>';
           }
         }
       }
@@ -748,6 +753,7 @@
     }
 
     var rafQueued = false;
+    var isApplying = false;
     function scheduleEnhance() {
       if (rafQueued) return;
       rafQueued = true;
@@ -757,9 +763,15 @@
           removeBannerAndRestore();
           return;
         }
-        enhanceCatalogGrid();
-        enhanceDetailModal();
-        enhanceSavedDrawer();
+        if (isApplying) return;
+        isApplying = true;
+        try {
+          enhanceCatalogGrid();
+          enhanceDetailModal();
+          enhanceSavedDrawer();
+        } finally {
+          isApplying = false;
+        }
       });
     }
 
