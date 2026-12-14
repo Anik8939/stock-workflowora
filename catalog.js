@@ -1,7 +1,7 @@
 /**
  * WORKFLOWORA STOCK — ASSET CATALOG & SITE SETTINGS
  * =================================================
- * Auto-verified production catalog for stock.workflowora.com (4 Live Assets)
+ * Auto-verified production catalog for stock.workflowora.com (11 Live Assets)
  */
 
 window.SITE_CONFIG = {
@@ -16,37 +16,31 @@ window.SITE_CONFIG = {
 
 window.STOCK_ASSETS = [
   {
-    id: "wf-vid-001",
-    title: "Renewable Energy Heat Pump — 4K Motion Graphic Loop",
-    type: "video",
-    category: "Technology & Energy",
-    price: 19,
-    badge: "4K MOTION",
-    resolution: "3840 × 2160 (4K UHD)",
-    format: "MP4 / MOV (Clean, No Watermark)",
-    fps: "60 FPS • Seamless Loop",
-    duration: "00:08",
-    license: "Royalty-Free Commercial License",
-    description:
-      "Clean isometric 3D-style animation illustrating an underground geothermal heat pump system supplying renewable heating and cooling to a modern home. Ideal for explainer videos, sustainability presentations, YouTube documentaries, and client commercials.",
-    thumbnail:
-      "media/Isometric animation of geothermal heat pump system under house showing renewable energy_THUMBNAIL.jpg",
-    thumbnailFallback:
-      "media/isometric-animation-of-geothermal-heat-pump-system-under-house-s_THUMBNAIL.jpg",
-    previewVideo:
-      "media/Isometric animation of geothermal heat pump system under house showing renewable energy_PREVIEW.mp4",
-    previewVideoFallback:
-      "media/isometric-animation-of-geothermal-heat-pump-system-under-house-s_PREVIEW.mp4",
-    polarCheckoutUrl:
-      "https://buy.polar.sh/polar_cl_1iLGgiZUX2IEhKs1TlOserHnvhfQM58iJiCZL2SF08t",
-    palette: [
+    "id": "wf-vid-001",
+    "title": "Renewable Energy Heat Pump — 4K Motion Graphic Loop",
+    "type": "video",
+    "category": "Technology & Energy",
+    "price": 19,
+    "badge": "4K MOTION",
+    "resolution": "3840 × 2160 (4K UHD)",
+    "format": "MP4 / MOV (Clean, No Watermark)",
+    "fps": "60 FPS • Seamless Loop",
+    "duration": "00:08",
+    "license": "Royalty-Free Commercial License",
+    "description": "Clean isometric 3D-style animation illustrating an underground geothermal heat pump system supplying renewable heating and cooling to a modern home. Ideal for explainer videos, sustainability presentations, YouTube documentaries, and client commercials.",
+    "thumbnail": "media/Isometric animation of geothermal heat pump system under house showing renewable energy_THUMBNAIL.jpg",
+    "thumbnailFallback": "media/isometric-animation-of-geothermal-heat-pump-system-under-house-s_THUMBNAIL.jpg",
+    "previewVideo": "media/Isometric animation of geothermal heat pump system under house showing renewable energy_PREVIEW.mp4",
+    "previewVideoFallback": "media/isometric-animation-of-geothermal-heat-pump-system-under-house-s_PREVIEW.mp4",
+    "polarCheckoutUrl": "https://buy.polar.sh/polar_cl_1iLGgiZUX2IEhKs1TlOserHnvhfQM58iJiCZL2SF08t",
+    "palette": [
       "#EBE5D5",
       "#9A886E",
       "#C0A884",
       "#DBD5C4",
       "#6E6C5F"
     ],
-    tags: [
+    "tags": [
       "geothermal",
       "heat pump",
       "renewable energy",
@@ -64,37 +58,33 @@ window.STOCK_ASSETS = [
       "seamless loop",
       "motion graphics"
     ],
-    featured: true,
-    addedDate: "2026-12-13"
+    "featured": true,
+    "addedDate": "2026-12-13"
   },
   {
-    id: "wf-vid-002",
-    title: "Layered Puff Pastry Dough Folding — 4K 60fps Loop",
-    type: "video",
-    category: "Food & Culinary",
-    price: 19,
-    badge: "4K MOTION",
-    resolution: "3840 × 2160 (4K UHD)",
-    format: "MP4 / MOV (Clean, No Watermark)",
-    fps: "60 FPS • Seamless Loop",
-    duration: "00:08",
-    license: "Royalty-Free Commercial License",
-    description:
-      "Smooth 4K 60fps studio animation showing layered puff pastry dough folding and unfolding against a dark studio backdrop. Delivered as a clean, unwatermarked 3840 × 2160 (4K UHD) commercial master (60 FPS • Seamless Loop).",
-    thumbnail:
-      "media/layered-puff-pastry-dough-folding-and-unfolding-on-dark-studio-b_THUMBNAIL.jpg",
-    previewVideo:
-      "media/layered-puff-pastry-dough-folding-and-unfolding-on-dark-studio-b_PREVIEW.mp4",
-    polarCheckoutUrl:
-      "https://buy.polar.sh/polar_cl_Z6nR1I4Hrp0y6BFWRkAJXHHGizugQzdjcIyQZ3C5xM9",
-    palette: [
+    "id": "wf-vid-002",
+    "title": "Layered Puff Pastry Dough Folding — 4K 60fps Loop",
+    "type": "video",
+    "category": "Food & Culinary",
+    "price": 19,
+    "badge": "4K MOTION",
+    "resolution": "3840 × 2160 (4K UHD)",
+    "format": "MP4 / MOV (Clean, No Watermark)",
+    "fps": "60 FPS • Seamless Loop",
+    "duration": "00:08",
+    "license": "Royalty-Free Commercial License",
+    "description": "Smooth 4K 60fps studio animation showing layered puff pastry dough folding and unfolding against a dark studio backdrop. Delivered as a clean, unwatermarked 3840 × 2160 (4K UHD) commercial master (60 FPS • Seamless Loop).",
+    "thumbnail": "media/layered-puff-pastry-dough-folding-and-unfolding-on-dark-studio-b_THUMBNAIL.jpg",
+    "previewVideo": "media/layered-puff-pastry-dough-folding-and-unfolding-on-dark-studio-b_PREVIEW.mp4",
+    "polarCheckoutUrl": "https://buy.polar.sh/polar_cl_Z6nR1I4Hrp0y6BFWRkAJXHHGizugQzdjcIyQZ3C5xM9",
+    "palette": [
       "#453037",
       "#66494A",
       "#543C40",
       "#CAB187",
       "#AB8F65"
     ],
-    tags: [
+    "tags": [
       "puff pastry",
       "dough folding",
       "baking",
@@ -110,36 +100,33 @@ window.STOCK_ASSETS = [
       "60fps",
       "seamless loop"
     ],
-    featured: false,
-    addedDate: "2026-12-13"
+    "featured": false,
+    "addedDate": "2026-12-13"
   },
   {
-    id: "wf-img-003",
-    title: "Brown Wool Fabric Swatch with Buttonhole & Button — 8K Transparent PNG",
-    type: "image",
-    category: "Isolated PNG Cutouts",
-    price: 9,
-    badge: "8K TRANSPARENT PNG",
-    resolution: "7680 × 4320 px (8K UHD • 300 DPI • Transparent PNG)",
-    format: "PNG (Transparent Alpha, Clean Master)",
-    fps: "Still Master • Transparent PNG",
-    duration: "",
-    license: "Royalty-Free Commercial License",
-    description:
-      "High-detail 8K macro studio cutout of a brown wool fabric swatch featuring a stitched corded buttonhole and matching button. Isolated on a clean transparent background for fashion mockups, textile presentations, editorial collages, and commercial designs.",
-    thumbnail:
-      "media/brown-wool-fabric-swatch-with-corded-buttonhole-and-button-isola_PREVIEW.png",
-    previewVideo: "",
-    polarCheckoutUrl:
-      "https://buy.polar.sh/polar_cl_Td3m6FaXHowbAgylqldtvL1MG09qni98VPzoo2Uuwyq",
-    palette: [
+    "id": "wf-img-003",
+    "title": "Brown Wool Fabric Swatch with Buttonhole & Button — 8K Transparent PNG",
+    "type": "image",
+    "category": "Isolated PNG Cutouts",
+    "price": 9,
+    "badge": "8K TRANSPARENT PNG",
+    "resolution": "7680 × 4320 px (8K UHD • 300 DPI • Transparent PNG)",
+    "format": "PNG (Transparent Alpha, Clean Master)",
+    "fps": "Still Master • Transparent PNG",
+    "duration": "",
+    "license": "Royalty-Free Commercial License",
+    "description": "High-detail 8K macro studio cutout of a brown wool fabric swatch featuring a stitched corded buttonhole and matching button. Isolated on a clean transparent background for fashion mockups, textile presentations, editorial collages, and commercial designs.",
+    "thumbnail": "media/brown-wool-fabric-swatch-with-corded-buttonhole-and-button-isola_PREVIEW.png",
+    "previewVideo": "",
+    "polarCheckoutUrl": "https://buy.polar.sh/polar_cl_Td3m6FaXHowbAgylqldtvL1MG09qni98VPzoo2Uuwyq",
+    "palette": [
       "#A78362",
       "#8E6C4E",
       "#715338",
       "#C19E7C",
       "#3B2717"
     ],
-    tags: [
+    "tags": [
       "wool fabric",
       "fabric swatch",
       "buttonhole",
@@ -157,36 +144,33 @@ window.STOCK_ASSETS = [
       "8k",
       "commercial stock"
     ],
-    featured: false,
-    addedDate: "2026-12-13"
+    "featured": false,
+    "addedDate": "2026-12-13"
   },
   {
-    id: "wf-img-004",
-    title: "Raised Bed Drainage Scupper with Steel Filter — 8K Transparent PNG",
-    type: "image",
-    category: "Isolated PNG Cutouts",
-    price: 9,
-    badge: "8K TRANSPARENT PNG",
-    resolution: "7680 × 4320 px (8K UHD • 300 DPI • Transparent PNG)",
-    format: "PNG (Transparent Alpha, Clean Master)",
-    fps: "Still Master • Transparent PNG",
-    duration: "",
-    license: "Royalty-Free Commercial License",
-    description:
-      "Crisp 8K architectural studio cutout of a raised bed drainage scupper insert fitted with a perforated stainless steel filter. Isolated on a clean transparent background for landscape architecture diagrams, product brochures, and instructional visuals.",
-    thumbnail:
-      "media/raised-bed-drainage-scupper-insert-with-stainless-steel-filter-s_PREVIEW.png",
-    previewVideo: "",
-    polarCheckoutUrl:
-      "https://buy.polar.sh/polar_cl_GBYysCYMSMa50BTs4EUl764RvLSGq7qiW2zRc2crl52",
-    palette: [
+    "id": "wf-img-004",
+    "title": "Raised Bed Drainage Scupper with Steel Filter — 8K Transparent PNG",
+    "type": "image",
+    "category": "Isolated PNG Cutouts",
+    "price": 9,
+    "badge": "8K TRANSPARENT PNG",
+    "resolution": "7680 × 4320 px (8K UHD • 300 DPI • Transparent PNG)",
+    "format": "PNG (Transparent Alpha, Clean Master)",
+    "fps": "Still Master • Transparent PNG",
+    "duration": "",
+    "license": "Royalty-Free Commercial License",
+    "description": "Crisp 8K architectural studio cutout of a raised bed drainage scupper insert fitted with a perforated stainless steel filter. Isolated on a clean transparent background for landscape architecture diagrams, product brochures, and instructional visuals.",
+    "thumbnail": "media/raised-bed-drainage-scupper-insert-with-stainless-steel-filter-s_PREVIEW.png",
+    "previewVideo": "",
+    "polarCheckoutUrl": "https://buy.polar.sh/polar_cl_GBYysCYMSMa50BTs4EUl764RvLSGq7qiW2zRc2crl52",
+    "palette": [
       "#51504C",
       "#383531",
       "#22201C",
       "#74726D",
       "#9F9C96"
     ],
-    tags: [
+    "tags": [
       "drainage scupper",
       "stainless steel",
       "filter insert",
@@ -204,7 +188,303 @@ window.STOCK_ASSETS = [
       "8k",
       "commercial stock"
     ],
-    featured: false,
-    addedDate: "2026-12-13"
+    "featured": false,
+    "addedDate": "2026-12-13"
+  },
+  {
+    "id": "wf-img-005",
+    "title": "Abstract Swirling Iridescent Ribbon — 8K Transparent PNG",
+    "type": "image",
+    "category": "Isolated PNG Cutouts",
+    "price": 9,
+    "badge": "8K TRANSPARENT PNG",
+    "resolution": "7680 × 4320 px (8K UHD • 300 DPI • Transparent PNG)",
+    "format": "PNG (Transparent Alpha, Clean Master)",
+    "fps": "Still Master • Transparent PNG",
+    "duration": "",
+    "license": "Royalty-Free Commercial License",
+    "description": "High-detail 8K 3D render of an abstract swirling iridescent metallic ribbon with luminous reflections. Isolated on a clean transparent background for hero banners, brand visuals, posters, and editorial designs.",
+    "thumbnail": "media/abstract-swirling-iridescent-8k-png.png",
+    "previewVideo": "",
+    "polarCheckoutUrl": "https://buy.polar.sh/polar_cl_B3GOznLpcnh2FYinLMy4j1VqfEmUgOxs4TJ2c0o6KvS",
+    "palette": [
+      "#C9C4C4",
+      "#B4A6A7",
+      "#DEDCDD",
+      "#B28F6B",
+      "#654828"
+    ],
+    "tags": [
+      "abstract waves",
+      "iridescent",
+      "swirling ribbon",
+      "holographic",
+      "liquid glass",
+      "3d abstract",
+      "editorial luxury",
+      "gold metallic",
+      "transparent png",
+      "isolated cutout",
+      "alpha channel",
+      "no background",
+      "8k",
+      "digital asset"
+    ],
+    "featured": false,
+    "addedDate": "2026-12-14"
+  },
+  {
+    "id": "wf-img-006",
+    "title": "Black Rubber Seal Cross-Section — 8K Transparent PNG",
+    "type": "image",
+    "category": "Isolated PNG Cutouts",
+    "price": 9,
+    "badge": "8K TRANSPARENT PNG",
+    "resolution": "7680 × 4320 px (8K UHD • 300 DPI • Transparent PNG)",
+    "format": "PNG (Transparent Alpha, Clean Master)",
+    "fps": "Still Master • Transparent PNG",
+    "duration": "",
+    "license": "Royalty-Free Commercial License",
+    "description": "Crisp 8K technical studio cutout showing a black rubber seal gasket cross-section profile. Isolated on a clean transparent background for engineering diagrams, product manuals, architectural specs, and explainer visuals.",
+    "thumbnail": "media/black-rubber-seal-cross-8k-png-asset.png",
+    "previewVideo": "",
+    "polarCheckoutUrl": "https://buy.polar.sh/polar_cl_7Tex2CtsqRqnZkj9fKIZtndI03xvyvJy4VBa23GRabL",
+    "palette": [
+      "#1F2122",
+      "#4A4D50",
+      "#333434",
+      "#626B6E",
+      "#797F81"
+    ],
+    "tags": [
+      "rubber seal",
+      "cross section",
+      "gasket profile",
+      "industrial diagram",
+      "engineering cutaway",
+      "black elastomer",
+      "technical detail",
+      "3d render",
+      "transparent png",
+      "isolated cutout",
+      "alpha channel",
+      "no background",
+      "8k",
+      "digital asset"
+    ],
+    "featured": false,
+    "addedDate": "2026-12-14"
+  },
+  {
+    "id": "wf-img-007",
+    "title": "Paperboard Carton Open Corner — 8K Transparent PNG",
+    "type": "image",
+    "category": "Isolated PNG Cutouts",
+    "price": 9,
+    "badge": "8K TRANSPARENT PNG",
+    "resolution": "7680 × 4320 px (8K UHD • 300 DPI • Transparent PNG)",
+    "format": "PNG (Transparent Alpha, Clean Master)",
+    "fps": "Still Master • Transparent PNG",
+    "duration": "",
+    "license": "Royalty-Free Commercial License",
+    "description": "Clean 8K macro cutout of an open paperboard carton corner highlighting crisp kraft fold lines and minimal packaging geometry. Isolated on a transparent background for eco-packaging mockups, branding decks, and print layouts.",
+    "thumbnail": "media/paperboard-carton-open-corner-8k-png.png",
+    "previewVideo": "",
+    "polarCheckoutUrl": "https://buy.polar.sh/polar_cl_wm4ILa30rrssRYDZvMEzXXCcmdEkRZkH0TGmd2y3oRg",
+    "palette": [
+      "#D0C9BD",
+      "#A4998C",
+      "#E4DFD4",
+      "#8C7A66",
+      "#5B422D"
+    ],
+    "tags": [
+      "paperboard carton",
+      "open corner",
+      "packaging mockup",
+      "cardboard fold",
+      "eco packaging",
+      "box structure",
+      "minimalist",
+      "product render",
+      "transparent png",
+      "isolated cutout",
+      "alpha channel",
+      "no background",
+      "8k",
+      "digital asset"
+    ],
+    "featured": false,
+    "addedDate": "2026-12-14"
+  },
+  {
+    "id": "wf-img-008",
+    "title": "Water Flow Cutaway 3D Render — 8K Transparent PNG",
+    "type": "image",
+    "category": "Isolated PNG Cutouts",
+    "price": 9,
+    "badge": "8K TRANSPARENT PNG",
+    "resolution": "7680 × 4320 px (8K UHD • 300 DPI • Transparent PNG)",
+    "format": "PNG (Transparent Alpha, Clean Master)",
+    "fps": "Still Master • Transparent PNG",
+    "duration": "",
+    "license": "Royalty-Free Commercial License",
+    "description": "Detailed 8K architectural cutaway 3D render of a smart gold-brass water flow shutoff assembly with integrated leak detection sensor. Isolated on a transparent background for smart-home explainers, plumbing infographics, and technical presentations.",
+    "thumbnail": "media/smart-brass-shutoff-unit-8k-png-asset.png",
+    "previewVideo": "",
+    "polarCheckoutUrl": "https://buy.polar.sh/polar_cl_tALjhiL2pbmMtL77H20yU0d4eDcMocCw7vYLv0xcENU",
+    "palette": [
+      "#584E42",
+      "#A78D74",
+      "#856E58",
+      "#362A21",
+      "#D1B497"
+    ],
+    "tags": [
+      "water flow",
+      "cutaway diagram",
+      "smart shutoff",
+      "leak sensor",
+      "hydro cutaway",
+      "plumbing engineering",
+      "gold metallic",
+      "brushed metal",
+      "3d render",
+      "transparent png",
+      "isolated cutout",
+      "alpha channel",
+      "no background",
+      "8k",
+      "digital asset"
+    ],
+    "featured": false,
+    "addedDate": "2026-12-14"
+  },
+  {
+    "id": "wf-img-009",
+    "title": "Translucent Matte Refill Container — 8K Transparent PNG",
+    "type": "image",
+    "category": "Isolated PNG Cutouts",
+    "price": 9,
+    "badge": "8K TRANSPARENT PNG",
+    "resolution": "7680 × 4320 px (8K UHD • 300 DPI • Transparent PNG)",
+    "format": "PNG (Transparent Alpha, Clean Master)",
+    "fps": "Still Master • Transparent PNG",
+    "duration": "",
+    "license": "Royalty-Free Commercial License",
+    "description": "Minimalist 8K studio cutout of a translucent matte refill container with soft frosted studio lighting. Isolated on a clean transparent background for skincare mockups, sustainable packaging concepts, and e-commerce visuals.",
+    "thumbnail": "media/translucent-matte-refill-8k-png-asset.png",
+    "previewVideo": "",
+    "polarCheckoutUrl": "https://buy.polar.sh/polar_cl_LItrGi3xgAwpQGPmhVtgne7GNZb79Pf6njJJj0h8FXc",
+    "palette": [
+      "#DFDEDC",
+      "#D2D2D1",
+      "#C2C2BF",
+      "#A6A39B",
+      "#807D74"
+    ],
+    "tags": [
+      "translucent matte",
+      "refill container",
+      "frosted packaging",
+      "cosmetic mockup",
+      "minimalist packaging",
+      "eco refill",
+      "glassmorphism",
+      "studio lighting",
+      "product render",
+      "transparent png",
+      "isolated cutout",
+      "alpha channel",
+      "no background",
+      "8k",
+      "digital asset"
+    ],
+    "featured": false,
+    "addedDate": "2026-12-14"
+  },
+  {
+    "id": "wf-img-010",
+    "title": "Wood-Grain Wheelchair Transfer Board — 8K Transparent PNG",
+    "type": "image",
+    "category": "Isolated PNG Cutouts",
+    "price": 9,
+    "badge": "8K TRANSPARENT PNG",
+    "resolution": "7680 × 4320 px (8K UHD • 300 DPI • Transparent PNG)",
+    "format": "PNG (Transparent Alpha, Clean Master)",
+    "fps": "Still Master • Transparent PNG",
+    "duration": "",
+    "license": "Royalty-Free Commercial License",
+    "description": "High-resolution 8K studio cutout of a contoured wood-grain wheelchair transfer board with smooth ergonomic cutouts. Isolated on a clean transparent background for healthcare guides, accessibility graphics, and rehabilitation visuals.",
+    "thumbnail": "media/grain-wheelchair-transfer-8k-png-asset.png",
+    "previewVideo": "",
+    "polarCheckoutUrl": "https://buy.polar.sh/polar_cl_QhfYIoTXevZzaexlp78h9hbPpPF3ilDdQ9yUT2tsQ2U",
+    "palette": [
+      "#D18C4D",
+      "#C0793E",
+      "#A26233",
+      "#D2986C",
+      "#5B3720"
+    ],
+    "tags": [
+      "transfer board",
+      "wheelchair transfer",
+      "accessibility aid",
+      "wood grain",
+      "medical mobility",
+      "rehab diagram",
+      "healthcare visual",
+      "3d render",
+      "transparent png",
+      "isolated cutout",
+      "alpha channel",
+      "no background",
+      "8k",
+      "digital asset"
+    ],
+    "featured": false,
+    "addedDate": "2026-12-14"
+  },
+  {
+    "id": "wf-img-011",
+    "title": "Yellow Tactile Warning Surface — 8K Transparent PNG",
+    "type": "image",
+    "category": "Isolated PNG Cutouts",
+    "price": 9,
+    "badge": "8K TRANSPARENT PNG",
+    "resolution": "7680 × 4320 px (8K UHD • 300 DPI • Transparent PNG)",
+    "format": "PNG (Transparent Alpha, Clean Master)",
+    "fps": "Still Master • Transparent PNG",
+    "duration": "",
+    "license": "Royalty-Free Commercial License",
+    "description": "Sharp 8K isometric studio cutout of a bright yellow tactile warning surface with raised truncated domes. Isolated on a clean transparent background for urban planning diagrams, accessibility signage guides, and architectural visuals.",
+    "thumbnail": "media/yellow-tactile-surface-8k-png-asset.png",
+    "previewVideo": "",
+    "polarCheckoutUrl": "https://buy.polar.sh/polar_cl_1c95n7A7JPp48rkKQS2yOHFOvGkgTaPvCsZHU40Ab6f",
+    "palette": [
+      "#D6B176",
+      "#CFA665",
+      "#B48D51",
+      "#946F37",
+      "#5A3F14"
+    ],
+    "tags": [
+      "tactile paving",
+      "warning surface",
+      "yellow tactile",
+      "urban accessibility",
+      "safety indicator",
+      "architectural detail",
+      "isometric",
+      "3d render",
+      "transparent png",
+      "isolated cutout",
+      "alpha channel",
+      "no background",
+      "8k",
+      "digital asset"
+    ],
+    "featured": false,
+    "addedDate": "2026-12-14"
   }
 ];
