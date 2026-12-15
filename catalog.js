@@ -1141,3 +1141,203 @@ window.STOCK_ASSETS = [
     cfg.holidayPromo.enabled = false;
   }
 })();
+/* Auto-sync strikethrough regular price ($49 -> $29) on ALL active promo cards & modals */
+(function applyWorkfloworaMultiPromoStrikethrough() {
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+
+  var isApplying = false;
+  var rafPending = false;
+
+  function getDiscountedAssets() {
+    var list = window.STOCK_ASSETS || [];
+    var out = [];
+    for (var i = 0; i < list.length; i++) {
+      var a = list[i];
+      if (a && typeof a.regularPrice === "number" && typeof a.price === "number" && a.regularPrice > a.price) {
+        out.push(a);
+      }
+    }
+    return out;
+  }
+
+  function hasVisibleBg(el) {
+    if (!el || !window.getComputedStyle) return false;
+    var bg = window.getComputedStyle(el).backgroundColor || "";
+    return bg !== "" && bg !== "transparent" && bg !== "rgba(0, 0, 0, 0)";
+  }
+
+  function findReferenceStrikeEl(curr) {
+    var candidates = document.querySelectorAll("del, s, span");
+    for (var i = 0; i < candidates.length; i++) {
+      var el = candidates[i];
+      if (el.getAttribute("data-wf-auto-strike") === "1") continue;
+      var txt = (el.textContent || "").trim();
+      if (txt.indexOf(curr) !== 0 || txt.length > 8) continue;
+      var st = window.getComputedStyle ? window.getComputedStyle(el) : null;
+      if (!st) continue;
+      var td = (st.textDecorationLine || st.textDecoration || "");
+      if (td.indexOf("line-through") !== -1) {
+        return el;
+      }
+    }
+    return null;
+  }
+
+  function createStrikeNode(regStr, refEl) {
+    var node;
+    if (refEl) {
+      node = refEl.cloneNode(false);
+      node.removeAttribute("id");
+    } else {
+      node = document.createElement("span");
+      node.style.textDecoration = "line-through";
+      node.style.color = "rgba(255, 255, 255, 0.58)";
+      node.style.fontWeight = "500";
+      node.style.fontSize = "0.88em";
+    }
+    node.setAttribute("data-wf-auto-strike", "1");
+    node.textContent = regStr;
+    if (!node.style.marginRight) {
+      node.style.marginRight = "5px";
+    }
+    return node;
+  }
+
+  function injectStrikeInContainer(container, regStr, saleStr, refEl) {
+    if (!container) return false;
+    var all = container.querySelectorAll("*");
+    var changed = false;
+
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      if (el.getAttribute("data-wf-auto-strike") === "1") continue;
+      if (el.getAttribute("data-wf-strike-applied") === "1") continue;
+      var txt = (el.textContent || "").trim();
+      if (txt !== saleStr) continue;
+
+      // Only act on deepest element whose text is exactly saleStr (e.g. "$29")
+      var hasChildWithSale = false;
+      for (var c = 0; c < el.children.length; c++) {
+        if ((el.children[c].textContent || "").trim() === saleStr) {
+          hasChildWithSale = true;
+          break;
+        }
+      }
+      if (hasChildWithSale) continue;
+
+      var parent = el.parentElement;
+      if (parent && (parent.textContent || "").indexOf(regStr) !== -1) {
+        el.setAttribute("data-wf-strike-applied", "1");
+        continue;
+      }
+
+      var strikeNode = createStrikeNode(regStr, refEl);
+      if (hasVisibleBg(el)) {
+        // el itself is the dark price pill
+        el.insertBefore(strikeNode, el.firstChild);
+        el.setAttribute("data-wf-strike-applied", "1");
+        changed = true;
+      } else if (parent && hasVisibleBg(parent)) {
+        // el is an inner span inside the dark price pill
+        parent.insertBefore(strikeNode, el);
+        el.setAttribute("data-wf-strike-applied", "1");
+        changed = true;
+      } else if (parent) {
+        // Modal or inline price display
+        parent.insertBefore(strikeNode, el);
+        el.setAttribute("data-wf-strike-applied", "1");
+        changed = true;
+      }
+    }
+    return changed;
+  }
+
+  function findCardContainerForImg(img, saleStr) {
+    var node = img.parentElement;
+    var depth = 0;
+    while (node && node !== document.body && depth < 6) {
+      var txt = node.textContent || "";
+      if (txt.indexOf(saleStr) !== -1 && node.querySelectorAll("img").length <= 2) {
+        return node;
+      }
+      node = node.parentElement;
+      depth++;
+    }
+    return null;
+  }
+
+  function runPatch() {
+    if (isApplying) return;
+    var discounted = getDiscountedAssets();
+    if (!discounted.length) return;
+
+    var curr = (window.SITE_CONFIG && window.SITE_CONFIG.currencySymbol) || "$";
+    isApplying = true;
+    try {
+      var refEl = findReferenceStrikeEl(curr);
+      var imgs = document.querySelectorAll("img");
+
+      for (var d = 0; d < discounted.length; d++) {
+        var asset = discounted[d];
+        var regStr = curr + asset.regularPrice;
+        var saleStr = curr + asset.price;
+        var thumbName = (asset.thumbnail || "").split("/").pop();
+        var fallbackName = (asset.thumbnailFallback || "").split("/").pop();
+
+        // 1. Match by data-id / data-asset-id if present
+        var byAttr = document.querySelectorAll(
+          '[data-id="' + asset.id + '"], [data-asset-id="' + asset.id + '"]'
+        );
+        for (var aIdx = 0; aIdx < byAttr.length; aIdx++) {
+          injectStrikeInContainer(byAttr[aIdx], regStr, saleStr, refEl);
+        }
+
+        // 2. Match card or modal by thumbnail image filename
+        for (var i = 0; i < imgs.length; i++) {
+          var srcVal = imgs[i].getAttribute("src") || imgs[i].src || "";
+          if ((thumbName && srcVal.indexOf(thumbName) !== -1) ||
+              (fallbackName && srcVal.indexOf(fallbackName) !== -1)) {
+            var container = findCardContainerForImg(imgs[i], saleStr);
+            if (container) {
+              injectStrikeInContainer(container, regStr, saleStr, refEl);
+            }
+          }
+        }
+      }
+    } finally {
+      isApplying = false;
+    }
+  }
+
+  function schedulePatch() {
+    if (rafPending) return;
+    rafPending = true;
+    var cb = function () {
+      rafPending = false;
+      runPatch();
+    };
+    if (window.requestAnimationFrame) {
+      window.requestAnimationFrame(cb);
+    } else {
+      setTimeout(cb, 16);
+    }
+  }
+
+  function initObserver() {
+    runPatch();
+    setTimeout(runPatch, 150);
+    setTimeout(runPatch, 600);
+    if (typeof MutationObserver !== "undefined" && document.body) {
+      var obs = new MutationObserver(function () {
+        if (!isApplying) schedulePatch();
+      });
+      obs.observe(document.body, { childList: true, subtree: true });
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initObserver);
+  } else {
+    initObserver();
+  }
+})();
