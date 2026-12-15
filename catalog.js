@@ -1,7 +1,7 @@
 /**
  * WORKFLOWORA STOCK — ASSET CATALOG & SITE SETTINGS
  * =================================================
- * Auto-verified production catalog for stock.workflowora.com (23 Live Assets)
+ * Auto-verified production catalog for stock.workflowora.com (24 Live Assets)
  * Includes Auto-Reverting Holiday Sale Config (reverts to $49 automatically after Dec 25, 2026)
  */
 
@@ -998,6 +998,51 @@ window.STOCK_ASSETS = [
     ],
     "featured": false,
     "addedDate": "2026-12-15"
+  },
+  {
+    "id": "wf-bnd-024",
+    "title": "Happy New Year Studio Cutouts — 50× 4K Transparent PNG Bundle",
+    "type": "bundle",
+    "category": "Holiday & Seasonal",
+    "price": 49,
+    "badge": "50× 4K PNG BUNDLE",
+    "resolution": "3840 × 2160 px (4K UHD • 300 DPI • 50 PNGs)",
+    "format": "ZIP Archive (50× Transparent PNGs)",
+    "fps": "50 Assets • Transparent PNG",
+    "duration": "",
+    "license": "Royalty-Free Commercial License",
+    "description": "Complete studio collection of 50 unwatermarked 4K UHD (3840 × 2160 px) isolated Happy New Year transparent PNG cutouts. Delivered in an organized ZIP archive with crisp alpha edges and lifetime royalty-free commercial rights for YouTube thumbnails, New Year promos, party flyers, social media ads, and client campaigns.",
+    "thumbnail": "media/happy-new-year-50x-4k-png-bundle-8dc12d-collage.png",
+    "thumbnailFallback": "media/gold-bullion-coin-50x-4k-png-bundle-8dc12d-collage.png",
+    "previewVideo": "",
+    "polarCheckoutUrl": "https://buy.polar.sh/polar_cl_BdWE9W451hue0vapIamFOj8mxkEDBYBNhqwZ83GqAYx",
+    "palette": [
+      "#997456",
+      "#67513F",
+      "#B99E82",
+      "#352D26",
+      "#D8D1C8"
+    ],
+    "tags": [
+      "happy new year",
+      "new year 2027",
+      "new year",
+      "celebration",
+      "party",
+      "holiday",
+      "festive",
+      "gold metallic",
+      "50 assets",
+      "bundle pack",
+      "3d render",
+      "transparent png",
+      "isolated cutout",
+      "alpha channel",
+      "4k",
+      "commercial stock"
+    ],
+    "featured": true,
+    "addedDate": "2026-12-16"
   }
 ];
 
