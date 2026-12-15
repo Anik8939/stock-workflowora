@@ -2,7 +2,9 @@
  * WORKFLOWORA STOCK — ASSET CATALOG & SITE SETTINGS
  * =================================================
  * Auto-verified production catalog for stock.workflowora.com (24 Live Assets)
- * Includes Auto-Reverting Holiday Sale Config (reverts to $49 automatically after Dec 25, 2026)
+ * Includes Dual Auto-Reverting Seasonal Promos:
+ *   1. Christmas Bundle (wf-bnd-012): $29 with code XMAS29 until Dec 25, 2026 (auto-reverts to $49)
+ *   2. New Year 2027 Bundle (wf-bnd-024): $29 with code NY29 until Dec 31, 2026 (auto-reverts to $49)
  */
 
 window.SITE_CONFIG = {
@@ -15,6 +17,7 @@ window.SITE_CONFIG = {
   polarTheme: "dark",
   holidayPromo: {
     enabled: true,
+    startsAt: "2026-12-14T00:00:00",
     endsAt: "2026-12-25T23:59:59",
     code: "XMAS29",
     discountAmount: 20,
@@ -27,7 +30,45 @@ window.SITE_CONFIG = {
     bannerHeadline: "Christmas 50× 4K PNG Bundle",
     bannerEndText: "Ends Dec 25",
     ctaLabel: "View Bundle"
-  }
+  },
+  seasonalPromos: [
+    {
+      enabled: true,
+      startsAt: "2026-12-14T00:00:00",
+      endsAt: "2026-12-25T23:59:59",
+      code: "XMAS29",
+      discountAmount: 20,
+      targetAssetId: "wf-bnd-012",
+      targetThumbnailMatch: "seedvr2-upscaled-4k-20261214-140229_COLLAGE_PREVIEW.png",
+      regularPrice: 49,
+      salePrice: 29,
+      saleBadge: "HOLIDAY SALE • $20 OFF",
+      bannerKicker: "HOLIDAY LAUNCH OFFER",
+      bannerHeadline: "Christmas 50× 4K PNG Bundle",
+      bannerEndText: "Ends Dec 25",
+      endDateLabel: "Dec 25, 2026",
+      offerPrefix: "Holiday Launch Offer",
+      ctaLabel: "View Bundle"
+    },
+    {
+      enabled: true,
+      startsAt: "2026-12-16T00:00:00",
+      endsAt: "2026-12-31T23:59:59",
+      code: "NY29",
+      discountAmount: 20,
+      targetAssetId: "wf-bnd-024",
+      targetThumbnailMatch: "happy-new-year-50x-4k-png-bundle-8dc12d-collage.png",
+      regularPrice: 49,
+      salePrice: 29,
+      saleBadge: "NEW YEAR SALE • $20 OFF",
+      bannerKicker: "NEW YEAR 2027 LAUNCH OFFER",
+      bannerHeadline: "Happy New Year 2027 50× 4K PNG Bundle",
+      bannerEndText: "Ends Dec 31",
+      endDateLabel: "Dec 31, 2026",
+      offerPrefix: "New Year 2027 Launch Offer",
+      ctaLabel: "View Bundle"
+    }
+  ]
 };
 
 window.STOCK_ASSETS = [
@@ -1002,7 +1043,7 @@ window.STOCK_ASSETS = [
   },
   {
     "id": "wf-bnd-024",
-    "title": "Happy New Year Studio Cutouts — 50× 4K Transparent PNG Bundle",
+    "title": "Happy New Year 2027 Studio Cutouts — 50× 4K Transparent PNG Bundle",
     "type": "bundle",
     "category": "Holiday & Seasonal",
     "price": 49,
@@ -1012,7 +1053,7 @@ window.STOCK_ASSETS = [
     "fps": "50 Assets • Transparent PNG",
     "duration": "",
     "license": "Royalty-Free Commercial License",
-    "description": "Complete studio collection of 50 unwatermarked 4K UHD (3840 × 2160 px) isolated Happy New Year transparent PNG cutouts. Delivered in an organized ZIP archive with crisp alpha edges and lifetime royalty-free commercial rights for YouTube thumbnails, New Year promos, party flyers, social media ads, and client campaigns.",
+    "description": "Complete studio collection of 50 unwatermarked 4K UHD (3840 × 2160 px) isolated Happy New Year 2027 transparent PNG cutouts. Delivered in an organized ZIP archive with crisp alpha edges and lifetime royalty-free commercial rights for YouTube thumbnails, New Year 2027 promos, party flyers, social media ads, and client campaigns.",
     "thumbnail": "media/happy-new-year-50x-4k-png-bundle-8dc12d-collage.png",
     "thumbnailFallback": "media/gold-bullion-coin-50x-4k-png-bundle-8dc12d-collage.png",
     "previewVideo": "",
@@ -1047,37 +1088,56 @@ window.STOCK_ASSETS = [
   }
 ];
 
-/* Auto-apply Holiday Promo only while enabled and before endsAt; reverts 100% to regular $49 afterward */
-(function applyWorkfloworaHolidayPromo() {
-  var cfg = window.SITE_CONFIG && window.SITE_CONFIG.holidayPromo;
-  if (!cfg || !cfg.enabled) {
-    window.__WF_PROMO_ACTIVE = false;
-    return;
-  }
-  var endMs = new Date(cfg.endsAt).getTime();
-  if (isNaN(endMs) || Date.now() > endMs) {
-    window.__WF_PROMO_ACTIVE = false;
-    return;
-  }
-  window.__WF_PROMO_ACTIVE = true;
+/* Auto-apply all active seasonal promos; each reverts 100% to regular $49 automatically after its endsAt */
+(function applyWorkfloworaSeasonalPromos() {
+  var cfg = window.SITE_CONFIG || {};
+  var promos = Array.isArray(cfg.seasonalPromos) && cfg.seasonalPromos.length
+    ? cfg.seasonalPromos
+    : (cfg.holidayPromo ? [cfg.holidayPromo] : []);
+  var nowMs = Date.now();
   var list = window.STOCK_ASSETS || [];
-  for (var i = 0; i < list.length; i++) {
-    if (list[i].id === cfg.targetAssetId) {
-      var item = list[i];
-      var reg = typeof cfg.regularPrice === "number" ? cfg.regularPrice : item.price;
-      item.regularPrice = reg;
-      item.price = cfg.salePrice;
-      if (cfg.saleBadge) item.badge = cfg.saleBadge;
-      item.promoCode = cfg.code;
-      item.description =
-        "Holiday Launch Offer: Save $" + cfg.discountAmount +
-        " — Now $" + cfg.salePrice + " (Regular $" + reg +
-        ") with code " + cfg.code + " until Dec 25, 2026. " + item.description;
-      var baseUrl = (item.polarCheckoutUrl || "").split("?")[0];
-      if (baseUrl && cfg.code) {
-        item.polarCheckoutUrl = baseUrl + "?discount_code=" + encodeURIComponent(cfg.code);
+  var activeList = [];
+
+  for (var p = 0; p < promos.length; p++) {
+    var promo = promos[p];
+    if (!promo || !promo.enabled) continue;
+    var startMs = promo.startsAt ? new Date(promo.startsAt).getTime() : 0;
+    var endMs = new Date(promo.endsAt).getTime();
+    if (isNaN(endMs) || nowMs > endMs) continue;
+    if (!isNaN(startMs) && nowMs < startMs) continue;
+
+    activeList.push(promo);
+
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === promo.targetAssetId) {
+        var item = list[i];
+        var reg = typeof promo.regularPrice === "number" ? promo.regularPrice : item.price;
+        item.regularPrice = reg;
+        item.price = promo.salePrice;
+        if (promo.saleBadge) item.badge = promo.saleBadge;
+        item.promoCode = promo.code;
+        var label = promo.offerPrefix || "Seasonal Launch Offer";
+        var endLabel = promo.endDateLabel || promo.bannerEndText || "";
+        item.description =
+          label + ": Save $" + promo.discountAmount +
+          " — Now $" + promo.salePrice + " (Regular $" + reg +
+          ") with code " + promo.code + (endLabel ? " until " + endLabel : "") + ". " + item.description;
+        var baseUrl = (item.polarCheckoutUrl || "").split("?")[0];
+        if (baseUrl && promo.code) {
+          item.polarCheckoutUrl = baseUrl + "?discount_code=" + encodeURIComponent(promo.code);
+        }
+        break;
       }
-      break;
     }
+  }
+
+  window.__WF_ACTIVE_PROMOS = activeList;
+  window.__WF_PROMO_ACTIVE = activeList.length > 0;
+
+  /* Automatically switch top-banner holidayPromo to NY29 once XMAS29 expires on Dec 26 */
+  if (activeList.length > 0) {
+    cfg.holidayPromo = activeList[0];
+  } else if (cfg.holidayPromo) {
+    cfg.holidayPromo.enabled = false;
   }
 })();
