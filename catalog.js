@@ -19,7 +19,7 @@ window.SITE_CONFIG = {
     code: "XMAS29",
     discountAmount: 20,
     targetAssetId: "wf-bnd-012",
-    targetThumbnailMatch: "seedvr2-upscaled-4k-20261214-140229_COLLAGE_PREVIEW.jpg",
+    targetThumbnailMatch: "seedvr2-upscaled-4k-20261214-140229_COLLAGE_PREVIEW.png",
     regularPrice: 49,
     salePrice: 29,
     saleBadge: "HOLIDAY SALE • $20 OFF",
@@ -516,7 +516,8 @@ window.STOCK_ASSETS = [
     "duration": "",
     "license": "Royalty-Free Commercial License",
     "description": "Complete studio collection of 50 unwatermarked 4K UHD (3840 × 2160 px) isolated Christmas transparent PNG cutouts. Delivered in an organized ZIP archive with crisp alpha edges and lifetime royalty-free commercial rights for YouTube thumbnails, holiday ads, social media designs, and client campaigns.",
-    "thumbnail": "media/seedvr2-upscaled-4k-20261214-140229_COLLAGE_PREVIEW.jpg",
+    "thumbnail": "media/seedvr2-upscaled-4k-20261214-140229_COLLAGE_PREVIEW.png",
+    "thumbnailFallback": "media/seedvr2-upscaled-4k-20261214-140229_COLLAGE_PREVIEW.jpg",
     "previewVideo": "",
     "polarCheckoutUrl": "https://buy.polar.sh/polar_cl_6ORbBL9zeofxgpoDN06rdp8olMFKtJdUE6CA80RmM1i",
     "palette": [
