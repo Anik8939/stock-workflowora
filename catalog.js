@@ -116,7 +116,9 @@ window.STOCK_ASSETS = [
       "motion graphics"
     ],
     "featured": true,
-    "addedDate": "2026-12-13"
+    "addedDate": "2026-12-13",
+    "orientation": "horizontal",
+    "aspectRatio": "16:9"
   },
   {
     "id": "wf-vid-002",
@@ -158,7 +160,9 @@ window.STOCK_ASSETS = [
       "seamless loop"
     ],
     "featured": false,
-    "addedDate": "2026-12-13"
+    "addedDate": "2026-12-13",
+    "orientation": "horizontal",
+    "aspectRatio": "16:9"
   },
   {
     "id": "wf-img-003",
@@ -202,7 +206,9 @@ window.STOCK_ASSETS = [
       "commercial stock"
     ],
     "featured": false,
-    "addedDate": "2026-12-13"
+    "addedDate": "2026-12-13",
+    "orientation": "horizontal",
+    "aspectRatio": "16:9"
   },
   {
     "id": "wf-img-004",
@@ -246,7 +252,9 @@ window.STOCK_ASSETS = [
       "commercial stock"
     ],
     "featured": false,
-    "addedDate": "2026-12-13"
+    "addedDate": "2026-12-13",
+    "orientation": "horizontal",
+    "aspectRatio": "16:9"
   },
   {
     "id": "wf-img-005",
@@ -288,7 +296,9 @@ window.STOCK_ASSETS = [
       "digital asset"
     ],
     "featured": false,
-    "addedDate": "2026-12-14"
+    "addedDate": "2026-12-14",
+    "orientation": "horizontal",
+    "aspectRatio": "16:9"
   },
   {
     "id": "wf-img-006",
@@ -330,7 +340,9 @@ window.STOCK_ASSETS = [
       "digital asset"
     ],
     "featured": false,
-    "addedDate": "2026-12-14"
+    "addedDate": "2026-12-14",
+    "orientation": "horizontal",
+    "aspectRatio": "16:9"
   },
   {
     "id": "wf-img-007",
@@ -372,7 +384,9 @@ window.STOCK_ASSETS = [
       "digital asset"
     ],
     "featured": false,
-    "addedDate": "2026-12-14"
+    "addedDate": "2026-12-14",
+    "orientation": "horizontal",
+    "aspectRatio": "16:9"
   },
   {
     "id": "wf-img-008",
@@ -415,7 +429,9 @@ window.STOCK_ASSETS = [
       "digital asset"
     ],
     "featured": false,
-    "addedDate": "2026-12-14"
+    "addedDate": "2026-12-14",
+    "orientation": "horizontal",
+    "aspectRatio": "16:9"
   },
   {
     "id": "wf-img-009",
@@ -458,7 +474,9 @@ window.STOCK_ASSETS = [
       "digital asset"
     ],
     "featured": false,
-    "addedDate": "2026-12-14"
+    "addedDate": "2026-12-14",
+    "orientation": "horizontal",
+    "aspectRatio": "16:9"
   },
   {
     "id": "wf-img-010",
@@ -500,7 +518,9 @@ window.STOCK_ASSETS = [
       "digital asset"
     ],
     "featured": false,
-    "addedDate": "2026-12-14"
+    "addedDate": "2026-12-14",
+    "orientation": "horizontal",
+    "aspectRatio": "16:9"
   },
   {
     "id": "wf-img-011",
@@ -542,7 +562,9 @@ window.STOCK_ASSETS = [
       "digital asset"
     ],
     "featured": false,
-    "addedDate": "2026-12-14"
+    "addedDate": "2026-12-14",
+    "orientation": "horizontal",
+    "aspectRatio": "16:9"
   },
   {
     "id": "wf-bnd-012",
@@ -587,7 +609,9 @@ window.STOCK_ASSETS = [
       "commercial stock"
     ],
     "featured": true,
-    "addedDate": "2026-12-14"
+    "addedDate": "2026-12-14",
+    "orientation": "horizontal",
+    "aspectRatio": "16:9"
   },
   {
     "id": "wf-vid-013",
@@ -629,7 +653,9 @@ window.STOCK_ASSETS = [
       "digital stock"
     ],
     "featured": false,
-    "addedDate": "2026-12-15"
+    "addedDate": "2026-12-15",
+    "orientation": "horizontal",
+    "aspectRatio": "16:9"
   },
   {
     "id": "wf-vid-014",
@@ -670,7 +696,9 @@ window.STOCK_ASSETS = [
       "digital stock"
     ],
     "featured": false,
-    "addedDate": "2026-12-15"
+    "addedDate": "2026-12-15",
+    "orientation": "horizontal",
+    "aspectRatio": "16:9"
   },
   {
     "id": "wf-vid-015",
@@ -711,7 +739,9 @@ window.STOCK_ASSETS = [
       "digital stock"
     ],
     "featured": false,
-    "addedDate": "2026-12-15"
+    "addedDate": "2026-12-15",
+    "orientation": "horizontal",
+    "aspectRatio": "16:9"
   },
   {
     "id": "wf-vid-016",
@@ -752,7 +782,9 @@ window.STOCK_ASSETS = [
       "digital stock"
     ],
     "featured": false,
-    "addedDate": "2026-12-15"
+    "addedDate": "2026-12-15",
+    "orientation": "horizontal",
+    "aspectRatio": "16:9"
   },
   {
     "id": "wf-vid-017",
@@ -793,7 +825,9 @@ window.STOCK_ASSETS = [
       "digital stock"
     ],
     "featured": false,
-    "addedDate": "2026-12-15"
+    "addedDate": "2026-12-15",
+    "orientation": "vertical",
+    "aspectRatio": "9:16"
   },
   {
     "id": "wf-vid-018",
@@ -833,7 +867,9 @@ window.STOCK_ASSETS = [
       "digital stock"
     ],
     "featured": false,
-    "addedDate": "2026-12-15"
+    "addedDate": "2026-12-15",
+    "orientation": "horizontal",
+    "aspectRatio": "16:9"
   },
   {
     "id": "wf-vid-019",
@@ -875,7 +911,9 @@ window.STOCK_ASSETS = [
       "digital stock"
     ],
     "featured": false,
-    "addedDate": "2026-12-15"
+    "addedDate": "2026-12-15",
+    "orientation": "horizontal",
+    "aspectRatio": "16:9"
   },
   {
     "id": "wf-vid-020",
@@ -916,7 +954,9 @@ window.STOCK_ASSETS = [
       "digital stock"
     ],
     "featured": false,
-    "addedDate": "2026-12-15"
+    "addedDate": "2026-12-15",
+    "orientation": "vertical",
+    "aspectRatio": "9:16"
   },
   {
     "id": "wf-vid-021",
@@ -957,7 +997,9 @@ window.STOCK_ASSETS = [
       "digital stock"
     ],
     "featured": false,
-    "addedDate": "2026-12-15"
+    "addedDate": "2026-12-15",
+    "orientation": "vertical",
+    "aspectRatio": "9:16"
   },
   {
     "id": "wf-vid-022",
@@ -998,7 +1040,9 @@ window.STOCK_ASSETS = [
       "digital stock"
     ],
     "featured": false,
-    "addedDate": "2026-12-15"
+    "addedDate": "2026-12-15",
+    "orientation": "vertical",
+    "aspectRatio": "9:16"
   },
   {
     "id": "wf-vid-023",
@@ -1039,7 +1083,9 @@ window.STOCK_ASSETS = [
       "digital stock"
     ],
     "featured": false,
-    "addedDate": "2026-12-15"
+    "addedDate": "2026-12-15",
+    "orientation": "horizontal",
+    "aspectRatio": "16:9"
   },
   {
     "id": "wf-bnd-024",
@@ -1084,7 +1130,9 @@ window.STOCK_ASSETS = [
       "commercial stock"
     ],
     "featured": true,
-    "addedDate": "2026-12-16"
+    "addedDate": "2026-12-16",
+    "orientation": "horizontal",
+    "aspectRatio": "16:9"
   },
   {
     "id": "wf-vid-025",
@@ -1126,7 +1174,9 @@ window.STOCK_ASSETS = [
       "60fps"
     ],
     "featured": false,
-    "addedDate": "2026-12-16"
+    "addedDate": "2026-12-16",
+    "orientation": "vertical",
+    "aspectRatio": "9:16"
   },
   {
     "id": "wf-vid-026",
@@ -1167,13 +1217,15 @@ window.STOCK_ASSETS = [
       "digital stock"
     ],
     "featured": false,
-    "addedDate": "2026-12-16"
+    "addedDate": "2026-12-16",
+    "orientation": "horizontal",
+    "aspectRatio": "16:9"
   },
   {
     "id": "wf-vid-027",
-    "title": "Futuristic Space Station Night Horizon (Vertical 9:16) — 4K 60fps Loop",
+    "title": "Rotating Star Trails Night Sky Timelapse (Vertical 9:16) — 4K 60fps Loop",
     "type": "video",
-    "category": "Technology & Energy",
+    "category": "Nature & Organic",
     "price": 19,
     "badge": "4K MOTION",
     "resolution": "2160 × 3840 (4K UHD)",
@@ -1181,7 +1233,7 @@ window.STOCK_ASSETS = [
     "fps": "60 FPS • Seamless Loop",
     "duration": "00:10",
     "license": "Royalty-Free Commercial License",
-    "description": "Cinematic stylized motion loop of a futuristic space station glowing under a deep midnight sky, framed in vertical 9:16 for sci-fi Reels, tech Shorts, and mobile promos. Delivered as a clean, unwatermarked 2160 × 3840 (4K UHD Vertical) commercial digital video master (60 FPS • Seamless Loop).",
+    "description": "Mesmerizing astrophotography-style vertical motion loop of luminous white star trails rotating across a deep midnight-blue night sky. Framed in vertical 9:16 for Reels, YouTube Shorts, meditation apps, and ambient mobile backgrounds. Delivered as a clean, unwatermarked 2160 × 3840 (4K UHD Vertical) commercial digital video master (60 FPS • Seamless Loop).",
     "thumbnail": "media/illustration-space-station-middl-4k-9x16-eaa1c6.jpg",
     "previewVideo": "media/illustration-space-station-middl-4k-9x16-eaa1c6.mp4",
     "polarCheckoutUrl": "https://buy.polar.sh/polar_cl_L1OofZDFWcpF4bo0TWFl1FvZNmHykk27xPbfX3U6AAq",
@@ -1193,15 +1245,16 @@ window.STOCK_ASSETS = [
       "#887884"
     ],
     "tags": [
-      "space station",
-      "sci-fi horizon",
+      "star trails",
       "night sky",
-      "futuristic tech",
-      "aerospace",
+      "astrophotography",
+      "rotating stars",
+      "midnight blue",
+      "celestial motion",
+      "astronomy",
+      "space timelapse",
       "ambient background",
-      "minimalist",
-      "copy space",
-      "motion graphics",
+      "calm aesthetic",
       "vertical video",
       "9:16 reels",
       "seamless loop",
@@ -1209,7 +1262,9 @@ window.STOCK_ASSETS = [
       "60fps"
     ],
     "featured": false,
-    "addedDate": "2026-12-16"
+    "addedDate": "2026-12-16",
+    "orientation": "vertical",
+    "aspectRatio": "9:16"
   },
   {
     "id": "wf-vid-028",
@@ -1251,7 +1306,9 @@ window.STOCK_ASSETS = [
       "4k"
     ],
     "featured": false,
-    "addedDate": "2026-12-16"
+    "addedDate": "2026-12-16",
+    "orientation": "vertical",
+    "aspectRatio": "9:16"
   },
   {
     "id": "wf-vid-029",
@@ -1292,7 +1349,9 @@ window.STOCK_ASSETS = [
       "digital stock"
     ],
     "featured": false,
-    "addedDate": "2026-12-16"
+    "addedDate": "2026-12-16",
+    "orientation": "horizontal",
+    "aspectRatio": "16:9"
   },
   {
     "id": "wf-vid-030",
@@ -1333,7 +1392,9 @@ window.STOCK_ASSETS = [
       "digital stock"
     ],
     "featured": false,
-    "addedDate": "2026-12-16"
+    "addedDate": "2026-12-16",
+    "orientation": "horizontal",
+    "aspectRatio": "16:9"
   },
   {
     "id": "wf-vid-031",
@@ -1375,7 +1436,9 @@ window.STOCK_ASSETS = [
       "60fps"
     ],
     "featured": false,
-    "addedDate": "2026-12-16"
+    "addedDate": "2026-12-16",
+    "orientation": "horizontal",
+    "aspectRatio": "16:9"
   },
   {
     "id": "wf-vid-032",
@@ -1416,7 +1479,9 @@ window.STOCK_ASSETS = [
       "digital stock"
     ],
     "featured": false,
-    "addedDate": "2026-12-16"
+    "addedDate": "2026-12-16",
+    "orientation": "horizontal",
+    "aspectRatio": "16:9"
   },
   {
     "id": "wf-vid-033",
@@ -1458,7 +1523,9 @@ window.STOCK_ASSETS = [
       "60fps"
     ],
     "featured": false,
-    "addedDate": "2026-12-16"
+    "addedDate": "2026-12-16",
+    "orientation": "horizontal",
+    "aspectRatio": "16:9"
   },
   {
     "id": "wf-vid-034",
@@ -1499,7 +1566,9 @@ window.STOCK_ASSETS = [
       "60fps"
     ],
     "featured": false,
-    "addedDate": "2026-12-16"
+    "addedDate": "2026-12-16",
+    "orientation": "vertical",
+    "aspectRatio": "9:16"
   }
 ];
 
@@ -1754,5 +1823,120 @@ window.STOCK_ASSETS = [
     document.addEventListener("DOMContentLoaded", initObserver);
   } else {
     initObserver();
+  }
+})();
+/* Auto-select matching modal framing (9:16 Reels for vertical videos, 16:9 for horizontal) */
+(function applyWorkfloworaAutoFraming() {
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+
+  var lastFramedAssetId = null;
+  var rafQueued = false;
+
+  function buildAssetMap() {
+    var map = {};
+    var list = window.STOCK_ASSETS || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] && list[i].id) {
+        map[list[i].id.toUpperCase()] = list[i];
+      }
+    }
+    return map;
+  }
+
+  function isVerticalAsset(asset) {
+    if (!asset) return false;
+    if (asset.orientation === "vertical" || asset.aspectRatio === "9:16") return true;
+    var res = asset.resolution || "";
+    var title = asset.title || "";
+    var pv = asset.previewVideo || "";
+    return res.indexOf("2160 × 3840") !== -1 || title.indexOf("9:16") !== -1 || pv.indexOf("9x16") !== -1;
+  }
+
+  function findFramingButtons() {
+    var btns = document.querySelectorAll("button");
+    var b169 = null, b916 = null;
+    for (var i = 0; i < btns.length; i++) {
+      var el = btns[i];
+      if (!el.offsetParent) continue; // only visible modal buttons
+      var t = (el.textContent || "").trim().toLowerCase();
+      if (t === "16:9") b169 = el;
+      else if (t.indexOf("9:16") === 0) b916 = el;
+    }
+    if (b169 && b916) return { b169: b169, b916: b916 };
+    return null;
+  }
+
+  function detectActiveModalAsset(assetMap) {
+    // 1. Check visible modal text for SKU pattern (e.g. WF-VID-027)
+    var b = findFramingButtons();
+    if (!b) return null;
+    var root = b.b169.parentElement;
+    var depth = 0;
+    while (root && root !== document.body && depth < 8) {
+      var txt = (root.textContent || "").toUpperCase();
+      var m = txt.match(/WF-(?:VID|IMG|BND)-\d{3}/);
+      if (m && assetMap[m[0]]) {
+        return { asset: assetMap[m[0]], btns: b };
+      }
+      root = root.parentElement;
+      depth++;
+    }
+    // 2. Fallback: match active <video> src inside modal
+    var vids = document.querySelectorAll("video");
+    for (var v = 0; v < vids.length; v++) {
+      if (!vids[v].offsetParent) continue;
+      var src = vids[v].currentSrc || vids[v].getAttribute("src") || "";
+      var list = window.STOCK_ASSETS || [];
+      for (var k = 0; k < list.length; k++) {
+        var pv = (list[k].previewVideo || "").split("/").pop();
+        if (pv && src.indexOf(pv) !== -1) {
+          return { asset: list[k], btns: b };
+        }
+      }
+    }
+    return null;
+  }
+
+  function syncFraming() {
+    var assetMap = buildAssetMap();
+    var found = detectActiveModalAsset(assetMap);
+    if (!found) {
+      lastFramedAssetId = null;
+      return;
+    }
+    var aid = found.asset.id;
+    if (aid === lastFramedAssetId) return; // Never override manual clicks on the same asset
+    lastFramedAssetId = aid;
+
+    var targetBtn = isVerticalAsset(found.asset) ? found.btns.b916 : found.btns.b169;
+    if (targetBtn) {
+      setTimeout(function () {
+        try { targetBtn.click(); } catch (e) {}
+      }, 30);
+    }
+  }
+
+  function scheduleSync() {
+    if (rafQueued) return;
+    rafQueued = true;
+    var run = function () {
+      rafQueued = false;
+      syncFraming();
+    };
+    if (window.requestAnimationFrame) window.requestAnimationFrame(run);
+    else setTimeout(run, 25);
+  }
+
+  function init() {
+    if (typeof MutationObserver !== "undefined" && document.body) {
+      var obs = new MutationObserver(scheduleSync);
+      obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
   }
 })();
