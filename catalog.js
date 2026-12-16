@@ -1136,7 +1136,7 @@ window.STOCK_ASSETS = [
   },
   {
     "id": "wf-vid-025",
-    "title": "Rotating Brown Pine Cone on Green Backdrop (Vertical 9:16) — 4K 60fps Loop",
+    "title": "Natural Pine Cone on Forest Green Backdrop (Vertical 9:16) — 4K 60fps Loop",
     "type": "video",
     "category": "Nature & Organic",
     "price": 19,
@@ -1146,7 +1146,7 @@ window.STOCK_ASSETS = [
     "fps": "60 FPS • Seamless Loop",
     "duration": "00:10",
     "license": "Royalty-Free Commercial License",
-    "description": "A brown pine cone continuously rotates against a clean dark green studio backdrop with smooth lighting. Ideal for autumn branding, holiday promotional videos, environmental content, and seasonal marketing campaigns. Delivered as a clean, unwatermarked 2160 × 3840 (4K UHD Vertical) commercial digital video master (60 FPS • Seamless Loop).",
+    "description": "Stylized botanical studio loop of a natural pine cone set against a deep forest-green backdrop, framed in vertical 9:16 for Reels, Shorts, and mobile campaigns. Delivered as a clean, unwatermarked 2160 × 3840 (4K UHD Vertical) commercial digital video master (60 FPS • Seamless Loop).",
     "thumbnail": "media/pine-cone-green-4k-9x16-f63d44.jpg",
     "previewVideo": "media/pine-cone-green-4k-9x16-f63d44.mp4",
     "polarCheckoutUrl": "https://buy.polar.sh/polar_cl_fahJel7CKWqQCEqoJUKCVLR8IOyTGtkRemDqQ2xynvm",
@@ -1158,20 +1158,20 @@ window.STOCK_ASSETS = [
       "#472F1F"
     ],
     "tags": [
-      "pinecone",
       "pine cone",
-      "rotating",
-      "nature",
-      "organic",
-      "autumn",
-      "winter",
-      "holiday",
-      "evergreen",
-      "3d model",
-      "forest",
-      "studio background",
+      "forest green",
+      "botanical",
+      "nature background",
+      "winter foliage",
+      "organic texture",
+      "macro texture",
+      "3d render",
+      "minimalist",
       "vertical video",
-      "9:16 reels"
+      "9:16 reels",
+      "seamless loop",
+      "4k",
+      "60fps"
     ],
     "featured": false,
     "addedDate": "2026-12-16",
@@ -1180,7 +1180,7 @@ window.STOCK_ASSETS = [
   },
   {
     "id": "wf-vid-026",
-    "title": "Detailed Sewing Machine Stitch Mechanism Animation — 4K 60fps Loop",
+    "title": "Precision Industrial Machine Interior Cutaway — 4K 60fps Loop",
     "type": "video",
     "category": "Technology & Energy",
     "price": 19,
@@ -1190,7 +1190,7 @@ window.STOCK_ASSETS = [
     "fps": "60 FPS • Seamless Loop",
     "duration": "00:08",
     "license": "Royalty-Free Commercial License",
-    "description": "A technical cross-section animation illustrates the precise movement of a needle and bobbin forming lockstitches through fabric. Ideal for educational media, textile engineering tutorials, industrial manufacturing videos, and apparel design explainer projects. Delivered as a clean, unwatermarked 3840 × 2160 (4K UHD) commercial digital video master (60 FPS • Seamless Loop).",
+    "description": "Detailed macro studio motion showcasing the precision interior components of an industrial machine in sleek metallic slate tones, ideal for engineering explainers, SaaS tech demos, and corporate presentations. Delivered as a clean, unwatermarked 3840 × 2160 (4K UHD) commercial digital video master (60 FPS • Seamless Loop).",
     "thumbnail": "media/inside-machine-rubber-seal-4k-cf6727.jpg",
     "previewVideo": "media/inside-machine-rubber-seal-4k-cf6727.mp4",
     "polarCheckoutUrl": "https://buy.polar.sh/polar_cl_30T3T58NSplzoOgQyQLn4g6vhzgbQMb20fR9e10Z9CR",
@@ -1202,20 +1202,19 @@ window.STOCK_ASSETS = [
       "#8E9C8D"
     ],
     "tags": [
-      "sewing machine",
-      "stitch",
-      "mechanism",
-      "bobbin",
-      "needle",
-      "textile",
-      "animation",
-      "cross section",
-      "engineering",
-      "lockstitch",
-      "craft",
-      "manufacturing",
+      "industrial machine",
+      "mechanical interior",
+      "engineering cutaway",
+      "brushed metal",
+      "precision hardware",
+      "tech background",
+      "3d render",
+      "architectural detail",
+      "motion graphics",
       "seamless loop",
-      "4k"
+      "4k",
+      "60fps",
+      "digital stock"
     ],
     "featured": false,
     "addedDate": "2026-12-16",
@@ -1313,7 +1312,7 @@ window.STOCK_ASSETS = [
   },
   {
     "id": "wf-vid-029",
-    "title": "Fresh Orange Peel Releasing Citrus Mist — 4K 60fps Loop",
+    "title": "Fresh Citrus Orange Studio Motion on Dark Backdrop — 4K 60fps Loop",
     "type": "video",
     "category": "Food & Culinary",
     "price": 19,
@@ -1323,7 +1322,7 @@ window.STOCK_ASSETS = [
     "fps": "60 FPS • Seamless Loop",
     "duration": "00:08",
     "license": "Royalty-Free Commercial License",
-    "description": "A close-up macro view showcases a fresh orange citrus peel flexing to release a fine mist of aromatic essential oils against a dark backdrop. Perfect for cocktail mixology videos, gourmet culinary commercials, beverage promotions, and natural skincare advertising. Delivered as a clean, unwatermarked 3840 × 2160 (4K UHD) commercial digital video master (60 FPS • Seamless Loop).",
+    "description": "Vibrant studio motion loop featuring rich orange citrus highlights against a deep dark-emerald backdrop, ideal for beverage commercials, culinary promos, and wellness brands. Delivered as a clean, unwatermarked 3840 × 2160 (4K UHD) commercial digital video master (60 FPS • Seamless Loop).",
     "thumbnail": "media/orange-fruit-liquid-gold-4k-b0673d.jpg",
     "previewVideo": "media/orange-fruit-liquid-gold-4k-b0673d.mp4",
     "polarCheckoutUrl": "https://buy.polar.sh/polar_cl_ZOnzoeprv4dwMRqNLs6giqGGXRv98TqmDV74K0gh5TO",
@@ -1335,20 +1334,19 @@ window.STOCK_ASSETS = [
       "#8E805F"
     ],
     "tags": [
-      "orange peel",
-      "citrus zest",
-      "essential oil",
-      "mist spray",
-      "macro",
-      "freshness",
-      "fruit zest",
-      "beverage",
-      "cocktail ingredient",
-      "culinary",
-      "aroma",
+      "orange fruit",
       "citrus",
+      "fresh produce",
+      "food and drink",
+      "beverage commercial",
+      "dark studio",
+      "organic texture",
+      "3d render",
+      "motion graphics",
       "seamless loop",
-      "4k"
+      "4k",
+      "60fps",
+      "digital stock"
     ],
     "featured": false,
     "addedDate": "2026-12-16",
@@ -1357,7 +1355,7 @@ window.STOCK_ASSETS = [
   },
   {
     "id": "wf-vid-030",
-    "title": "Minimalist Overlapping Geometric Circles Background — 4K 60fps Loop",
+    "title": "Minimalist Geometric Circles on Warm Beige Backdrop — 4K 60fps Loop",
     "type": "video",
     "category": "Textures & Backgrounds",
     "price": 19,
@@ -1367,7 +1365,7 @@ window.STOCK_ASSETS = [
     "fps": "60 FPS • Seamless Loop",
     "duration": "00:08",
     "license": "Royalty-Free Commercial License",
-    "description": "Two striped geometric circles in blue and terracotta overlap to create an animated moire pattern against a warm beige backdrop. Ideal as a stylish minimalist background for creative presentations, modern branding videos, and graphic design showcases. Delivered as a clean, unwatermarked 3840 × 2160 (4K UHD) commercial digital video master (60 FPS • Seamless Loop).",
+    "description": "Clean minimalist 3D motion loop of smooth geometric circles gliding over a warm beige and terracotta studio palette, ideal for editorial titles, agency reels, and SaaS hero backgrounds. Delivered as a clean, unwatermarked 3840 × 2160 (4K UHD) commercial digital video master (60 FPS • Seamless Loop).",
     "thumbnail": "media/circles-beige-clay-tennis-4k-9f304e.jpg",
     "previewVideo": "media/circles-beige-clay-tennis-4k-9f304e.mp4",
     "polarCheckoutUrl": "https://buy.polar.sh/polar_cl_jxvUJ3AfQQpHITY2nZn9EerLjycUpKbHYSrXo07Reww",
@@ -1379,20 +1377,19 @@ window.STOCK_ASSETS = [
       "#C48C7C"
     ],
     "tags": [
-      "minimalist",
-      "geometric",
-      "moire pattern",
-      "abstract",
-      "overlapping circles",
-      "venn diagram",
-      "graphic design",
-      "animation",
-      "beige backdrop",
-      "visual effect",
+      "geometric circles",
+      "beige background",
+      "minimalist motion",
+      "warm aesthetic",
+      "abstract shapes",
+      "glassmorphism",
+      "3d render",
+      "editorial backdrop",
       "motion graphics",
-      "loop",
       "seamless loop",
-      "4k"
+      "4k",
+      "60fps",
+      "digital stock"
     ],
     "featured": false,
     "addedDate": "2026-12-16",
@@ -1445,7 +1442,7 @@ window.STOCK_ASSETS = [
   },
   {
     "id": "wf-vid-032",
-    "title": "Lenticular Cloud Floating Above Mountain Range — 4K 60fps Loop",
+    "title": "Serene Mountain Peak & Drifting Clouds — 4K 60fps Loop",
     "type": "video",
     "category": "Nature & Organic",
     "price": 19,
@@ -1455,7 +1452,7 @@ window.STOCK_ASSETS = [
     "fps": "60 FPS • Seamless Loop",
     "duration": "00:08",
     "license": "Royalty-Free Commercial License",
-    "description": "A panoramic vista showcases rugged snow-dusted mountain peaks beneath a soft twilight gradient sky with a distinct lenticular cloud drifting overhead. Perfect for travel documentaries, meditation videos, environmental presentations, and tranquil background loops. Delivered as a clean, unwatermarked 3840 × 2160 (4K UHD) commercial digital video master (60 FPS • Seamless Loop).",
+    "description": "Atmospheric minimalist landscape loop featuring soft drifting clouds above a calm mountain peak in muted rose-taupe and twilight-blue tones, with generous copy space for titles. Delivered as a clean, unwatermarked 3840 × 2160 (4K UHD) commercial digital video master (60 FPS • Seamless Loop).",
     "thumbnail": "media/mountain-cloud-sky-4k-d72e24.jpg",
     "previewVideo": "media/mountain-cloud-sky-4k-d72e24.mp4",
     "polarCheckoutUrl": "https://buy.polar.sh/polar_cl_5XPVD44282xHlFvb1QQXPC1fPpr4sUh3TnCQN2PRj0f",
@@ -1467,20 +1464,19 @@ window.STOCK_ASSETS = [
       "#7D8191"
     ],
     "tags": [
-      "mountain",
-      "peaks",
-      "cloud",
-      "lenticular cloud",
-      "nature",
-      "landscape",
-      "sky",
-      "twilight",
-      "serene",
-      "wilderness",
-      "horizon",
-      "outdoors",
+      "mountain peak",
+      "drifting clouds",
+      "minimalist sky",
+      "landscape loop",
+      "ambient background",
+      "nature background",
+      "copy space",
+      "cinematic",
+      "3d render",
       "seamless loop",
-      "4k"
+      "4k",
+      "60fps",
+      "digital stock"
     ],
     "featured": false,
     "addedDate": "2026-12-16",
@@ -1533,7 +1529,7 @@ window.STOCK_ASSETS = [
   },
   {
     "id": "wf-vid-034",
-    "title": "Aerial Top Down View of Winding River (Vertical 9:16) — 4K 60fps Loop",
+    "title": "Winding River Through Lush Green Meadow (Vertical 9:16) — 4K 60fps Loop",
     "type": "video",
     "category": "Nature & Organic",
     "price": 19,
@@ -1543,7 +1539,7 @@ window.STOCK_ASSETS = [
     "fps": "60 FPS • Seamless Loop",
     "duration": "00:10",
     "license": "Royalty-Free Commercial License",
-    "description": "An aerial top-down view captures a blue river winding gracefully through a dense green forest landscape. Perfect for environmental documentaries, nature travel promotions, wellness videos, and eco-friendly campaign backgrounds. Delivered as a clean, unwatermarked 2160 × 3840 (4K UHD Vertical) commercial digital video master (60 FPS • Seamless Loop).",
+    "description": "Scenic aerial-style vertical motion loop of a tranquil river winding through a lush green valley meadow, framed in vertical 9:16 for travel Reels, nature Shorts, and eco campaigns. Delivered as a clean, unwatermarked 2160 × 3840 (4K UHD Vertical) commercial digital video master (60 FPS • Seamless Loop).",
     "thumbnail": "media/river-middle-green-field-4k-9x16-b6c727.jpg",
     "previewVideo": "media/river-middle-green-field-4k-9x16-b6c727.mp4",
     "polarCheckoutUrl": "https://buy.polar.sh/polar_cl_ZikWjBCD0yItfRP3XWaoPcyvBAwjgs4w1HVTq3oHEby",
@@ -1555,20 +1551,19 @@ window.STOCK_ASSETS = [
       "#C8B68C"
     ],
     "tags": [
-      "aerial view",
-      "top down",
       "winding river",
-      "forest",
-      "nature",
-      "riverbank",
-      "water flow",
-      "greenery",
-      "landscape",
-      "wilderness",
-      "trees",
-      "stream",
+      "green meadow",
+      "aerial nature",
+      "valley landscape",
+      "scenic water",
+      "botanical",
+      "organic texture",
+      "ambient background",
       "vertical video",
-      "9:16 reels"
+      "9:16 reels",
+      "seamless loop",
+      "4k",
+      "60fps"
     ],
     "featured": false,
     "addedDate": "2026-12-16",
@@ -1830,112 +1825,188 @@ window.STOCK_ASSETS = [
     initObserver();
   }
 })();
-/* Auto-select matching modal framing (9:16 Reels for vertical videos, 16:9 for horizontal) */
-(function applyWorkfloworaAutoFraming() {
+/* Keep horizontal 16:9 frame everywhere while displaying 100% of vertical (9:16) videos uncropped */
+(function applyWorkfloworaVerticalFullFit() {
   if (typeof window === "undefined" || typeof document === "undefined") return;
 
-  var lastFramedAssetId = null;
+  var isPatching = false;
   var rafQueued = false;
 
-  function buildAssetMap() {
-    var map = {};
+  function addCls(el, cls) {
+    if (el && el.classList && !el.classList.contains(cls)) {
+      el.classList.add(cls);
+    }
+  }
+
+  function injectStyles() {
+    if (document.getElementById("wf-vertical-fullfit-style")) return;
+    var style = document.createElement("style");
+    style.id = "wf-vertical-fullfit-style";
+    style.textContent = [
+      ".wf-stage-169 {",
+      "  aspect-ratio: 16 / 9 !important;",
+      "  overflow: hidden !important;",
+      "}",
+      ".wf-media-fullfit {",
+      "  width: 100% !important;",
+      "  height: 100% !important;",
+      "  max-width: 100% !important;",
+      "  max-height: 100% !important;",
+      "  object-fit: contain !important;",
+      "  object-position: center center !important;",
+      "  display: block !important;",
+      "  background: transparent !important;",
+      "}",
+      ".wf-modal-video-fullfit {",
+      "  position: absolute !important;",
+      "  top: 0 !important;",
+      "  left: 0 !important;",
+      "  right: 0 !important;",
+      "  bottom: 0 !important;",
+      "  width: 100% !important;",
+      "  height: 100% !important;",
+      "  max-width: 100% !important;",
+      "  max-height: 100% !important;",
+      "  object-fit: contain !important;",
+      "  object-position: center center !important;",
+      "  margin: 0 auto !important;",
+      "  background: transparent !important;",
+      "}",
+      ".wf-vert-card-stage {",
+      "  background-color: #11141B !important;",
+      "}"
+    ].join("\n");
+    (document.head || document.documentElement).appendChild(style);
+  }
+
+  function getVerticalVideoFilenames() {
     var list = window.STOCK_ASSETS || [];
+    var names = {};
     for (var i = 0; i < list.length; i++) {
-      if (list[i] && list[i].id) {
-        map[list[i].id.toUpperCase()] = list[i];
+      var a = list[i];
+      if (!a || a.type !== "video") continue;
+      var res = a.resolution || "";
+      var title = a.title || "";
+      var pv = a.previewVideo || "";
+      var isVert = (a.orientation === "vertical") ||
+                   (a.aspectRatio === "9:16") ||
+                   (res.indexOf("2160 × 3840") !== -1) ||
+                   (title.indexOf("9:16") !== -1) ||
+                   (pv.indexOf("9x16") !== -1);
+      if (isVert) {
+        var tName = (a.thumbnail || "").split("/").pop();
+        var vName = pv.split("/").pop();
+        if (tName) names[tName] = true;
+        if (vName) names[vName] = true;
       }
     }
-    return map;
+    return names;
   }
 
-  function isVerticalAsset(asset) {
-    if (!asset) return false;
-    if (asset.orientation === "vertical" || asset.aspectRatio === "9:16") return true;
-    var res = asset.resolution || "";
-    var title = asset.title || "";
-    var pv = asset.previewVideo || "";
-    return res.indexOf("2160 × 3840") !== -1 || title.indexOf("9:16") !== -1 || pv.indexOf("9x16") !== -1;
-  }
-
-  function findFramingButtons() {
-    var btns = document.querySelectorAll("button");
-    var b169 = null, b916 = null;
-    for (var i = 0; i < btns.length; i++) {
-      var el = btns[i];
-      if (!el.offsetParent) continue; // only visible modal buttons
-      var t = (el.textContent || "").trim().toLowerCase();
-      if (t === "16:9") b169 = el;
-      else if (t.indexOf("9:16") === 0) b916 = el;
+  function matchesVerticalName(src, vertNames) {
+    if (!src) return false;
+    for (var k in vertNames) {
+      if (Object.prototype.hasOwnProperty.call(vertNames, k) && src.indexOf(k) !== -1) {
+        return true;
+      }
     }
-    if (b169 && b916) return { b169: b169, b916: b916 };
-    return null;
+    return false;
   }
 
-  function detectActiveModalAsset(assetMap) {
-    // 1. Check visible modal text for SKU pattern (e.g. WF-VID-027)
-    var b = findFramingButtons();
-    if (!b) return null;
-    var root = b.b169.parentElement;
+  function isModalMedia(el) {
+    var node = el.parentElement;
     var depth = 0;
-    while (root && root !== document.body && depth < 8) {
-      var txt = (root.textContent || "").toUpperCase();
-      var m = txt.match(/WF-(?:VID|IMG|BND)-\d{3}/);
-      if (m && assetMap[m[0]]) {
-        return { asset: assetMap[m[0]], btns: b };
+    while (node && node !== document.body && depth < 7) {
+      var txt = (node.textContent || "");
+      if ((txt.indexOf("Framing:") !== -1 || txt.indexOf("9:16 Reels") !== -1 || txt.indexOf("License & Download") !== -1) &&
+          node.querySelectorAll("video").length <= 2) {
+        return true;
       }
-      root = root.parentElement;
+      var st = window.getComputedStyle ? window.getComputedStyle(node) : null;
+      if (st && st.position === "fixed") return true;
+      node = node.parentElement;
       depth++;
     }
-    // 2. Fallback: match active <video> src inside modal
-    var vids = document.querySelectorAll("video");
-    for (var v = 0; v < vids.length; v++) {
-      if (!vids[v].offsetParent) continue;
-      var src = vids[v].currentSrc || vids[v].getAttribute("src") || "";
-      var list = window.STOCK_ASSETS || [];
-      for (var k = 0; k < list.length; k++) {
-        var pv = (list[k].previewVideo || "").split("/").pop();
-        if (pv && src.indexOf(pv) !== -1) {
-          return { asset: list[k], btns: b };
-        }
+    return false;
+  }
+
+  function ensureRelativeStage(stage) {
+    if (!stage || stage === document.body) return;
+    addCls(stage, "wf-stage-169");
+    if (window.getComputedStyle) {
+      var pos = window.getComputedStyle(stage).position;
+      if (!pos || pos === "static") {
+        stage.style.setProperty("position", "relative", "important");
       }
     }
-    return null;
   }
 
-  function syncFraming() {
-    var assetMap = buildAssetMap();
-    var found = detectActiveModalAsset(assetMap);
-    if (!found) {
-      lastFramedAssetId = null;
-      return;
-    }
-    var aid = found.asset.id;
-    if (aid === lastFramedAssetId) return; // Never override manual clicks on the same asset
-    lastFramedAssetId = aid;
+  function patchAllMedia() {
+    if (isPatching) return;
+    isPatching = true;
+    try {
+      injectStyles();
+      var vertNames = getVerticalVideoFilenames();
 
-    var targetBtn = isVerticalAsset(found.asset) ? found.btns.b916 : found.btns.b169;
-    if (targetBtn) {
-      setTimeout(function () {
-        try { targetBtn.click(); } catch (e) {}
-      }, 30);
+      // 1. Patch ALL <video> elements (modal video + vertical hover previews on grid)
+      var vids = document.querySelectorAll("video");
+      for (var i = 0; i < vids.length; i++) {
+        var v = vids[i];
+        var vSrc = v.currentSrc || v.getAttribute("src") || "";
+        if (!vSrc) {
+          var sEl = v.querySelector("source");
+          if (sEl) vSrc = sEl.getAttribute("src") || "";
+        }
+        var isModal = isModalMedia(v);
+        var isVert = matchesVerticalName(vSrc, vertNames) || (v.videoHeight > 0 && v.videoHeight > v.videoWidth);
+
+        if (isModal) {
+          ensureRelativeStage(v.parentElement);
+          addCls(v, "wf-modal-video-fullfit");
+          if (!v.getAttribute("data-wf-meta-bound")) {
+            v.setAttribute("data-wf-meta-bound", "1");
+            v.addEventListener("loadedmetadata", schedulePatch);
+          }
+        } else if (isVert) {
+          addCls(v.parentElement, "wf-vert-card-stage");
+          addCls(v, "wf-media-fullfit");
+        }
+      }
+
+      // 2. Patch vertical video thumbnails (<img>) on homepage grid & modal poster
+      var imgs = document.querySelectorAll("img");
+      for (var j = 0; j < imgs.length; j++) {
+        var im = imgs[j];
+        var iSrc = im.getAttribute("src") || im.src || "";
+        if (!matchesVerticalName(iSrc, vertNames)) continue;
+        addCls(im.parentElement, "wf-vert-card-stage");
+        addCls(im, "wf-media-fullfit");
+      }
+    } finally {
+      isPatching = false;
     }
   }
 
-  function scheduleSync() {
-    if (rafQueued) return;
+  function schedulePatch() {
+    if (isPatching || rafQueued) return;
     rafQueued = true;
     var run = function () {
       rafQueued = false;
-      syncFraming();
+      patchAllMedia();
     };
     if (window.requestAnimationFrame) window.requestAnimationFrame(run);
-    else setTimeout(run, 25);
+    else setTimeout(run, 20);
   }
 
   function init() {
+    patchAllMedia();
+    setTimeout(patchAllMedia, 150);
+    setTimeout(patchAllMedia, 600);
     if (typeof MutationObserver !== "undefined" && document.body) {
-      var obs = new MutationObserver(scheduleSync);
-      obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+      var obs = new MutationObserver(function () {
+        if (!isPatching) schedulePatch();
+      });
+      obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["src"] });
     }
   }
 
