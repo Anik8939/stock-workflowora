@@ -1,7 +1,7 @@
 /**
  * WORKFLOWORA STOCK — ASSET CATALOG & SITE SETTINGS
  * =================================================
- * Auto-verified production catalog for stock.workflowora.com (34 Live Assets)
+ * Auto-verified production catalog for stock.workflowora.com (35 Live Assets)
  * Includes Dual Auto-Reverting Seasonal Promos:
  *   1. Christmas Bundle (wf-bnd-012): $29 with code XMAS29 until Dec 25, 2026 (auto-reverts to $49)
  *   2. New Year 2027 Bundle (wf-bnd-024): $29 with code NY29 until Dec 31, 2026 (auto-reverts to $49)
@@ -1569,6 +1569,53 @@ window.STOCK_ASSETS = [
     "addedDate": "2026-12-16",
     "orientation": "vertical",
     "aspectRatio": "9:16"
+  },
+  {
+    "id": "wf-bnd-035",
+    "title": "Skincare Product Styling — 30× 4K Transparent PNG Bundle",
+    "type": "bundle",
+    "category": "Isolated PNG Cutouts",
+    "price": 19,
+    "badge": "30× 4K PNG BUNDLE",
+    "resolution": "3840 × 2160 px (4K UHD • 300 DPI • 30 PNGs)",
+    "format": "ZIP Archive (30× Transparent PNGs)",
+    "fps": "30 Assets • Transparent PNG",
+    "duration": "",
+    "license": "Royalty-Free Commercial License",
+    "description": "Complete studio collection of 30 unwatermarked 4K UHD (3840 × 2160 px) isolated Skincare Product Styling transparent PNG cutouts — featuring botanical ingredients, clay & cream swatches, stone podiums, wooden soap dishes, spa brushes, towels, and natural textures. Delivered in an organized ZIP archive with crisp alpha edges and lifetime royalty-free commercial rights for beauty brands, e-commerce banners, Shopify/Etsy mockups, and social media ads.",
+    "thumbnail": "media/espresso-coffee-pour-30x-4k-png-bundle-866ae3-collage.png",
+    "thumbnailFallback": "media/espresso-coffee-pour-30x-4k-png-bundle-866ae3-collage.jpg",
+    "previewVideo": "",
+    "polarCheckoutUrl": "https://buy.polar.sh/polar_cl_kiry09CTbnnszDbnt22k0M4u734HAUn3qm1Tf2omTDe",
+    "palette": [
+      "#BDA189",
+      "#D9CAB4",
+      "#817A5C",
+      "#CE7D2C",
+      "#754726"
+    ],
+    "tags": [
+      "skincare",
+      "skincare product styling",
+      "beauty",
+      "spa",
+      "cosmetics",
+      "organic skincare",
+      "aloe vera",
+      "clay swatch",
+      "stone podium",
+      "botanical",
+      "30 assets",
+      "bundle pack",
+      "transparent png",
+      "isolated cutout",
+      "alpha channel",
+      "4k"
+    ],
+    "featured": true,
+    "addedDate": "2026-12-17",
+    "orientation": "horizontal",
+    "aspectRatio": "16:9"
   }
 ];
 
