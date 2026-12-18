@@ -2611,3 +2611,95 @@ window.STOCK_ASSETS = [
     init();
   }
 })();
+/* Ensure hero search dropdown always floats above hero bottom bar & next section without clipping */
+(function applyWorkfloworaSearchDropdownFix() {
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+
+  var isPatching = false;
+
+  function injectStyles() {
+    if (document.getElementById("wf-search-dropdown-fix-style")) return;
+    var style = document.createElement("style");
+    style.id = "wf-search-dropdown-fix-style";
+    style.textContent = [
+      ".wf-hero-overflow-fix {",
+      "  overflow: visible !important;",
+      "  z-index: 30 !important;",
+      "}",
+      ".wf-search-wrap-top {",
+      "  position: relative !important;",
+      "  z-index: 9998 !important;",
+      "}",
+      ".wf-search-dropdown-top {",
+      "  z-index: 99999 !important;",
+      "  max-height: 380px !important;",
+      "  overflow-y: auto !important;",
+      "  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.24) !important;",
+      "}"
+    ].join("\n");
+    (document.head || document.documentElement).appendChild(style);
+  }
+
+  function patchSearchDropdown() {
+    if (isPatching) return;
+    isPatching = true;
+    try {
+      injectStyles();
+
+      // 1. Find the hero search input
+      var input = document.querySelector(
+        'input[type="search"], input[placeholder*="Search" i], input[id*="search" i], input[class*="search" i]'
+      );
+      if (!input) return;
+
+      // 2. Find the search dropdown element near the search bar
+      var dropdown = document.querySelector(
+        '[id*="searchResult" i], [id*="search-result" i], [id*="suggest" i], [class*="search-result" i], [class*="suggest" i], [class*="autocomplete" i], [role="listbox"]'
+      );
+
+      // Walk up from input to elevate the search wrapper & unclip hero section
+      var node = input.parentElement;
+      var depth = 0;
+      while (node && node !== document.body && depth < 8) {
+        var st = window.getComputedStyle ? window.getComputedStyle(node) : null;
+        if (depth <= 2) {
+          node.classList.add("wf-search-wrap-top");
+        }
+        // If any ancestor (e.g. hero section) clips overflow, allow dropdown to extend outside
+        if (st && (st.overflow === "hidden" || st.overflowY === "hidden" || st.overflow === "clip" || st.overflowY === "clip")) {
+          node.classList.add("wf-hero-overflow-fix");
+        }
+        if (node.tagName === "SECTION" || node.tagName === "HEADER") {
+          node.classList.add("wf-hero-overflow-fix");
+          break;
+        }
+        node = node.parentElement;
+        depth++;
+      }
+
+      if (dropdown) {
+        dropdown.classList.add("wf-search-dropdown-top");
+      }
+    } finally {
+      isPatching = false;
+    }
+  }
+
+  function init() {
+    patchSearchDropdown();
+    setTimeout(patchSearchDropdown, 200);
+    setTimeout(patchSearchDropdown, 800);
+    if (typeof MutationObserver !== "undefined" && document.body) {
+      var obs = new MutationObserver(function () {
+        if (!isPatching) patchSearchDropdown();
+      });
+      obs.observe(document.body, { childList: true, subtree: true });
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
