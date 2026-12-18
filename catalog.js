@@ -1,7 +1,7 @@
 /**
  * WORKFLOWORA STOCK — ASSET CATALOG & SITE SETTINGS
  * =================================================
- * Auto-verified production catalog for stock.workflowora.com (47 Live Assets)
+ * Auto-verified production catalog for stock.workflowora.com (48 Live Assets)
  * Includes Dual Auto-Reverting Seasonal Promos:
  *   1. Christmas Bundle (wf-bnd-012): $29 with code XMAS29 until Dec 25, 2026 (auto-reverts to $49)
  *   2. New Year 2027 Bundle (wf-bnd-024): $29 with code NY29 until Dec 31, 2026 (auto-reverts to $49)
@@ -2143,6 +2143,53 @@ window.STOCK_ASSETS = [
       "9:16 reels"
     ],
     "featured": false,
+    "addedDate": "2026-12-18"
+  },
+  {
+    "id": "wf-bnd-049",
+    "title": "Skincare Packaging — 30× 4K Transparent PNG Bundle",
+    "type": "bundle",
+    "category": "Isolated PNG Cutouts",
+    "price": 19,
+    "badge": "30× 4K PNG BUNDLE",
+    "orientation": "horizontal",
+    "aspectRatio": "16:9",
+    "resolution": "3840 × 2160 px (4K UHD • 300 DPI • 30 PNGs)",
+    "format": "ZIP Archive (30× Transparent PNGs)",
+    "fps": "30 Assets • Transparent PNG",
+    "duration": "",
+    "license": "Royalty-Free Commercial License",
+    "description": "Complete studio collection of 30 unwatermarked 4K UHD (3840 × 2160 px) isolated Skincare Packaging transparent PNG cutouts — featuring cosmetic bottles, dropper serums, cream jars, minimalist tubes, and luxury beauty containers. Delivered in an organized ZIP archive with crisp alpha edges and lifetime royalty-free commercial rights for beauty brands, e-commerce banners, Shopify/Etsy mockups, packaging presentations, and social media ads.",
+    "thumbnail": "media/studio-cutouts-collection-049-30x-4k-png-bundle-586c59-collage.png",
+    "thumbnailFallback": "media/studio-cutouts-collection-049-30x-4k-png-bundle-586c59-collage.jpg",
+    "previewVideo": "",
+    "polarCheckoutUrl": "https://buy.polar.sh/polar_cl_zwMchJ7XazvcYTI9OqxP90nV5M7otL9EENlgh133S2E",
+    "palette": [
+      "#E1DCD3",
+      "#ADA191",
+      "#C6BEB2",
+      "#867A6A",
+      "#533E2C"
+    ],
+    "tags": [
+      "skincare packaging",
+      "skincare",
+      "cosmetic packaging",
+      "beauty packaging",
+      "serum bottle",
+      "cream jar",
+      "packaging mockup",
+      "minimalist cosmetics",
+      "luxury beauty",
+      "30 assets",
+      "bundle pack",
+      "transparent png",
+      "isolated cutout",
+      "alpha channel",
+      "4k",
+      "commercial stock"
+    ],
+    "featured": true,
     "addedDate": "2026-12-18"
   }
 ];
