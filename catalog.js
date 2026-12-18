@@ -2622,22 +2622,81 @@ window.STOCK_ASSETS = [
     var style = document.createElement("style");
     style.id = "wf-search-dropdown-fix-style";
     style.textContent = [
-      ".wf-hero-overflow-fix {",
+      ".wf-hero-unclip {",
       "  overflow: visible !important;",
-      "  z-index: 30 !important;",
-      "}",
-      ".wf-search-wrap-top {",
+      "  overflow-x: visible !important;",
+      "  overflow-y: visible !important;",
+      "  clip-path: none !important;",
+      "  contain: none !important;",
       "  position: relative !important;",
-      "  z-index: 9998 !important;",
+      "  z-index: 500 !important;",
+      "}",
+      ".wf-search-ancestor-top {",
+      "  overflow: visible !important;",
+      "  position: relative !important;",
+      "  z-index: 9999 !important;",
       "}",
       ".wf-search-dropdown-top {",
-      "  z-index: 99999 !important;",
-      "  max-height: 380px !important;",
+      "  z-index: 999999 !important;",
+      "  max-height: 360px !important;",
       "  overflow-y: auto !important;",
-      "  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.24) !important;",
+      "  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.28) !important;",
+      "}",
+      ".wf-hero-bottom-under {",
+      "  z-index: 1 !important;",
       "}"
     ].join("\n");
     (document.head || document.documentElement).appendChild(style);
+  }
+
+  function findSearchInput() {
+    return document.querySelector(
+      'input[type="search"], input[placeholder*="Search" i], input[id*="search" i], input[class*="search" i]'
+    );
+  }
+
+  function findDropdownEl(input) {
+    // 1. Common ID / class / role selectors
+    var bySel = document.querySelector(
+      '[id*="searchResult" i], [id*="search-result" i], [id*="searchDrop" i], [id*="search-drop" i], ' +
+      '[id*="suggest" i], [class*="search-result" i], [class*="searchResult" i], [class*="search-drop" i], ' +
+      '[class*="suggest" i], [class*="autocomplete" i], [role="listbox"]'
+    );
+    if (bySel) return bySel;
+
+    // 2. Fallback: walk up 3 levels from input and look for an absolutely positioned child/sibling
+    if (!input) return null;
+    var p = input.parentElement;
+    for (var d = 0; d < 4 && p && p !== document.body; d++) {
+      var children = p.children;
+      for (var i = 0; i < children.length; i++) {
+        var ch = children[i];
+        if (ch.contains(input)) continue;
+        var st = window.getComputedStyle ? window.getComputedStyle(ch) : null;
+        if (st && (st.position === "absolute" || st.position === "fixed")) {
+          return ch;
+        }
+      }
+      p = p.parentElement;
+    }
+    return null;
+  }
+
+  function lowerHeroBottomBar(heroSection, searchAncestors) {
+    if (!heroSection) return;
+    // Find elements inside hero containing "Golden Dawn", "Alpine Mist", or "Instant clean masters"
+    var all = heroSection.querySelectorAll("div, footer, nav, aside");
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      if (searchAncestors.indexOf(el) !== -1) continue;
+      var txt = (el.textContent || "");
+      if (
+        (txt.indexOf("Golden Dawn") !== -1 || txt.indexOf("Alpine Mist") !== -1 || txt.indexOf("Instant clean masters") !== -1) &&
+        txt.length < 220
+      ) {
+        el.classList.add("wf-hero-bottom-under");
+      }
+    }
   }
 
   function patchSearchDropdown() {
@@ -2645,40 +2704,42 @@ window.STOCK_ASSETS = [
     isPatching = true;
     try {
       injectStyles();
-
-      // 1. Find the hero search input
-      var input = document.querySelector(
-        'input[type="search"], input[placeholder*="Search" i], input[id*="search" i], input[class*="search" i]'
-      );
+      var input = findSearchInput();
       if (!input) return;
 
-      // 2. Find the search dropdown element near the search bar
-      var dropdown = document.querySelector(
-        '[id*="searchResult" i], [id*="search-result" i], [id*="suggest" i], [class*="search-result" i], [class*="suggest" i], [class*="autocomplete" i], [role="listbox"]'
-      );
-
-      // Walk up from input to elevate the search wrapper & unclip hero section
+      var searchAncestors = [];
+      var heroSection = null;
       var node = input.parentElement;
       var depth = 0;
-      while (node && node !== document.body && depth < 8) {
-        var st = window.getComputedStyle ? window.getComputedStyle(node) : null;
-        if (depth <= 2) {
-          node.classList.add("wf-search-wrap-top");
-        }
-        // If any ancestor (e.g. hero section) clips overflow, allow dropdown to extend outside
-        if (st && (st.overflow === "hidden" || st.overflowY === "hidden" || st.overflow === "clip" || st.overflowY === "clip")) {
-          node.classList.add("wf-hero-overflow-fix");
-        }
-        if (node.tagName === "SECTION" || node.tagName === "HEADER") {
-          node.classList.add("wf-hero-overflow-fix");
+
+      while (node && node !== document.body && depth < 10) {
+        searchAncestors.push(node);
+        var isHero =
+          node.tagName === "SECTION" ||
+          node.tagName === "HEADER" ||
+          (node.className && typeof node.className === "string" && /hero/i.test(node.className)) ||
+          (node.id && /hero/i.test(node.id));
+
+        if (isHero) {
+          node.classList.add("wf-hero-unclip");
+          heroSection = node;
           break;
+        } else {
+          node.classList.add("wf-search-ancestor-top");
         }
         node = node.parentElement;
         depth++;
       }
 
+      lowerHeroBottomBar(heroSection, searchAncestors);
+
+      var dropdown = findDropdownEl(input);
       if (dropdown) {
         dropdown.classList.add("wf-search-dropdown-top");
+        // Ensure dropdown's direct parent is also unclipped & elevated
+        if (dropdown.parentElement && dropdown.parentElement !== document.body) {
+          dropdown.parentElement.classList.add("wf-search-ancestor-top");
+        }
       }
     } finally {
       isPatching = false;
@@ -2688,7 +2749,12 @@ window.STOCK_ASSETS = [
   function init() {
     patchSearchDropdown();
     setTimeout(patchSearchDropdown, 200);
-    setTimeout(patchSearchDropdown, 800);
+    setTimeout(patchSearchDropdown, 700);
+    document.addEventListener("input", function (e) {
+      if (e.target && e.target.tagName === "INPUT") {
+        setTimeout(patchSearchDropdown, 30);
+      }
+    }, true);
     if (typeof MutationObserver !== "undefined" && document.body) {
       var obs = new MutationObserver(function () {
         if (!isPatching) patchSearchDropdown();
