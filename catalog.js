@@ -2622,16 +2622,14 @@ window.STOCK_ASSETS = [
     var style = document.createElement("style");
     style.id = "wf-search-dropdown-fix-style";
     style.textContent = [
-      ".wf-hero-unclip {",
+      ".wf-hero-section-unclip {",
       "  overflow: visible !important;",
-      "  overflow-x: visible !important;",
+      "  overflow-x: clip !important;",
       "  overflow-y: visible !important;",
-      "  clip-path: none !important;",
-      "  contain: none !important;",
       "  position: relative !important;",
-      "  z-index: 500 !important;",
+      "  z-index: 50 !important;",
       "}",
-      ".wf-search-ancestor-top {",
+      ".wf-search-chain-top {",
       "  overflow: visible !important;",
       "  position: relative !important;",
       "  z-index: 9999 !important;",
@@ -2649,14 +2647,20 @@ window.STOCK_ASSETS = [
     (document.head || document.documentElement).appendChild(style);
   }
 
-  function findSearchInput() {
-    return document.querySelector(
-      'input[type="search"], input[placeholder*="Search" i], input[id*="search" i], input[class*="search" i]'
+  function findVisibleSearchInput() {
+    var inputs = document.querySelectorAll(
+      'input[type="search"], input[placeholder*="Search" i], input[id*="search" i], input[class*="search" i], input[type="text"]'
     );
+    for (var i = 0; i < inputs.length; i++) {
+      var el = inputs[i];
+      if (el.offsetParent !== null && el.getBoundingClientRect().width > 120) {
+        return el;
+      }
+    }
+    return inputs[0] || null;
   }
 
   function findDropdownEl(input) {
-    // 1. Common ID / class / role selectors
     var bySel = document.querySelector(
       '[id*="searchResult" i], [id*="search-result" i], [id*="searchDrop" i], [id*="search-drop" i], ' +
       '[id*="suggest" i], [class*="search-result" i], [class*="searchResult" i], [class*="search-drop" i], ' +
@@ -2664,7 +2668,6 @@ window.STOCK_ASSETS = [
     );
     if (bySel) return bySel;
 
-    // 2. Fallback: walk up 3 levels from input and look for an absolutely positioned child/sibling
     if (!input) return null;
     var p = input.parentElement;
     for (var d = 0; d < 4 && p && p !== document.body; d++) {
@@ -2682,64 +2685,65 @@ window.STOCK_ASSETS = [
     return null;
   }
 
-  function lowerHeroBottomBar(heroSection, searchAncestors) {
-    if (!heroSection) return;
-    // Find elements inside hero containing "Golden Dawn", "Alpine Mist", or "Instant clean masters"
-    var all = heroSection.querySelectorAll("div, footer, nav, aside");
-    for (var i = 0; i < all.length; i++) {
-      var el = all[i];
-      if (searchAncestors.indexOf(el) !== -1) continue;
-      var txt = (el.textContent || "");
-      if (
-        (txt.indexOf("Golden Dawn") !== -1 || txt.indexOf("Alpine Mist") !== -1 || txt.indexOf("Instant clean masters") !== -1) &&
-        txt.length < 220
-      ) {
-        el.classList.add("wf-hero-bottom-under");
-      }
-    }
-  }
-
   function patchSearchDropdown() {
     if (isPatching) return;
     isPatching = true;
     try {
       injectStyles();
-      var input = findSearchInput();
+      var input = findVisibleSearchInput();
       if (!input) return;
 
-      var searchAncestors = [];
-      var heroSection = null;
+      // Walk ALL the way up to <section>/<header>/<body> without breaking early on inner .hero-search divs!
+      var ancestors = [];
+      var outerHero = null;
       var node = input.parentElement;
-      var depth = 0;
-
-      while (node && node !== document.body && depth < 10) {
-        searchAncestors.push(node);
-        var isHero =
-          node.tagName === "SECTION" ||
-          node.tagName === "HEADER" ||
-          (node.className && typeof node.className === "string" && /hero/i.test(node.className)) ||
-          (node.id && /hero/i.test(node.id));
-
-        if (isHero) {
-          node.classList.add("wf-hero-unclip");
-          heroSection = node;
+      while (node && node !== document.body && node !== document.documentElement) {
+        ancestors.push(node);
+        if (node.tagName === "SECTION" || node.tagName === "HEADER") {
+          outerHero = node;
           break;
-        } else {
-          node.classList.add("wf-search-ancestor-top");
         }
         node = node.parentElement;
-        depth++;
       }
 
-      lowerHeroBottomBar(heroSection, searchAncestors);
+      // If no <section>/<header> found, treat the outermost ancestor before <body> as outerHero
+      if (!outerHero && ancestors.length > 0) {
+        outerHero = ancestors[ancestors.length - 1];
+      }
+
+      // Elevate every intermediate wrapper between input and outerHero
+      for (var i = 0; i < ancestors.length; i++) {
+        var anc = ancestors[i];
+        if (anc === outerHero) {
+          anc.classList.add("wf-hero-section-unclip");
+        } else {
+          anc.classList.add("wf-search-chain-top");
+        }
+      }
+
+      // Lower the hero bottom bar ("Golden Dawn / Alpine Mist" & "Instant clean masters") so it NEVER sits above dropdown
+      if (outerHero) {
+        var kids = outerHero.querySelectorAll("div, footer, nav, aside, p, span");
+        for (var k = 0; k < kids.length; k++) {
+          var el = kids[k];
+          if (ancestors.indexOf(el) !== -1 || el.contains(input)) continue;
+          var txt = el.textContent || "";
+          if (
+            (txt.indexOf("Golden Dawn") !== -1 || txt.indexOf("Alpine Mist") !== -1 || txt.indexOf("Instant clean masters") !== -1) &&
+            txt.length < 250
+          ) {
+            el.classList.add("wf-hero-bottom-under");
+            // Also lower its immediate wrapper if that wrapper does NOT contain the search input
+            if (el.parentElement && el.parentElement !== outerHero && !el.parentElement.contains(input)) {
+              el.parentElement.classList.add("wf-hero-bottom-under");
+            }
+          }
+        }
+      }
 
       var dropdown = findDropdownEl(input);
       if (dropdown) {
         dropdown.classList.add("wf-search-dropdown-top");
-        // Ensure dropdown's direct parent is also unclipped & elevated
-        if (dropdown.parentElement && dropdown.parentElement !== document.body) {
-          dropdown.parentElement.classList.add("wf-search-ancestor-top");
-        }
       }
     } finally {
       isPatching = false;
@@ -2752,7 +2756,7 @@ window.STOCK_ASSETS = [
     setTimeout(patchSearchDropdown, 700);
     document.addEventListener("input", function (e) {
       if (e.target && e.target.tagName === "INPUT") {
-        setTimeout(patchSearchDropdown, 30);
+        setTimeout(patchSearchDropdown, 20);
       }
     }, true);
     if (typeof MutationObserver !== "undefined" && document.body) {
