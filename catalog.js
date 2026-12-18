@@ -2400,7 +2400,7 @@ window.STOCK_ASSETS = [
     initObserver();
   }
 })();
-/* Keep horizontal 16:9 frame everywhere while displaying 100% of vertical (9:16) videos uncropped */
+/* Keep horizontal 16:9 frame on cards & modals while displaying 100% of vertical (9:16) videos uncropped (never alters search dropdown thumbs) */
 (function applyWorkfloworaVerticalFullFit() {
   if (typeof window === "undefined" || typeof document === "undefined") return;
 
@@ -2488,6 +2488,24 @@ window.STOCK_ASSETS = [
     return false;
   }
 
+  function isInsideSearchDropdown(el) {
+    if (!el) return false;
+    if (el.closest && el.closest(
+      '[id*="search" i], [class*="search" i], [id*="suggest" i], [class*="suggest" i], ' +
+      '[id*="dropdown" i], [class*="dropdown" i], [class*="autocomplete" i], [role="listbox"], [role="option"]'
+    )) {
+      return true;
+    }
+    // Also skip compact thumbnail icons (e.g. 48x34 search row thumbnails)
+    if (!el.classList.contains("wf-media-fullfit") && el.getBoundingClientRect) {
+      var r = el.getBoundingClientRect();
+      if ((r.width > 0 && r.width < 120) || (r.height > 0 && r.height < 80)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   function isModalMedia(el) {
     var node = el.parentElement;
     var depth = 0;
@@ -2527,6 +2545,7 @@ window.STOCK_ASSETS = [
       var vids = document.querySelectorAll("video");
       for (var i = 0; i < vids.length; i++) {
         var v = vids[i];
+        if (isInsideSearchDropdown(v)) continue;
         var vSrc = v.currentSrc || v.getAttribute("src") || "";
         if (!vSrc) {
           var sEl = v.querySelector("source");
@@ -2548,10 +2567,11 @@ window.STOCK_ASSETS = [
         }
       }
 
-      // 2. Patch vertical video thumbnails (<img>) on homepage grid & modal poster
+      // 2. Patch vertical video thumbnails (<img>) ONLY on homepage grid & modal poster (NEVER search dropdown)
       var imgs = document.querySelectorAll("img");
       for (var j = 0; j < imgs.length; j++) {
         var im = imgs[j];
+        if (isInsideSearchDropdown(im)) continue;
         var iSrc = im.getAttribute("src") || im.src || "";
         if (!matchesVerticalName(iSrc, vertNames)) continue;
         addCls(im.parentElement, "wf-vert-card-stage");
