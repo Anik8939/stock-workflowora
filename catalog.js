@@ -1,7 +1,7 @@
 /**
  * WORKFLOWORA STOCK — ASSET CATALOG & SITE SETTINGS
  * =================================================
- * Auto-verified production catalog for stock.workflowora.com (48 Live Assets)
+ * Auto-verified production catalog for stock.workflowora.com (49 Live Assets)
  * Includes Dual Auto-Reverting Seasonal Promos:
  *   1. Christmas Bundle (wf-bnd-012): $29 with code XMAS29 until Dec 25, 2026 (auto-reverts to $49)
  *   2. New Year 2027 Bundle (wf-bnd-024): $29 with code NY29 until Dec 31, 2026 (auto-reverts to $49)
@@ -2191,6 +2191,53 @@ window.STOCK_ASSETS = [
     ],
     "featured": true,
     "addedDate": "2026-12-18"
+  },
+  {
+    "id": "wf-bnd-050",
+    "title": "Specialty Coffee Bar — 30× 4K Transparent PNG Bundle",
+    "type": "bundle",
+    "category": "Food & Culinary",
+    "price": 19,
+    "badge": "30× 4K PNG BUNDLE",
+    "orientation": "horizontal",
+    "aspectRatio": "16:9",
+    "resolution": "3840 × 2160 px (4K UHD • 300 DPI • 30 PNGs)",
+    "format": "ZIP Archive (30× Transparent PNGs)",
+    "fps": "30 Assets • Transparent PNG",
+    "duration": "",
+    "license": "Royalty-Free Commercial License",
+    "description": "Complete studio collection of 30 unwatermarked 4K UHD (3840 × 2160 px) isolated Specialty Coffee Bar transparent PNG cutouts — featuring espresso machines, pour-over drippers, roasted coffee beans, barista tools, ceramic cups, and artisan cafe accessories. Delivered in an organized ZIP archive with crisp alpha edges and lifetime royalty-free commercial rights for cafe branding, menu designs, YouTube thumbnails, e-commerce banners, and social media ads.",
+    "thumbnail": "media/workflowora-batch-03-special-30x-4k-png-bundle-a27eaa-collage.png",
+    "thumbnailFallback": "media/workflowora-batch-03-special-30x-4k-png-bundle-a27eaa-collage.jpg",
+    "previewVideo": "",
+    "polarCheckoutUrl": "https://buy.polar.sh/polar_cl_aAVKPZEO0bRk1lYgZWQWogtb1yvpBsI0HJuHG0EnwsA",
+    "palette": [
+      "#4B2E20",
+      "#71503B",
+      "#92765C",
+      "#B69F84",
+      "#D7CEC1"
+    ],
+    "tags": [
+      "specialty coffee bar",
+      "coffee bar",
+      "espresso",
+      "barista",
+      "cafe branding",
+      "coffee shop",
+      "pour over",
+      "coffee beans",
+      "food and drink",
+      "30 assets",
+      "bundle pack",
+      "transparent png",
+      "isolated cutout",
+      "alpha channel",
+      "4k",
+      "commercial stock"
+    ],
+    "featured": true,
+    "addedDate": "2026-12-19"
   }
 ];
 
