@@ -2658,31 +2658,44 @@ window.STOCK_ASSETS = [
     init();
   }
 })();
-/* Ensure hero search dropdown always floats above hero bottom bar & next section without clipping */
+/* Ensure hero search dropdown floats cleanly AND top navbar never gets stuck/invisible after long scroll sessions */
 (function applyWorkfloworaSearchDropdownFix() {
   if (typeof window === "undefined" || typeof document === "undefined") return;
 
   var isPatching = false;
+  var rafPending = false;
 
   function injectStyles() {
     if (document.getElementById("wf-search-dropdown-fix-style")) return;
     var style = document.createElement("style");
     style.id = "wf-search-dropdown-fix-style";
     style.textContent = [
+      ".wf-top-nav-safe {",
+      "  z-index: 10001 !important;",
+      "  visibility: visible !important;",
+      "  opacity: 1 !important;",
+      "  backface-visibility: hidden !important;",
+      "}",
+      ".wf-top-nav-at-top {",
+      "  transform: translate3d(0, 0, 0) !important;",
+      "}",
+      ".wf-promo-bar-safe {",
+      "  z-index: 10002 !important;",
+      "}",
       ".wf-hero-section-unclip {",
       "  overflow: visible !important;",
       "  overflow-x: clip !important;",
       "  overflow-y: visible !important;",
       "  position: relative !important;",
-      "  z-index: 50 !important;",
+      "  z-index: 20 !important;",
       "}",
       ".wf-search-chain-top {",
       "  overflow: visible !important;",
       "  position: relative !important;",
-      "  z-index: 9999 !important;",
+      "  z-index: 900 !important;",
       "}",
       ".wf-search-dropdown-top {",
-      "  z-index: 999999 !important;",
+      "  z-index: 9999 !important;",
       "  max-height: 360px !important;",
       "  overflow-y: auto !important;",
       "  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.28) !important;",
@@ -2732,15 +2745,66 @@ window.STOCK_ASSETS = [
     return null;
   }
 
+  function getNavbarAndPromo(input) {
+    var navEl = null;
+    var promoEl = null;
+    var nodes = document.querySelectorAll('nav, header, [class*="navbar" i], [id*="navbar" i], [class*="promo" i], [id*="promo" i]');
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (input && el.contains(input)) continue;
+      var txt = el.textContent || "";
+      if (txt.indexOf("HOLIDAY LAUNCH OFFER") !== -1 || txt.indexOf("NEW YEAR 2027 LAUNCH OFFER") !== -1) {
+        el.classList.add("wf-promo-bar-safe");
+        if (!promoEl) promoEl = el;
+      } else if (
+        el.tagName === "NAV" ||
+        el.tagName === "HEADER" ||
+        txt.indexOf("Workflowora") !== -1 ||
+        txt.indexOf("Lightbox") !== -1
+      ) {
+        el.classList.add("wf-top-nav-safe");
+        if (!navEl && (el.tagName === "NAV" || el.tagName === "HEADER")) navEl = el;
+      }
+    }
+    return { navEl: navEl, promoEl: promoEl };
+  }
+
+  function syncNavbarAtTop() {
+    var input = findVisibleSearchInput();
+    var pair = getNavbarAndPromo(input);
+    var nav = pair.navEl;
+    if (!nav) return;
+
+    var y = window.scrollY || window.pageYOffset || 0;
+    if (y <= 12) {
+      // Reset any stuck scrolled/hidden state when returning to top after a long session
+      nav.classList.remove("scrolled", "is-scrolled", "nav-scrolled", "header-scrolled", "nav-hidden", "hidden-nav");
+      nav.classList.add("wf-top-nav-at-top");
+      // If navbar is fixed and promo bar is visible above it, ensure top offset is never tucked under promo bar
+      var st = window.getComputedStyle ? window.getComputedStyle(nav) : null;
+      if (st && st.position === "fixed" && pair.promoEl) {
+        var pr = pair.promoEl.getBoundingClientRect();
+        if (pr.height > 10 && pr.bottom > 0) {
+          var navTop = parseFloat(st.top) || 0;
+          if (navTop < pr.height - 2) {
+            nav.style.top = Math.round(pr.height) + "px";
+          }
+        }
+      }
+    } else {
+      nav.classList.remove("wf-top-nav-at-top");
+    }
+  }
+
   function patchSearchDropdown() {
     if (isPatching) return;
     isPatching = true;
     try {
       injectStyles();
       var input = findVisibleSearchInput();
+      getNavbarAndPromo(input);
       if (!input) return;
 
-      // Walk ALL the way up to <section>/<header>/<body> without breaking early on inner .hero-search divs!
       var ancestors = [];
       var outerHero = null;
       var node = input.parentElement;
@@ -2753,12 +2817,10 @@ window.STOCK_ASSETS = [
         node = node.parentElement;
       }
 
-      // If no <section>/<header> found, treat the outermost ancestor before <body> as outerHero
       if (!outerHero && ancestors.length > 0) {
         outerHero = ancestors[ancestors.length - 1];
       }
 
-      // Elevate every intermediate wrapper between input and outerHero
       for (var i = 0; i < ancestors.length; i++) {
         var anc = ancestors[i];
         if (anc === outerHero) {
@@ -2768,7 +2830,6 @@ window.STOCK_ASSETS = [
         }
       }
 
-      // Lower the hero bottom bar ("Golden Dawn / Alpine Mist" & "Instant clean masters") so it NEVER sits above dropdown
       if (outerHero) {
         var kids = outerHero.querySelectorAll("div, footer, nav, aside, p, span");
         for (var k = 0; k < kids.length; k++) {
@@ -2780,7 +2841,6 @@ window.STOCK_ASSETS = [
             txt.length < 250
           ) {
             el.classList.add("wf-hero-bottom-under");
-            // Also lower its immediate wrapper if that wrapper does NOT contain the search input
             if (el.parentElement && el.parentElement !== outerHero && !el.parentElement.contains(input)) {
               el.parentElement.classList.add("wf-hero-bottom-under");
             }
@@ -2797,18 +2857,39 @@ window.STOCK_ASSETS = [
     }
   }
 
+  function schedulePatch() {
+    if (rafPending) return;
+    rafPending = true;
+    var run = function () {
+      rafPending = false;
+      patchSearchDropdown();
+    };
+    if (window.requestAnimationFrame) window.requestAnimationFrame(run);
+    else setTimeout(run, 50);
+  }
+
   function init() {
     patchSearchDropdown();
-    setTimeout(patchSearchDropdown, 200);
-    setTimeout(patchSearchDropdown, 700);
+    syncNavbarAtTop();
+    setTimeout(function () { patchSearchDropdown(); syncNavbarAtTop(); }, 250);
+
+    window.addEventListener("scroll", syncNavbarAtTop, { passive: true });
+    window.addEventListener("resize", syncNavbarAtTop, { passive: true });
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) {
+        syncNavbarAtTop();
+        schedulePatch();
+      }
+    });
     document.addEventListener("input", function (e) {
       if (e.target && e.target.tagName === "INPUT") {
         setTimeout(patchSearchDropdown, 20);
       }
     }, true);
+
     if (typeof MutationObserver !== "undefined" && document.body) {
       var obs = new MutationObserver(function () {
-        if (!isPatching) patchSearchDropdown();
+        if (!isPatching) schedulePatch();
       });
       obs.observe(document.body, { childList: true, subtree: true });
     }
