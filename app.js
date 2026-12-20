@@ -201,14 +201,22 @@
       for (let i = 0; i < 3; i++) cur[i] += (tgt[i] - cur[i]) * k;
     }
 
+    let lastDraw = 0;
     function frame(now) {
+      if (!reduceMotion) requestAnimationFrame(frame);
+      // Pause WebGL shader when tab is hidden or hero is scrolled out of view to prevent compositor glitches
+      if (document.hidden || (window.scrollY || window.pageYOffset || 0) > 720) return;
+      // Smooth ~30fps cap keeps low-GPU browsers cool and prevents fixed-navbar layer bugs
+      if (now - lastDraw < 32) return;
+      lastDraw = now;
+
       // Smoothly transition atmosphere colors when user clicks Dawn / Mist / Atelier
-      lerpVec(currentColors.c1, targetColors.c1, 0.045);
-      lerpVec(currentColors.c2, targetColors.c2, 0.045);
-      lerpVec(currentColors.c3, targetColors.c3, 0.045);
-      lerpVec(currentColors.c4, targetColors.c4, 0.045);
-      curMX += (mouseX - curMX) * 0.03;
-      curMY += (mouseY - curMY) * 0.03;
+      lerpVec(currentColors.c1, targetColors.c1, 0.06);
+      lerpVec(currentColors.c2, targetColors.c2, 0.06);
+      lerpVec(currentColors.c3, targetColors.c3, 0.06);
+      lerpVec(currentColors.c4, targetColors.c4, 0.06);
+      curMX += (mouseX - curMX) * 0.04;
+      curMY += (mouseY - curMY) * 0.04;
 
       const elapsed = reduceMotion ? 2.4 : (now - start) / 1000;
       gl.uniform2f(uRes, canvas.width, canvas.height);
@@ -219,8 +227,6 @@
       gl.uniform3fv(uC3, currentColors.c3);
       gl.uniform3fv(uC4, currentColors.c4);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
-
-      if (!reduceMotion) requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
   }
@@ -1218,9 +1224,24 @@
     }
   });
 
-  window.addEventListener("scroll", () => {
-    document.body.classList.toggle("scrolled", window.scrollY > 120);
-  }, { passive: true });
+  let wasScrolled = false;
+  function syncScrollNavbar() {
+    const y = window.scrollY || window.pageYOffset || 0;
+    const isNowScrolled = y > 120;
+    document.body.classList.toggle("scrolled", isNowScrolled);
+    if (wasScrolled && !isNowScrolled) {
+      const nav = document.querySelector(".navbar");
+      if (nav) {
+        // Force a clean compositor repaint when transitioning from frosted scrolled bar back to hero top
+        nav.style.transform = "translate3d(0,0,0)";
+      }
+    }
+    wasScrolled = isNowScrolled;
+  }
+  window.addEventListener("scroll", syncScrollNavbar, { passive: true });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) syncScrollNavbar();
+  });
 
   const yearEl = document.getElementById("footerYear");
   if (yearEl) yearEl.textContent = new Date().getFullYear();
