@@ -1,7 +1,7 @@
 /**
  * WORKFLOWORA STOCK — ASSET CATALOG & SITE SETTINGS
  * =================================================
- * Auto-verified production catalog for stock.workflowora.com (80 Live Assets)
+ * Auto-verified production catalog for stock.workflowora.com (81 Live Assets)
  * Includes Dual Auto-Reverting Seasonal Promos:
  *   1. Christmas Bundle (wf-bnd-012): $29 with code XMAS29 until Dec 25, 2026 (auto-reverts to $49)
  *   2. New Year 2027 Bundle (wf-bnd-024): $29 with code NY29 until Dec 31, 2026 (auto-reverts to $49)
@@ -3603,6 +3603,51 @@ window.STOCK_ASSETS = [
     ],
     "featured": true,
     "addedDate": "2026-12-22"
+  },
+  {
+    "id": "wf-bnd-082",
+    "title": "Editorial Minimalist Vector Backgrounds Vol. 2 — 50× EPS Vector Bundle",
+    "type": "bundle",
+    "category": "Textures & Backgrounds",
+    "price": 24,
+    "badge": "50× EPS VECTOR BUNDLE",
+    "orientation": "horizontal",
+    "aspectRatio": "16:9",
+    "resolution": "Infinitely Scalable EPS Vector + Bonus 8K JPG (50× Assets)",
+    "format": "ZIP Archive (50× EPS Vectors + 50× Bonus 8K JPGs)",
+    "fps": "50 Assets • EPS + 8K JPG",
+    "duration": "",
+    "license": "Royalty-Free Commercial License",
+    "description": "A curated studio collection of 50 editorial minimalist vector backgrounds crafted for modern pitch decks, website hero sections, YouTube thumbnails, brand identities, book covers, and high-end social media layouts. Includes 50× 100% Editable EPS Vector Files (infinitely scalable with customizable colors and shapes) plus a Free Bonus of 50× Ready-to-Use 8K JPG Masters (300 DPI) for Canva, Figma, and instant drag-and-drop workflows. Delivered in a clean, organized ZIP archive with lifetime royalty-free commercial rights and zero subscriptions.",
+    "thumbnail": "media/kraft-paperboard-carton-50x-8k-asset-bundle-fa1a63-collage.png",
+    "thumbnailFallback": "media/kraft-paperboard-carton-50x-8k-asset-bundle-fa1a63-collage.jpg",
+    "previewVideo": "",
+    "polarCheckoutUrl": "https://buy.polar.sh/polar_cl_i6nwpvauJ2F9eNkZPQkd0MyxSO7qg6vYdD0nn0SaX7B",
+    "palette": [
+      "#262B37",
+      "#DFD5BF",
+      "#3E465F",
+      "#B28165",
+      "#92A8B4"
+    ],
+    "tags": [
+      "editorial minimalist",
+      "vector backgrounds",
+      "eps vector",
+      "minimalist backgrounds",
+      "50 assets",
+      "bundle pack",
+      "presentation background",
+      "pitch deck",
+      "website hero",
+      "8k jpg",
+      "editable vector",
+      "abstract geometry",
+      "organic texture",
+      "commercial stock"
+    ],
+    "featured": true,
+    "addedDate": "2026-12-23"
   }
 ];
 
