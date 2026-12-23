@@ -4160,3 +4160,359 @@ window.STOCK_ASSETS = [
     init();
   }
 })();
+/* Fullscreen + 2x Zoom preview button for Bundle & Image modals */
+(function applyWorkfloworaImageFullscreen() {
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+
+  var isPatching = false;
+  var rafQueued = false;
+
+  function injectStyles() {
+    if (document.getElementById("wf-img-fs-style")) return;
+    var style = document.createElement("style");
+    style.id = "wf-img-fs-style";
+    style.textContent = [
+      ".wf-img-fs-btn {",
+      "  position: absolute !important;",
+      "  right: 12px !important;",
+      "  bottom: 12px !important;",
+      "  z-index: 25 !important;",
+      "  width: 36px !important;",
+      "  height: 36px !important;",
+      "  border-radius: 999px !important;",
+      "  border: 1px solid rgba(255, 255, 255, 0.22) !important;",
+      "  background: rgba(15, 18, 24, 0.78) !important;",
+      "  color: #ffffff !important;",
+      "  display: inline-flex !important;",
+      "  align-items: center !important;",
+      "  justify-content: center !important;",
+      "  cursor: pointer !important;",
+      "  backdrop-filter: blur(8px) !important;",
+      "  -webkit-backdrop-filter: blur(8px) !important;",
+      "  transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease !important;",
+      "  padding: 0 !important;",
+      "  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35) !important;",
+      "}",
+      ".wf-img-fs-btn:hover {",
+      "  background: rgba(255, 255, 255, 0.18) !important;",
+      "  border-color: rgba(255, 255, 255, 0.5) !important;",
+      "  transform: scale(1.06) !important;",
+      "}",
+      "#wf-img-fs-overlay {",
+      "  position: fixed !important;",
+      "  inset: 0 !important;",
+      "  z-index: 999999 !important;",
+      "  background: rgba(8, 10, 14, 0.95) !important;",
+      "  backdrop-filter: blur(10px) !important;",
+      "  -webkit-backdrop-filter: blur(10px) !important;",
+      "  display: none;",
+      "  flex-direction: column;",
+      "  align-items: center;",
+      "  justify-content: center;",
+      "  padding: 20px;",
+      "  box-sizing: border-box;",
+      "}",
+      "#wf-img-fs-overlay.wf-open {",
+      "  display: flex !important;",
+      "}",
+      ".wf-img-fs-topbar {",
+      "  position: fixed;",
+      "  top: 16px;",
+      "  right: 20px;",
+      "  display: flex;",
+      "  align-items: center;",
+      "  gap: 10px;",
+      "  z-index: 1000001;",
+      "}",
+      ".wf-img-fs-ctrl {",
+      "  height: 38px;",
+      "  min-width: 38px;",
+      "  padding: 0 12px;",
+      "  border-radius: 999px;",
+      "  border: 1px solid rgba(255, 255, 255, 0.22);",
+      "  background: rgba(20, 24, 32, 0.85);",
+      "  color: #ffffff;",
+      "  font-size: 13px;",
+      "  font-weight: 600;",
+      "  cursor: pointer;",
+      "  display: inline-flex;",
+      "  align-items: center;",
+      "  justify-content: center;",
+      "  gap: 6px;",
+      "  transition: background 0.15s ease, border-color 0.15s ease;",
+      "}",
+      ".wf-img-fs-ctrl:hover {",
+      "  background: rgba(255, 255, 255, 0.18);",
+      "  border-color: rgba(255, 255, 255, 0.45);",
+      "}",
+      ".wf-img-fs-viewport {",
+      "  width: 100%;",
+      "  height: 100%;",
+      "  overflow: auto;",
+      "  display: flex;",
+      "  align-items: center;",
+      "  justify-content: center;",
+      "}",
+      ".wf-img-fs-viewport.wf-zoomed {",
+      "  align-items: flex-start;",
+      "  justify-content: flex-start;",
+      "}",
+      "#wf-img-fs-img {",
+      "  max-width: 94vw;",
+      "  max-height: 88vh;",
+      "  object-fit: contain;",
+      "  border-radius: 10px;",
+      "  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.65);",
+      "  cursor: zoom-in;",
+      "  transition: transform 0.2s ease;",
+      "  user-select: none;",
+      "  -webkit-user-drag: none;",
+      "}",
+      "#wf-img-fs-overlay.wf-is-zoomed #wf-img-fs-img {",
+      "  max-width: none;",
+      "  max-height: none;",
+      "  width: 185vw;",
+      "  height: auto;",
+      "  cursor: zoom-out;",
+      "  margin: auto;",
+      "}",
+      ".wf-img-fs-hint {",
+      "  position: fixed;",
+      "  bottom: 16px;",
+      "  left: 50%;",
+      "  transform: translateX(-50%);",
+      "  color: rgba(255, 255, 255, 0.68);",
+      "  font-size: 12px;",
+      "  background: rgba(15, 18, 24, 0.72);",
+      "  padding: 6px 14px;",
+      "  border-radius: 999px;",
+      "  border: 1px solid rgba(255, 255, 255, 0.12);",
+      "  pointer-events: none;",
+      "}"
+    ].join("\n");
+    (document.head || document.documentElement).appendChild(style);
+  }
+
+  function ensureOverlay() {
+    var ov = document.getElementById("wf-img-fs-overlay");
+    if (ov) return ov;
+
+    ov = document.createElement("div");
+    ov.id = "wf-img-fs-overlay";
+    ov.setAttribute("role", "dialog");
+    ov.setAttribute("aria-modal", "true");
+    ov.innerHTML =
+      '<div class="wf-img-fs-topbar">' +
+        '<button type="button" class="wf-img-fs-ctrl" id="wf-img-fs-zoom-btn" title="Toggle 2x Zoom">Zoom 2x</button>' +
+        '<button type="button" class="wf-img-fs-ctrl" id="wf-img-fs-close-btn" title="Close (Esc)">✕</button>' +
+      '</div>' +
+      '<div class="wf-img-fs-viewport" id="wf-img-fs-viewport">' +
+        '<img id="wf-img-fs-img" alt="Fullscreen Preview" />' +
+      '</div>' +
+      '<div class="wf-img-fs-hint">Click image to Zoom 2× • Press ESC to close</div>';
+
+    document.body.appendChild(ov);
+
+    var imgEl = document.getElementById("wf-img-fs-img");
+    var vpEl = document.getElementById("wf-img-fs-viewport");
+    var zoomBtn = document.getElementById("wf-img-fs-zoom-btn");
+    var closeBtn = document.getElementById("wf-img-fs-close-btn");
+
+    function setZoom(zoomed) {
+      if (zoomed) {
+        ov.classList.add("wf-is-zoomed");
+        vpEl.classList.add("wf-zoomed");
+        zoomBtn.textContent = "Fit Screen";
+      } else {
+        ov.classList.remove("wf-is-zoomed");
+        vpEl.classList.remove("wf-zoomed");
+        zoomBtn.textContent = "Zoom 2x";
+      }
+    }
+
+    function closeOverlay() {
+      ov.classList.remove("wf-open");
+      setZoom(false);
+    }
+
+    zoomBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      setZoom(!ov.classList.contains("wf-is-zoomed"));
+    });
+
+    imgEl.addEventListener("click", function (e) {
+      e.stopPropagation();
+      setZoom(!ov.classList.contains("wf-is-zoomed"));
+    });
+
+    closeBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      closeOverlay();
+    });
+
+    ov.addEventListener("click", function (e) {
+      if (e.target === ov || e.target === vpEl) {
+        closeOverlay();
+      }
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && ov.classList.contains("wf-open")) {
+        e.stopPropagation();
+        closeOverlay();
+      }
+    }, true);
+
+    return ov;
+  }
+
+  function openFullscreen(src, altText) {
+    var ov = ensureOverlay();
+    var imgEl = document.getElementById("wf-img-fs-img");
+    var vpEl = document.getElementById("wf-img-fs-viewport");
+    var zoomBtn = document.getElementById("wf-img-fs-zoom-btn");
+    ov.classList.remove("wf-is-zoomed");
+    vpEl.classList.remove("wf-zoomed");
+    zoomBtn.textContent = "Zoom 2x";
+    imgEl.src = src;
+    imgEl.alt = altText || "Fullscreen Preview";
+    ov.classList.add("wf-open");
+  }
+
+  function getImageAssetFilenames() {
+    var list = window.STOCK_ASSETS || [];
+    var names = {};
+    for (var i = 0; i < list.length; i++) {
+      var a = list[i];
+      if (!a || a.type === "video") continue;
+      var t1 = (a.thumbnail || "").split("/").pop();
+      var t2 = (a.thumbnailFallback || "").split("/").pop();
+      if (t1) names[t1] = true;
+      if (t2) names[t2] = true;
+    }
+    return names;
+  }
+
+  function matchesAny(src, map) {
+    if (!src) return false;
+    for (var k in map) {
+      if (Object.prototype.hasOwnProperty.call(map, k) && src.indexOf(k) !== -1) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function isModalImage(img) {
+    if (!img || img.id === "wf-img-fs-img") return false;
+    if (img.closest && img.closest(
+      '[id*="search" i], [class*="search" i], [id*="dropdown" i], [class*="dropdown" i], #wf-img-fs-overlay'
+    )) {
+      return false;
+    }
+    var r = img.getBoundingClientRect ? img.getBoundingClientRect() : null;
+    if (r && (r.width < 220 || r.height < 140)) return false;
+
+    var node = img.parentElement;
+    var depth = 0;
+    while (node && node !== document.body && depth < 7) {
+      var txt = node.textContent || "";
+      if ((txt.indexOf("License & Download") !== -1 || txt.indexOf("COLOR HARMONY") !== -1) &&
+          node.querySelectorAll("img").length <= 3) {
+        // Skip if a visible <video> is playing in the same stage
+        var vid = img.parentElement ? img.parentElement.querySelector("video") : null;
+        if (vid && window.getComputedStyle && window.getComputedStyle(vid).display !== "none") {
+          return false;
+        }
+        return true;
+      }
+      node = node.parentElement;
+      depth++;
+    }
+    return false;
+  }
+
+  function patchModalImages() {
+    if (isPatching) return;
+    isPatching = true;
+    try {
+      injectStyles();
+      var imgNames = getImageAssetFilenames();
+      var imgs = document.querySelectorAll("img");
+
+      for (var i = 0; i < imgs.length; i++) {
+        var img = imgs[i];
+        var src = img.getAttribute("src") || img.src || "";
+        if (!matchesAny(src, imgNames)) continue;
+        if (!isModalImage(img)) continue;
+
+        var stage = img.parentElement;
+        if (!stage || stage === document.body) continue;
+
+        if (window.getComputedStyle) {
+          var pos = window.getComputedStyle(stage).position;
+          if (!pos || pos === "static") {
+            stage.style.setProperty("position", "relative", "important");
+          }
+        }
+
+        var existingBtn = stage.querySelector(".wf-img-fs-btn");
+        if (!existingBtn) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "wf-img-fs-btn";
+          btn.title = "View Fullscreen & Zoom";
+          btn.setAttribute("aria-label", "View Fullscreen");
+          btn.innerHTML =
+            '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
+              '<polyline points="15 3 21 3 21 9"></polyline>' +
+              '<polyline points="9 21 3 21 3 15"></polyline>' +
+              '<line x1="21" y1="3" x2="14" y2="10"></line>' +
+              '<line x1="3" y1="21" x2="10" y2="14"></line>' +
+            '</svg>';
+          (function (targetStage) {
+            btn.addEventListener("click", function (e) {
+              e.preventDefault();
+              e.stopPropagation();
+              var curImg = targetStage.querySelector("img");
+              if (curImg && (curImg.currentSrc || curImg.src)) {
+                openFullscreen(curImg.currentSrc || curImg.src, curImg.alt);
+              }
+            });
+          })(stage);
+          stage.appendChild(btn);
+        }
+      }
+    } finally {
+      isPatching = false;
+    }
+  }
+
+  function schedulePatch() {
+    if (isPatching || rafQueued) return;
+    rafQueued = true;
+    var run = function () {
+      rafQueued = false;
+      patchModalImages();
+    };
+    if (window.requestAnimationFrame) window.requestAnimationFrame(run);
+    else setTimeout(run, 20);
+  }
+
+  function init() {
+    patchModalImages();
+    setTimeout(patchModalImages, 200);
+    if (typeof MutationObserver !== "undefined" && document.body) {
+      var obs = new MutationObserver(function () {
+        if (!isPatching) schedulePatch();
+      });
+      obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["src", "class", "style"] });
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
