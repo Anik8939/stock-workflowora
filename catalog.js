@@ -1,7 +1,7 @@
 /**
  * WORKFLOWORA STOCK — ASSET CATALOG & SITE SETTINGS
  * =================================================
- * Auto-verified production catalog for stock.workflowora.com (82 Live Assets)
+ * Auto-verified production catalog for stock.workflowora.com (83 Live Assets)
  * Includes Dual Auto-Reverting Seasonal Promos:
  *   1. Christmas Bundle (wf-bnd-012): $29 with code XMAS29 until Dec 25, 2026 (auto-reverts to $49)
  *   2. New Year 2027 Bundle (wf-bnd-024): $29 with code NY29 until Dec 31, 2026 (auto-reverts to $49)
@@ -3684,6 +3684,52 @@ window.STOCK_ASSETS = [
       "42 assets",
       "bundle pack",
       "brand mockup",
+      "editorial luxury",
+      "studio objects",
+      "8k jpg",
+      "editable vector",
+      "3d style vector",
+      "commercial stock"
+    ],
+    "featured": true,
+    "addedDate": "2026-12-23"
+  },
+  {
+    "id": "wf-bnd-084",
+    "title": "Hyper-Realistic Luxury Product Mockups & Objects Vol. 2 — 48× EPS Vector Bundle",
+    "type": "bundle",
+    "category": "3D Icons & UI Elements",
+    "price": 29,
+    "badge": "48× EPS VECTOR BUNDLE",
+    "orientation": "horizontal",
+    "aspectRatio": "16:9",
+    "resolution": "Infinitely Scalable EPS Vector + Bonus 8K JPG (48× Assets)",
+    "format": "ZIP Archive (48× EPS Vectors + 48× Bonus 8K JPGs)",
+    "fps": "48 Assets • EPS + 8K JPG",
+    "duration": "",
+    "license": "Royalty-Free Commercial License",
+    "description": "Volume 2 of our studio collection featuring 48 hyper-realistic luxury & vintage vector objects — including brass instruments (hourglass, telescope, balance scale, compass), culinary & gourmet items (moka pot, copper cookware, ramen, macarons, champagne), retro audio gear, mechanical keyboard, faceted gemstones, chess & backgammon sets, leather travel goods, and editorial desk accessories. Includes 48× 100% Editable EPS Vector Files (infinitely scalable with customizable colors and layers) plus a Free Bonus of 48× Ready-to-Use 8K JPG Masters (300 DPI) for Canva, Figma, PowerPoint, and instant drag-and-drop workflows. Delivered in a clean, organized ZIP archive with lifetime royalty-free commercial rights and zero subscriptions.",
+    "thumbnail": "media/product-objects-scale-48x-8k-asset-bundle-6dd733-collage.png",
+    "thumbnailFallback": "media/product-objects-scale-48x-8k-asset-bundle-6dd733-collage.jpg",
+    "previewVideo": "",
+    "polarCheckoutUrl": "https://buy.polar.sh/polar_cl_4UhMiFAWfIKU9mYSVMOpzHQKFE00F0KMU2zPD3LovJR",
+    "palette": [
+      "#1E1715",
+      "#513B2C",
+      "#E9E0D3",
+      "#C7B8A5",
+      "#967658"
+    ],
+    "tags": [
+      "luxury mockups",
+      "product mockups",
+      "vintage objects",
+      "hyper realistic vector",
+      "eps vector",
+      "48 assets",
+      "bundle pack",
+      "brass instruments",
+      "culinary vector",
       "editorial luxury",
       "studio objects",
       "8k jpg",
