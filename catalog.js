@@ -1,7 +1,7 @@
 /**
  * WORKFLOWORA STOCK — ASSET CATALOG & SITE SETTINGS
  * =================================================
- * Auto-verified production catalog for stock.workflowora.com (81 Live Assets)
+ * Auto-verified production catalog for stock.workflowora.com (82 Live Assets)
  * Includes Dual Auto-Reverting Seasonal Promos:
  *   1. Christmas Bundle (wf-bnd-012): $29 with code XMAS29 until Dec 25, 2026 (auto-reverts to $49)
  *   2. New Year 2027 Bundle (wf-bnd-024): $29 with code NY29 until Dec 31, 2026 (auto-reverts to $49)
@@ -3644,6 +3644,51 @@ window.STOCK_ASSETS = [
       "editable vector",
       "abstract geometry",
       "organic texture",
+      "commercial stock"
+    ],
+    "featured": true,
+    "addedDate": "2026-12-23"
+  },
+  {
+    "id": "wf-bnd-083",
+    "title": "Hyper-Realistic Luxury Product Mockups & Objects — 42× EPS Vector Bundle",
+    "type": "bundle",
+    "category": "3D Icons & UI Elements",
+    "price": 29,
+    "badge": "42× EPS VECTOR BUNDLE",
+    "orientation": "horizontal",
+    "aspectRatio": "16:9",
+    "resolution": "Infinitely Scalable EPS Vector + Bonus 8K JPG (42× Assets)",
+    "format": "ZIP Archive (42× EPS Vectors + 42× Bonus 8K JPGs)",
+    "fps": "42 Assets • EPS + 8K JPG",
+    "duration": "",
+    "license": "Royalty-Free Commercial License",
+    "description": "A premium studio collection of 42 hyper-realistic luxury product mockups and commercial vector objects — featuring cosmetics, perfume bottles, Swiss watches, smartphones, laptops, metal credit cards, coffee & barware, headphones, candles, and studio accessories. Includes 42× 100% Editable EPS Vector Files (infinitely scalable with customizable colors and layers) plus a Free Bonus of 42× Ready-to-Use 8K JPG Masters (300 DPI) for Canva, Figma, and instant drag-and-drop workflows. Delivered in a clean, organized ZIP archive with lifetime royalty-free commercial rights and zero subscriptions.",
+    "thumbnail": "media/minimalist-packaging-mockups-42x-8k-asset-bundle-302792-collage.png",
+    "thumbnailFallback": "media/minimalist-packaging-mockups-42x-8k-asset-bundle-302792-collage.jpg",
+    "previewVideo": "",
+    "polarCheckoutUrl": "https://buy.polar.sh/polar_cl_x4jkNzzTfflVihtHmObadgdYyh92V1DoQQWDl1yi1pN",
+    "palette": [
+      "#1F1915",
+      "#E7DED1",
+      "#594534",
+      "#C9BAA5",
+      "#9F785B"
+    ],
+    "tags": [
+      "luxury mockups",
+      "product mockups",
+      "hyper realistic vector",
+      "eps vector",
+      "packaging mockup",
+      "42 assets",
+      "bundle pack",
+      "brand mockup",
+      "editorial luxury",
+      "studio objects",
+      "8k jpg",
+      "editable vector",
+      "3d style vector",
       "commercial stock"
     ],
     "featured": true,
