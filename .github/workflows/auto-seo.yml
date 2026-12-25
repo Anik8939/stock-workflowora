@@ -1,0 +1,41 @@
+name: Auto-Generate Workflowora Stock SEO
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - "catalog.js"
+      - "scripts/generate_seo.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-seo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run Programmatic SEO Generator
+        run: python scripts/generate_seo.py
+
+      - name: Commit & Push Updated SEO Pages + Sitemap
+        run: |
+          git config user.name "Workflowora SEO Bot"
+          git config user.email "stock@workflowora.com"
+          git add assets/ category/ sitemap.xml robots.txt
+          if [ -n "$(git status --porcelain)" ]; then
+            git commit -m "Auto-update SEO pages & sitemap.xml [skip ci]"
+            git push
+          else
+            echo "No SEO changes detected."
+          fi
