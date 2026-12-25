@@ -1,7 +1,7 @@
 /**
  * WORKFLOWORA STOCK — ASSET CATALOG & SITE SETTINGS
  * =================================================
- * Auto-verified production catalog for stock.workflowora.com (83 Live Assets)
+ * Auto-verified production catalog for stock.workflowora.com (84 Live Assets)
  * Includes Dual Auto-Reverting Seasonal Promos:
  *   1. Christmas Bundle (wf-bnd-012): $29 with code XMAS29 until Dec 25, 2026 (auto-reverts to $49)
  *   2. New Year 2027 Bundle (wf-bnd-024): $29 with code NY29 until Dec 31, 2026 (auto-reverts to $49)
@@ -3739,6 +3739,52 @@ window.STOCK_ASSETS = [
     ],
     "featured": true,
     "addedDate": "2026-12-23"
+  },
+  {
+    "id": "wf-bnd-085",
+    "title": "Hyper-Realistic Luxury Product Mockups & Objects Vol. 3 — 51× EPS Vector Bundle",
+    "type": "bundle",
+    "category": "3D Icons & UI Elements",
+    "price": 30,
+    "badge": "51× EPS VECTOR BUNDLE",
+    "orientation": "horizontal",
+    "aspectRatio": "16:9",
+    "resolution": "Infinitely Scalable EPS Vector + Bonus 8K JPG (51× Assets)",
+    "format": "ZIP Archive (51× EPS Vectors + 51× Bonus 8K JPGs)",
+    "fps": "51 Assets • EPS + 8K JPG",
+    "duration": "",
+    "license": "Royalty-Free Commercial License",
+    "description": "Volume 3 of our flagship studio collection featuring 51 hyper-realistic luxury product mockups and commercial vector objects crafted for brand identities, packaging presentations, hero banners, YouTube thumbnails, ads, and client campaigns. Includes 51× 100% Editable EPS Vector Files (infinitely scalable with customizable colors and layers) plus a Free Bonus of 51× Ready-to-Use 8K JPG Masters (300 DPI) for Canva, Figma, PowerPoint, and instant drag-and-drop workflows. Delivered in a clean, organized ZIP archive with lifetime royalty-free commercial rights and zero subscriptions.",
+    "thumbnail": "media/3d-geometric-icons-51x-8k-asset-bundle-0736b8-collage.png",
+    "thumbnailFallback": "media/3d-geometric-icons-51x-8k-asset-bundle-0736b8-collage.jpg",
+    "previewVideo": "",
+    "polarCheckoutUrl": "https://buy.polar.sh/polar_cl_X6Wf1cPigMEY4HZrakhB0ekV3r5hiRrmacDH92t9c6X",
+    "palette": [
+      "#1F1813",
+      "#EDE4D7",
+      "#D0BFAA",
+      "#5C422A",
+      "#A7825B"
+    ],
+    "tags": [
+      "luxury mockups",
+      "product mockups",
+      "hyper realistic vector",
+      "eps vector",
+      "packaging mockup",
+      "51 assets",
+      "bundle pack",
+      "brand mockup",
+      "editorial luxury",
+      "studio objects",
+      "gold metallic",
+      "8k jpg",
+      "editable vector",
+      "3d style vector",
+      "commercial stock"
+    ],
+    "featured": true,
+    "addedDate": "2026-12-25"
   }
 ];
 
