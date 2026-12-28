@@ -986,6 +986,30 @@
       )
       .join("");
 
+    const jumpHtml =
+      totalPages > 5
+        ? `
+          <form class="pagination-jump" id="pageJumpForm" novalidate>
+            <label class="pagination-jump-label" for="pageJumpInput">Go to page</label>
+            <div class="pagination-jump-box">
+              <input
+                id="pageJumpInput"
+                class="pagination-jump-input"
+                type="number"
+                inputmode="numeric"
+                pattern="[0-9]*"
+                min="1"
+                max="${totalPages}"
+                placeholder="${currentPage}"
+                aria-label="Jump to page number (1 to ${totalPages})"
+              />
+              <span class="pagination-jump-total">/ ${totalPages}</span>
+            </div>
+            <button class="page-btn page-btn-go" type="submit">Go</button>
+          </form>
+        `
+        : "";
+
     paginationEl.innerHTML = `
       <div class="pagination-meta">
         Showing <strong>${startIdx + 1}–${endIdx}</strong> of <strong>${totalItems}</strong> assets • Page <strong>${currentPage}</strong> of <strong>${totalPages}</strong>
@@ -995,6 +1019,7 @@
         ${numButtonsHtml}
         <button class="page-btn page-btn-nav" type="button" data-page="${currentPage + 1}" ${currentPage >= totalPages ? "disabled" : ""} aria-label="Next page">Next →</button>
       </div>
+      ${jumpHtml}
     `;
     paginationEl.classList.add("visible");
 
@@ -1005,6 +1030,28 @@
         if (p && p !== state.page) goToPage(p, true);
       });
     });
+
+    const jumpForm = document.getElementById("pageJumpForm");
+    const jumpInput = document.getElementById("pageJumpInput");
+    if (jumpForm && jumpInput) {
+      jumpForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const raw = parseInt(String(jumpInput.value || "").trim(), 10);
+        if (Number.isNaN(raw)) {
+          showToast(`Enter a page number (1–${totalPages})`);
+          jumpInput.focus();
+          return;
+        }
+        const target = Math.min(Math.max(1, raw), totalPages);
+        if (target === state.page) {
+          jumpInput.value = "";
+          jumpInput.blur();
+          showToast(`Already on Page ${target}`);
+          return;
+        }
+        goToPage(target, true);
+      });
+    }
   }
 
   function renderGrid(scrollToExpand = false) {

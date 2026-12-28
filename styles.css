@@ -2724,7 +2724,7 @@ body.scrolled .nav-solid-btn {
 
 
 /* ==========================================================================
-   12. v6.2 SMART PAGINATION BAR (60 ASSETS PER PAGE — DESKTOP & MOBILE)
+   12. v6.3 SMART PAGINATION BAR + GO-TO-PAGE JUMP (60 ASSETS PER PAGE)
    ========================================================================== */
 .catalog-pagination {
   display: none;
@@ -2838,5 +2838,106 @@ body.scrolled .nav-solid-btn {
   .page-ellipsis {
     min-width: 20px;
     height: 38px;
+  }
+}
+
+/* v6.3 Manual "Go to page" Jump Bar (auto-appears when >5 pages / 300+ assets) */
+.pagination-jump {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.pagination-jump-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.pagination-jump-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--bg-pure);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-xs);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.pagination-jump-box:focus-within {
+  border-color: var(--emerald);
+  box-shadow: 0 0 0 3px var(--emerald-soft);
+}
+
+.pagination-jump-input {
+  width: 58px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-align: center;
+  -moz-appearance: textfield;
+}
+
+.pagination-jump-input::-webkit-outer-spin-button,
+.pagination-jump-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.pagination-jump-input::placeholder {
+  color: var(--ink-dim);
+  font-weight: 600;
+}
+
+.pagination-jump-total {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-dim);
+  white-space: nowrap;
+}
+
+.page-btn-go {
+  height: 38px;
+  min-width: 52px;
+  padding: 0 16px;
+  background: var(--emerald);
+  border-color: var(--emerald);
+  color: #ffffff;
+}
+
+.page-btn-go:hover:not(:disabled) {
+  background: var(--emerald-hover);
+  border-color: var(--emerald-hover);
+  color: #ffffff;
+}
+
+@media (max-width: 640px) {
+  .pagination-jump {
+    gap: 6px;
+  }
+  .pagination-jump-label {
+    font-size: 0.76rem;
+  }
+  .pagination-jump-box {
+    height: 38px;
+    padding: 0 10px;
+  }
+  .pagination-jump-input {
+    width: 52px;
+    font-size: 16px !important; /* Prevents iOS Safari auto-zoom */
+  }
+  .page-btn-go {
+    height: 38px;
+    padding: 0 14px;
   }
 }
