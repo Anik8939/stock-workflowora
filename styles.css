@@ -843,6 +843,8 @@ body.scrolled .nav-solid-btn {
   flex-direction: column;
   gap: 7px;
   cursor: pointer;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .tile-media {
@@ -1025,6 +1027,8 @@ body.scrolled .nav-solid-btn {
   justify-content: space-between;
   gap: 8px;
   padding: 0 2px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .tile-title {
@@ -1976,7 +1980,7 @@ body.scrolled .nav-solid-btn {
   .bento-tile { height: 170px; }
   .monograph-body { padding: 24px; }
   .spec-table, .license-bullets { grid-template-columns: 1fr; }
-  .asset-grid { grid-template-columns: 1fr; }
+  .asset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .hero-footer-inner { flex-direction: column; align-items: center; }
   .hide-xs { display: none; }
 }
@@ -2101,7 +2105,7 @@ body.scrolled .nav-solid-btn {
 }
 
 @media (max-width: 520px) {
-  .asset-grid { grid-template-columns: 1fr; }
+  .asset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .stock-tile.is-expanded::after { display: none; }
 }
 
@@ -2326,7 +2330,7 @@ body.scrolled .nav-solid-btn {
   .bento-meta span { font-size: 0.69rem; line-height: 1.28; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
   .catalog-section { padding: 26px 0 58px; }
-  .asset-grid { grid-template-columns: 1fr; gap: 16px; }
+  .asset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 10px; }
   .tile-media { border-radius: 14px; }
   .tile-bottom-bar { left: 8px; right: 8px; bottom: 8px; gap: 6px; }
   .tile-spec-pill { padding: 4px 8px; font-size: 0.66rem; max-width: calc(100% - 76px); overflow: hidden; white-space: nowrap; }
@@ -2398,4 +2402,230 @@ body.scrolled .nav-solid-btn {
   .expand-actions-row { flex-wrap: wrap; }
   .btn-expand-buy { flex: 1 1 100%; }
   .btn-expand-icon { flex: 1; border-radius: 999px; }
+}
+
+
+/* ==========================================================================
+   10. v5.9 DEFINITIVE MOBILE FIXES
+       - Fixes right-edge card clipping (minmax(0, 1fr) + min-width: 0)
+       - Eliminates WebGL/backdrop-filter "zir zir" flicker with silky CSS Aurora
+       - Sleek 2-column desktop-inspired stock grid on mobile phones
+   ========================================================================== */
+
+/* Silky zero-noise CSS Aurora Hero (used automatically on mobile/touch or WebGL fallback) */
+.hero.hero-css-aurora {
+  background-color: #0d3d35;
+  background-size: 165% 165%;
+  transition: background-color 0.45s ease;
+}
+
+.hero.hero-css-aurora[data-mood="dawn"] {
+  background-image:
+    radial-gradient(ellipse 90% 70% at 15% 18%, rgba(247, 219, 178, 0.78) 0%, transparent 56%),
+    radial-gradient(ellipse 75% 65% at 88% 28%, rgba(217, 166, 97, 0.62) 0%, transparent 58%),
+    radial-gradient(ellipse 85% 75% at 52% 92%, rgba(20, 110, 94, 0.75) 0%, transparent 62%),
+    linear-gradient(145deg, #0d4a3e 0%, #1d6f60 52%, #b58540 100%);
+}
+
+.hero.hero-css-aurora[data-mood="mist"] {
+  background-image:
+    radial-gradient(ellipse 88% 68% at 18% 20%, rgba(226, 240, 242, 0.64) 0%, transparent 56%),
+    radial-gradient(ellipse 76% 62% at 84% 34%, rgba(132, 197, 208, 0.58) 0%, transparent 58%),
+    radial-gradient(ellipse 86% 74% at 48% 92%, rgba(22, 92, 114, 0.72) 0%, transparent 62%),
+    linear-gradient(145deg, #10384e 0%, #247888 52%, #7bbcc6 100%);
+}
+
+.hero.hero-css-aurora[data-mood="atelier"] {
+  background-image:
+    radial-gradient(ellipse 82% 64% at 22% 20%, rgba(230, 194, 128, 0.42) 0%, transparent 55%),
+    radial-gradient(ellipse 74% 62% at 82% 35%, rgba(148, 108, 52, 0.36) 0%, transparent 58%),
+    radial-gradient(ellipse 85% 74% at 50% 94%, rgba(18, 62, 52, 0.85) 0%, transparent 64%),
+    linear-gradient(145deg, #091412 0%, #113830 55%, #4d391c 100%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero.hero-css-aurora {
+    animation: wfAuroraDrift 18s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes wfAuroraDrift {
+  0%   { background-position: 0% 50%; }
+  100% { background-position: 100% 50%; }
+}
+
+/* Remove heavy backdrop-filter shimmer on mobile GPUs (crisp solid/translucent glass look) */
+@media (max-width: 900px), (hover: none) and (pointer: coarse) {
+  .navbar {
+    background: linear-gradient(180deg, rgba(10, 26, 23, 0.86) 0%, rgba(10, 26, 23, 0.56) 100%);
+  }
+  body.scrolled .navbar {
+    background: #faf8f4;
+  }
+  .brand-monogram,
+  .nav-pill-btn,
+  .quick-tag,
+  .mood-switcher,
+  .hero-search,
+  .tile-spec-pill,
+  .tile-price-pill,
+  .float-icon-btn {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .hero-search { background: rgba(255, 255, 255, 0.98); }
+  .quick-tag { background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.28); }
+  .mood-switcher { background: rgba(10, 22, 20, 0.44); }
+  .nav-pill-btn { background: rgba(255, 255, 255, 0.16); }
+  body.scrolled .nav-pill-btn { background: #ffffff; }
+  .hero-scrim {
+    background:
+      radial-gradient(ellipse 80% 70% at 50% 42%, rgba(10, 20, 18, 0.08) 0%, rgba(8, 16, 14, 0.36) 100%),
+      linear-gradient(180deg, rgba(8, 16, 14, 0.20) 0%, rgba(8, 16, 14, 0.06) 55%, rgba(8, 16, 14, 0.32) 100%);
+  }
+}
+
+/* Soft scroll-hint fade on horizontal filter pill rail */
+@media (max-width: 768px) {
+  .filter-tabs {
+    padding-right: 18px;
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 88%, transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0%, #000 88%, transparent 100%);
+  }
+  .filter-tab {
+    padding: 8px 13px;
+    font-size: 0.79rem;
+  }
+}
+
+/* Sleek 2-Column Desktop-Style Stock Gallery on Mobile Phones (<=640px) — Zero Clipping! */
+@media (max-width: 640px) {
+  :root {
+    --wf-nav-h: 56px;
+  }
+
+  .hero {
+    padding: calc(var(--wf-promo-h, 0px) + var(--wf-nav-h, 56px) + 26px) 0 22px;
+  }
+
+  .asset-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px 10px !important;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .stock-tile {
+    gap: 5px;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow: visible;
+  }
+
+  .tile-media {
+    width: 100%;
+    max-width: 100%;
+    border-radius: 10px;
+  }
+
+  .tile-top-actions {
+    top: 5px;
+    right: 5px;
+    gap: 4px;
+  }
+
+  .float-icon-btn {
+    width: 28px;
+    height: 28px;
+    background: rgba(17, 19, 18, 0.78);
+  }
+
+  .float-icon-btn svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .tile-share-btn {
+    display: none !important;
+  }
+
+  .tile-bottom-bar {
+    left: 5px;
+    right: 5px;
+    bottom: 5px;
+    gap: 4px;
+  }
+
+  .tile-spec-pill {
+    padding: 2px 6px;
+    font-size: 0.58rem;
+    gap: 3px;
+    border-radius: 5px;
+    max-width: calc(100% - 56px);
+    overflow: hidden;
+    white-space: nowrap;
+    background: rgba(250, 248, 244, 0.95);
+  }
+
+  .tile-spec-pill svg {
+    width: 10px;
+    height: 10px;
+  }
+
+  .tile-spec-tag {
+    padding: 0 3px;
+    font-size: 0.56rem;
+    background: transparent;
+  }
+
+  .tile-extra {
+    display: none !important;
+  }
+
+  .tile-price-pill {
+    padding: 2px 6px;
+    font-size: 0.65rem;
+    border-radius: 5px;
+    background: rgba(17, 19, 18, 0.88);
+    flex-shrink: 0;
+  }
+
+  .tile-price-pill .wf-old-price {
+    font-size: 0.78em;
+    margin-right: 3px;
+  }
+
+  .tile-caption {
+    padding: 0 1px;
+    gap: 0;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .tile-title {
+    white-space: normal !important;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 0.75rem;
+    line-height: 1.28;
+    font-weight: 600;
+    word-break: break-word;
+  }
+
+  .tile-cat {
+    display: none !important;
+  }
+
+  .stock-tile.is-expanded::after {
+    display: none !important;
+  }
+}
+
+/* Very tight phones (<340px): single full-bleed safely constrained column */
+@media (max-width: 339px) {
+  .asset-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
 }

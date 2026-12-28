@@ -67,12 +67,29 @@
     const canvas = document.getElementById("heroCanvas");
     if (!canvas) return;
 
-    const gl = canvas.getContext("webgl", { alpha: false, antialias: false, powerPreference: "low-power" });
-    if (!gl) {
-      canvas.style.background =
-        "radial-gradient(ellipse 80% 80% at 20% 15%, #e7c992, transparent 58%), linear-gradient(135deg, #0d4a3e 0%, #1b6b5c 55%, #b88940 100%)";
+    // On phones/tablets or coarse-pointer touch screens, skip live WebGL noise entirely
+    // and use our silky 60fps zero-grain CSS aurora gradient (no "zir zir" shimmer or GPU heat).
+    const isMobileOrTouch =
+      window.innerWidth <= 900 ||
+      (window.matchMedia && window.matchMedia("(hover: none) and (pointer: coarse)").matches);
+    if (isMobileOrTouch) {
+      canvas.style.display = "none";
+      const heroEl = canvas.parentElement;
+      if (heroEl) heroEl.classList.add("hero-css-aurora");
       return;
     }
+
+    const gl = canvas.getContext("webgl", { alpha: false, antialias: false, powerPreference: "low-power" });
+    if (!gl) {
+      canvas.style.display = "none";
+      const heroEl = canvas.parentElement;
+      if (heroEl) heroEl.classList.add("hero-css-aurora");
+      return;
+    }
+
+    // Use highp float where supported so shader math stays silky smooth with zero precision banding
+    const highFmt = gl.getShaderPrecisionFormat && gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT);
+    const fragPrec = highFmt && highFmt.precision > 0 ? "highp" : "mediump";
 
     const vsSrc = `
       attribute vec2 aPos;
@@ -80,7 +97,7 @@
     `;
 
     const fsSrc = `
-      precision mediump float;
+      precision ${fragPrec} float;
       uniform vec2 uRes;
       uniform float uTime;
       uniform vec2 uMouse;
@@ -89,8 +106,11 @@
       uniform vec3 uC3;
       uniform vec3 uC4;
 
+      // Overflow-safe hash (no sin() / 43758.5453 artifacts on any GPU)
       float hash(vec2 p) {
-        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+        vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+        p3 += dot(p3, p3.yzx + 33.33);
+        return fract((p3.x + p3.y) * p3.z);
       }
 
       float noise(vec2 p) {
@@ -142,8 +162,8 @@
         float sunBeam = smoothstep(0.56, 0.96, f * 0.65 + r.x * 0.45 + (1.0 - uv.y) * 0.18);
         col = mix(col, uC4, sunBeam * 0.82);
 
-        // Subtle organic film grain eliminates banding on 4K displays
-        float grain = (hash(gl_FragCoord.xy + fract(uTime) * 100.0) - 0.5) * 0.022;
+        // Static micro-dither (prevents 8-bit banding with zero flickering static noise)
+        float grain = (hash(gl_FragCoord.xy) - 0.5) * 0.006;
         col += grain;
 
         gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
@@ -242,7 +262,9 @@
     state.mood = moodKey;
     targetColors = MOODS[moodKey];
     localStorage.setItem(STORAGE_MOOD, moodKey);
-    document.querySelectorAll("[data-mood]").forEach((btn) => {
+    const heroEl = document.querySelector(".hero");
+    if (heroEl) heroEl.setAttribute("data-mood", moodKey);
+    document.querySelectorAll("button[data-mood]").forEach((btn) => {
       btn.classList.toggle("active", btn.getAttribute("data-mood") === moodKey);
     });
   }
@@ -620,10 +642,10 @@
       : `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`;
 
     const specBadgeContent = isVideo
-      ? `${mediaIconSvg} <span class="tile-dur" data-dur-for="${escapeHtml(item.id)}">${escapeHtml(cachedDur)}</span> <span class="tile-spec-tag">${escapeHtml(resShort)}</span> <span class="tile-spec-tag">${fpsNum}FPS</span>`
+      ? `${mediaIconSvg} <span class="tile-dur tile-extra" data-dur-for="${escapeHtml(item.id)}">${escapeHtml(cachedDur)}</span> <span class="tile-spec-tag">${escapeHtml(resShort)}</span> <span class="tile-spec-tag tile-extra">${fpsNum}FPS</span>`
       : item.type === "bundle"
-      ? `${mediaIconSvg} <span>BUNDLE</span> <span class="tile-spec-tag">${escapeHtml(resShort)}</span>`
-      : `${mediaIconSvg} <span class="tile-spec-tag">${escapeHtml(resShort)}</span> <span>AI</span>`;
+      ? `${mediaIconSvg} <span>BUNDLE</span> <span class="tile-spec-tag tile-extra">${escapeHtml(resShort)}</span>`
+      : `${mediaIconSvg} <span class="tile-spec-tag">${escapeHtml(resShort)}</span> <span class="tile-extra">AI</span>`;
 
     return `
       <article class="stock-tile hover-video-card ${isExpanded ? "is-expanded" : ""}" data-id="${escapeHtml(item.id)}" data-toggle-expand="${escapeHtml(item.id)}">
@@ -651,7 +673,7 @@
 
           <div class="tile-top-actions ${saved ? "has-saved" : ""}">
             <button class="float-icon-btn ${saved ? "saved" : ""}" type="button" data-save="${escapeHtml(item.id)}" title="Save to Lightbox">${heartSvg(saved)}</button>
-            <button class="float-icon-btn" type="button" data-share="${escapeHtml(item.id)}" title="Copy Direct Link">${shareSvg()}</button>
+            <button class="float-icon-btn tile-share-btn" type="button" data-share="${escapeHtml(item.id)}" title="Copy Direct Link">${shareSvg()}</button>
           </div>
 
           <div class="tile-bottom-bar">
