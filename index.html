@@ -689,18 +689,43 @@
     }
 
     function openTargetBundle() {
-      var catalogEl = document.getElementById("catalog");
-      if (catalogEl) {
-        catalogEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      // Clear any active search or category filter so the promo bundle is guaranteed visible
+      var searchClearBtn = document.getElementById("searchClear");
+      var searchInputEl = document.getElementById("searchInput");
+      if (searchInputEl && searchInputEl.value) {
+        if (searchClearBtn) {
+          searchClearBtn.click();
+        } else {
+          searchInputEl.value = "";
+          searchInputEl.dispatchEvent(new Event("input", { bubbles: true }));
+        }
       }
+      var catSelectEl = document.getElementById("categorySelect");
+      if (catSelectEl && catSelectEl.value !== "all") {
+        catSelectEl.value = "all";
+        catSelectEl.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+
       var bundleTab = document.querySelector('.filter-tab[data-type="bundle"]');
       if (bundleTab) bundleTab.click();
+
       setTimeout(function () {
         var grid = document.getElementById("assetGrid");
         if (!grid) return;
         var card = findTargetCard(grid);
-        if (card) card.click();
-      }, 220);
+        if (card) {
+          if (card.classList.contains("is-expanded")) {
+            var panel = document.getElementById("cinemaExpandPanel");
+            if (panel) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+            else card.scrollIntoView({ behavior: "smooth", block: "start" });
+          } else {
+            card.click();
+          }
+        } else {
+          var catalogEl = document.getElementById("catalog");
+          if (catalogEl) catalogEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }, 150);
     }
 
     function mountBanner() {
@@ -760,22 +785,30 @@
       }
     }
 
-    /* 2. Strikethrough $49 -> $29 Enhancement on Target Card & Studio Inspector Modal */
+    /* 2. Strikethrough $49 -> $29 Enhancement on Target Card & Studio Inspector Panel */
     function isTargetContainer(el) {
       if (!el) return false;
+      var targetId = String(cfg.targetAssetId || "").toLowerCase();
+      var thumbMatch = String(cfg.targetThumbnailMatch || "");
       var idAttr = (el.getAttribute && (el.getAttribute("data-id") || el.getAttribute("data-asset-id"))) || "";
-      if (idAttr.toLowerCase() === cfg.targetAssetId.toLowerCase()) return true;
-      var img = el.querySelector && el.querySelector('img[src*="' + cfg.targetThumbnailMatch + '"]');
-      if (img) return true;
-      var txt = (el.textContent || "").toLowerCase();
-      return txt.indexOf(cfg.targetAssetId.toLowerCase()) !== -1 || txt.indexOf("christmas studio cutouts") !== -1;
+      if (targetId && idAttr.toLowerCase() === targetId) return true;
+      if (thumbMatch && el.querySelector && el.querySelector('img[src*="' + thumbMatch + '"]')) return true;
+      if (targetId) {
+        var txt = (el.textContent || "").toLowerCase();
+        if (txt.indexOf(targetId) !== -1) return true;
+      }
+      return false;
     }
 
     function findTargetCard(grid) {
       if (!grid) return null;
-      var children = grid.children;
-      for (var i = 0; i < children.length; i++) {
-        if (isTargetContainer(children[i])) return children[i];
+      if (cfg.targetAssetId) {
+        var exact = grid.querySelector('.stock-tile[data-id="' + cfg.targetAssetId + '"]');
+        if (exact) return exact;
+      }
+      var tiles = grid.querySelectorAll(".stock-tile");
+      for (var i = 0; i < tiles.length; i++) {
+        if (isTargetContainer(tiles[i])) return tiles[i];
       }
       return null;
     }
