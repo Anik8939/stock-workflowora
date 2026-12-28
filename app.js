@@ -525,45 +525,129 @@
     });
   }
 
+  // ---------- SMART RELEVANCE SEARCH ENGINE (ZERO BOILERPLATE FALSE POSITIVES) ----------
+  function escapeRegex(str) {
+    return String(str || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  function stripSearchBoilerplate(text) {
+    return String(text || "")
+      .replace(/delivered as a clean,?\s*unwatermarked[^.]*\.?/gi, " ")
+      .replace(/\b(no\s+)?(un)?watermark(ed|s)?\b/gi, " ");
+  }
+
+  function scoreAssetMatch(item, rawQuery) {
+    const q = String(rawQuery || "").trim().toLowerCase();
+    if (!q) return 1;
+
+    const tokens = q.split(/\s+/).filter(Boolean);
+    if (tokens.length === 0) return 1;
+
+    const title = String(item.title || "").toLowerCase();
+    const category = String(item.category || "").toLowerCase();
+    const tags = (item.tags || []).map((t) => String(t || "").toLowerCase());
+    const tagsStr = tags.join(" ");
+    const desc = stripSearchBoilerplate(item.description).toLowerCase();
+    const fmt = stripSearchBoilerplate(item.format).toLowerCase();
+    const res = stripSearchBoilerplate(item.resolution).toLowerCase();
+    const meta = [item.id || "", item.type || "", res, fmt].join(" ").toLowerCase();
+
+    let totalScore = 0;
+    for (let i = 0; i < tokens.length; i++) {
+      const tok = tokens[i];
+      const esc = escapeRegex(tok);
+      const wordExact = new RegExp(`(^|[^a-z0-9])${esc}($|[^a-z0-9])`);
+      const wordStart = new RegExp(`(^|[^a-z0-9])${esc}`);
+      let tokScore = 0;
+
+      if (wordExact.test(title)) tokScore = Math.max(tokScore, 100);
+      else if (wordStart.test(title)) tokScore = Math.max(tokScore, 85);
+      else if (tok.length >= 4 && title.includes(tok)) tokScore = Math.max(tokScore, 65);
+
+      if (tags.some((t) => t === tok)) tokScore = Math.max(tokScore, 90);
+      else if (wordExact.test(tagsStr)) tokScore = Math.max(tokScore, 75);
+      else if (wordStart.test(tagsStr)) tokScore = Math.max(tokScore, 60);
+      else if (tok.length >= 4 && tagsStr.includes(tok)) tokScore = Math.max(tokScore, 45);
+
+      if (wordStart.test(category)) tokScore = Math.max(tokScore, 50);
+
+      if (wordExact.test(desc)) tokScore = Math.max(tokScore, 35);
+      else if (wordStart.test(desc)) tokScore = Math.max(tokScore, 25);
+
+      if (wordExact.test(meta)) tokScore = Math.max(tokScore, 20);
+      else if (wordStart.test(meta)) tokScore = Math.max(tokScore, 15);
+
+      if (tokScore === 0) return 0; // All search words must match
+      totalScore += tokScore;
+    }
+
+    if (tokens.length > 1) {
+      if (title.includes(q)) totalScore += 80;
+      else if (tagsStr.includes(q)) totalScore += 40;
+    }
+    return totalScore;
+  }
+
   function getFilteredAssets() {
-    const q = state.query.trim().toLowerCase();
-    let list = assets.filter((item) => {
-      if (state.type !== "all" && item.type !== state.type) return false;
-      if (state.category !== "all" && item.category !== state.category) return false;
-      if (q) {
-        const hay = [item.title, item.category, item.description, item.resolution, item.format, ...(item.tags || [])].join(" ").toLowerCase();
-        return hay.includes(q);
-      }
-      return true;
-    });
-    if (state.sort === "price-asc") list.sort((a, b) => Number(a.price) - Number(b.price));
-    else if (state.sort === "price-desc") list.sort((a, b) => Number(b.price) - Number(a.price));
-    else if (state.sort === "newest") list.sort((a, b) => String(b.addedDate || "").localeCompare(String(a.addedDate || "")));
-    else list.sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
-    return list;
+    const q = state.query.trim();
+    const scored = [];
+    for (let i = 0; i < assets.length; i++) {
+      const item = assets[i];
+      if (state.type !== "all" && item.type !== state.type) continue;
+      if (state.category !== "all" && item.category !== state.category) continue;
+      const sc = q ? scoreAssetMatch(item, q) : 1;
+      if (sc > 0) scored.push({ item, score: sc });
+    }
+
+    if (state.sort === "price-asc") {
+      scored.sort((a, b) => Number(a.item.price) - Number(b.item.price) || b.score - a.score);
+    } else if (state.sort === "price-desc") {
+      scored.sort((a, b) => Number(b.item.price) - Number(a.item.price) || b.score - a.score);
+    } else if (state.sort === "newest") {
+      scored.sort((a, b) => String(b.item.addedDate || "").localeCompare(String(a.item.addedDate || "")) || b.score - a.score);
+    } else if (q) {
+      scored.sort((a, b) => b.score - a.score || Number(Boolean(b.item.featured)) - Number(Boolean(a.item.featured)));
+    } else {
+      scored.sort((a, b) => Number(Boolean(b.item.featured)) - Number(Boolean(a.item.featured)));
+    }
+
+    return scored.map((entry) => entry.item);
   }
 
   function renderSuggestions(query) {
     if (!suggestionsEl) return;
-    const q = query.trim().toLowerCase();
+    const q = String(query || "").trim();
     if (!q) { suggestionsEl.classList.remove("open"); return; }
-    const matches = assets.filter((item) => [item.title, item.category, ...(item.tags || [])].join(" ").toLowerCase().includes(q)).slice(0, 5);
-    if (matches.length === 0) { suggestionsEl.classList.remove("open"); return; }
 
-    suggestionsEl.innerHTML = matches
-      .map(
-        (m) => `
-        <button class="suggestion-item" type="button" data-suggest-id="${escapeHtml(m.id)}">
-          <img class="suggestion-thumb" src="${escapeHtml(encodeURI(m.thumbnail))}" alt="" />
-          <span class="suggestion-text">
-            <strong>${escapeHtml(m.title)}</strong>
-            <span>${escapeHtml(m.category)} • ${escapeHtml(m.resolution)}</span>
-          </span>
-          <span class="suggestion-price">${formatPrice(m.price)}</span>
-        </button>
-      `
-      )
-      .join("");
+    const allMatches = assets
+      .filter((item) => state.type === "all" || item.type === state.type)
+      .map((item) => ({ item, score: scoreAssetMatch(item, q) }))
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score || Number(Boolean(b.item.featured)) - Number(Boolean(a.item.featured)));
+
+    if (allMatches.length === 0) { suggestionsEl.classList.remove("open"); return; }
+    const topMatches = allMatches.slice(0, 5).map((x) => x.item);
+
+    const footerHtml =
+      allMatches.length > 5
+        ? `<button class="suggestion-view-all" type="button" id="suggestViewAllBtn">View all ${allMatches.length} results for &ldquo;${escapeHtml(q)}&rdquo; →</button>`
+        : "";
+
+    suggestionsEl.innerHTML =
+      topMatches
+        .map(
+          (m) => `
+          <button class="suggestion-item" type="button" data-suggest-id="${escapeHtml(m.id)}">
+            <img class="suggestion-thumb" src="${escapeHtml(encodeURI(m.thumbnail))}" alt="" />
+            <span class="suggestion-text">
+              <strong>${escapeHtml(m.title)}</strong>
+              <span>${escapeHtml(m.category)} • ${escapeHtml(m.resolution)}</span>
+            </span>
+            <span class="suggestion-price">${formatPrice(m.price)}</span>
+          </button>
+        `
+        )
+        .join("") + footerHtml;
 
     suggestionsEl.querySelectorAll("[data-suggest-id]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -572,6 +656,11 @@
         if (found) openDetailModal(found);
       });
     });
+
+    const viewAllBtn = document.getElementById("suggestViewAllBtn");
+    if (viewAllBtn) {
+      viewAllBtn.addEventListener("click", () => runHeroSearch());
+    }
     suggestionsEl.classList.add("open");
   }
 
@@ -799,9 +888,35 @@
     `;
   }
 
+  function syncActiveSearchBar(filteredCount) {
+    const barEl = document.getElementById("activeSearchBar");
+    if (!barEl) return;
+    const q = state.query.trim();
+    if (!q) {
+      barEl.classList.remove("visible");
+      barEl.innerHTML = "";
+      return;
+    }
+    barEl.innerHTML = `
+      <div class="active-search-info">
+        <span class="active-search-dot" aria-hidden="true"></span>
+        <span>Showing <strong>${filteredCount}</strong> matching ${filteredCount === 1 ? "asset" : "assets"} for <strong>&ldquo;${escapeHtml(q)}&rdquo;</strong></span>
+      </div>
+      <button class="active-search-clear" type="button" id="activeSearchClearBtn">Clear search ✕</button>
+    `;
+    barEl.classList.add("visible");
+    const clrBtn = document.getElementById("activeSearchClearBtn");
+    if (clrBtn) {
+      clrBtn.addEventListener("click", () => {
+        syncSearchInputs("", false);
+      });
+    }
+  }
+
   function renderGrid(scrollToExpand = false) {
     const filtered = getFilteredAssets();
     countEl.textContent = `${filtered.length} ${filtered.length === 1 ? "release" : "releases"}`;
+    syncActiveSearchBar(filtered.length);
 
     if (filtered.length === 0) {
       state.expandedId = null;
@@ -1184,19 +1299,52 @@
     });
   });
 
+  function runHeroSearch() {
+    if (suggestionsEl) suggestionsEl.classList.remove("open");
+    if (searchSelect && state.type !== searchSelect.value) {
+      state.type = searchSelect.value;
+      filterTabs.forEach((b) => b.classList.toggle("active", b.dataset.type === state.type));
+      navFilterLinks.forEach((l) => l.classList.toggle("active", l.dataset.navType === state.type));
+      mobileNavLinks.forEach((l) => l.classList.toggle("active", l.dataset.mobileNavType === state.type));
+    }
+    const val = searchInput ? searchInput.value : state.query;
+    // Reset stale category filter if the new search query yields 0 inside that category
+    if (val.trim() && state.category !== "all") {
+      const catHits = assets.some((a) => (state.type === "all" || a.type === state.type) && a.category === state.category && scoreAssetMatch(a, val) > 0);
+      if (!catHits) {
+        state.category = "all";
+        if (categorySelect) categorySelect.value = "all";
+      }
+    }
+    state.expandedId = null;
+    syncSearchInputs(val, false);
+    const catEl = document.getElementById("catalog");
+    if (catEl) catEl.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   if (searchInput) {
     searchInput.addEventListener("input", () => syncSearchInputs(searchInput.value, true));
     searchInput.addEventListener("focus", () => { if (searchInput.value.trim()) renderSuggestions(searchInput.value); });
     searchInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
-        if (suggestionsEl) suggestionsEl.classList.remove("open");
-        document.getElementById("catalog").scrollIntoView({ behavior: "smooth" });
+        e.preventDefault();
+        runHeroSearch();
       }
     });
   }
-  if (miniSearchInput) miniSearchInput.addEventListener("input", () => syncSearchInputs(miniSearchInput.value, false));
+  if (miniSearchInput) {
+    miniSearchInput.addEventListener("input", () => syncSearchInputs(miniSearchInput.value, false));
+    miniSearchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        syncSearchInputs(miniSearchInput.value, false);
+        const catEl = document.getElementById("catalog");
+        if (catEl) catEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+  }
   if (searchClear) searchClear.addEventListener("click", () => { syncSearchInputs("", false); if (suggestionsEl) suggestionsEl.classList.remove("open"); searchInput.focus(); });
-  if (searchBtn) searchBtn.addEventListener("click", () => { if (suggestionsEl) suggestionsEl.classList.remove("open"); document.getElementById("catalog").scrollIntoView({ behavior: "smooth" }); });
+  if (searchBtn) searchBtn.addEventListener("click", runHeroSearch);
   if (searchSelect) searchSelect.addEventListener("change", () => syncTypeUI(searchSelect.value));
   if (categorySelect) categorySelect.addEventListener("change", () => { state.category = categorySelect.value; renderGrid(); });
   if (sortSelect) sortSelect.addEventListener("change", () => { state.sort = sortSelect.value; renderGrid(); });

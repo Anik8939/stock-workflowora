@@ -2629,3 +2629,95 @@ body.scrolled .nav-solid-btn {
     grid-template-columns: minmax(0, 1fr) !important;
   }
 }
+
+
+/* ==========================================================================
+   11. v6.0 ACTIVE SEARCH FILTER BAR & AUTOCOMPLETE VIEW-ALL FOOTER
+   ========================================================================== */
+.suggestion-view-all {
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--bg-stone);
+  color: var(--emerald);
+  font-size: 0.83rem;
+  font-weight: 700;
+  text-align: center;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.suggestion-view-all:hover {
+  background: var(--emerald);
+  color: #ffffff;
+}
+
+.active-search-bar {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  padding: 11px 16px;
+  margin: -10px 0 22px;
+  border-radius: 14px;
+  background: var(--emerald-soft);
+  border: 1px solid var(--emerald-border);
+  font-size: 0.86rem;
+  color: var(--ink-2);
+}
+
+.active-search-bar.visible {
+  display: flex;
+}
+
+.active-search-info {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.active-search-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--emerald);
+  flex-shrink: 0;
+}
+
+.active-search-info strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.active-search-clear {
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: var(--bg-pure);
+  border: 1px solid var(--border-strong);
+  color: var(--ink);
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.active-search-clear:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #ffffff;
+}
+
+@media (max-width: 640px) {
+  .active-search-bar {
+    padding: 9px 12px;
+    margin: -6px 0 14px;
+    font-size: 0.78rem;
+    border-radius: 12px;
+  }
+  .active-search-clear {
+    padding: 5px 11px;
+    font-size: 0.73rem;
+  }
+}
