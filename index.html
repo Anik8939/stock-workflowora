@@ -1,45 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
-  <!-- Professional Wide-Screen Stock Layout Override -->
-  <style id="wf-wide-layout-override">
-    /* ১. পুরো সাইটের দুই পাশের অতিরিক্ত গ্যাপ কমিয়ে প্রফেশনাল ফুল-উইডথ লেআউট */
-    .container,
-    .wf-promo-inner {
-      max-width: 1760px !important;
-      width: 100% !important;
-      padding-left: clamp(16px, 2.5vw, 44px) !important;
-      padding-right: clamp(16px, 2.5vw, 44px) !important;
-      margin-left: auto !important;
-      margin-right: auto !important;
-    }
-
-    /* ২. বড় স্ক্রিনে অ্যাসেট গ্রিড ৫ কলাম করা (Adobe Stock / Envato স্টাইল) */
-    @media (min-width: 1400px) {
-      #assetGrid.asset-grid {
-        grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
-        gap: 20px !important;
-      }
-    }
-
-    /* ৩. "The Workflowora Standard" সেকশনের দুই পাশের ব্যালেন্স ঠিক রাখা */
-    @media (min-width: 1024px) {
-      .manifesto-grid {
-        grid-template-columns: 1.15fr 0.85fr !important;
-        gap: clamp(36px, 4.5vw, 80px) !important;
-        align-items: center;
-      }
-    }
-
-    /* ৪. Bento Collection গ্রিডের গ্যাপ ও প্রস্থ সামঞ্জস্য করা */
-    @media (min-width: 1200px) {
-      .bento-grid {
-        gap: 20px !important;
-      }
-    }
-  </style>
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="p:domain_verify" content="80ff6deb33edaf033fad22227648763b"/>
   <title>Workflowora Stock — Curated 4K Motion Cinema &amp; Studio Visuals</title>
   <meta name="description" content="Explore sunlit, cinema-grade 4K motion loops, isometric explainers, and curated studio AI visuals with instant royalty-free commercial licensing." />
@@ -60,7 +23,51 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500;1,600&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=5.7" />
+  <link rel="stylesheet" href="styles.css?v=5.8" />
+
+  <!-- Professional Wide-Screen Stock Layout Override (Moved cleanly into <head> + Mobile-Safe Promo Padding) -->
+  <style id="wf-wide-layout-override">
+    .container {
+      max-width: 1760px !important;
+      width: 100% !important;
+      padding-left: max(clamp(16px, 2.5vw, 44px), env(safe-area-inset-left)) !important;
+      padding-right: max(clamp(16px, 2.5vw, 44px), env(safe-area-inset-right)) !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
+    }
+
+    .wf-promo-inner {
+      max-width: 1760px !important;
+      width: 100% !important;
+      padding-left: max(clamp(12px, 2.5vw, 44px), env(safe-area-inset-left)) !important;
+      padding-right: max(42px, env(safe-area-inset-right)) !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
+    }
+
+    /* 5-column desktop stock grid (Adobe Stock / Envato style) */
+    @media (min-width: 1400px) {
+      #assetGrid.asset-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+        gap: 20px !important;
+      }
+    }
+
+    /* Balanced Manifesto Spread on Desktop */
+    @media (min-width: 1024px) {
+      .manifesto-grid {
+        grid-template-columns: 1.15fr 0.85fr !important;
+        gap: clamp(36px, 4.5vw, 80px) !important;
+        align-items: center;
+      }
+    }
+
+    @media (min-width: 1200px) {
+      .bento-grid {
+        gap: 20px !important;
+      }
+    }
+  </style>
 
   <!-- Official Polar Embedded Checkout -->
   <script src="https://cdn.jsdelivr.net/npm/@polar-sh/checkout@latest/dist/embed.global.js" defer data-auto-init></script>
@@ -77,6 +84,7 @@
       color: #f7f4ec;
       border-bottom: 1px solid rgba(231, 201, 146, 0.35);
       box-shadow: 0 4px 18px rgba(0, 0, 0, 0.22);
+      padding-top: env(safe-area-inset-top);
       font-family: "Inter", system-ui, -apple-system, sans-serif;
     }
     .wf-promo-inner {
@@ -230,13 +238,28 @@
     }
     @media (max-width: 640px) {
       .wf-promo-inner {
-        padding: 8px 34px 8px 12px;
-        gap: 6px 8px;
-        font-size: 12px;
+        padding: 6px 38px 6px 10px !important;
+        gap: 4px 7px;
+        font-size: 11px;
+        line-height: 1.3;
       }
       .wf-promo-kicker {
-        font-size: 9.5px;
-        padding: 2px 7px;
+        display: none;
+      }
+      .wf-promo-copy {
+        width: 100%;
+        font-size: 11px;
+      }
+      .wf-promo-code-btn,
+      .wf-promo-cta {
+        font-size: 11px;
+        padding: 3px 9px;
+      }
+      .wf-promo-close {
+        right: 5px;
+        width: 30px;
+        height: 30px;
+        font-size: 14px;
       }
     }
   </style>
@@ -268,14 +291,37 @@
       </div>
 
       <div class="nav-actions">
+        <button id="mobileSearchBtn" class="nav-pill-btn mobile-only-btn mobile-search-trigger" type="button" aria-label="Search library" title="Search library">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </button>
         <button id="savedDrawerBtn" class="nav-pill-btn" type="button" title="Saved Lightbox">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
           <span class="hide-xs">Lightbox</span>
           <span class="saved-count zero" id="savedCountBadge">0</span>
         </button>
+        <button id="mobileMenuBtn" class="nav-pill-btn mobile-only-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileNavMenu">
+          <svg class="icon-menu-open" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+          <svg class="icon-menu-close" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+        </button>
       </div>
     </div>
   </header>
+
+  <!-- MOBILE SLIDE-DOWN NAVIGATION MENU (<=900px ONLY) -->
+  <div id="mobileNavBackdrop" class="mobile-nav-backdrop" aria-hidden="true"></div>
+  <nav id="mobileNavMenu" class="mobile-nav-menu" aria-label="Mobile Navigation">
+    <div class="mobile-nav-search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input id="mobileMenuSearchInput" type="search" placeholder="Search 4K loops, PNGs, bundles..." aria-label="Search library" autocomplete="off" />
+    </div>
+    <div class="mobile-nav-links">
+      <a href="#catalog" class="mobile-nav-link active" data-mobile-nav-type="all">Explore All Releases <span>→</span></a>
+      <a href="#catalog" class="mobile-nav-link" data-mobile-nav-type="video">4K Motion Loops <span>→</span></a>
+      <a href="#catalog" class="mobile-nav-link" data-mobile-nav-type="image">Studio Visuals &amp; PNGs <span>→</span></a>
+      <a href="#catalog" class="mobile-nav-link" data-mobile-nav-type="bundle">Curated Bundles <span>→</span></a>
+      <a href="#standard" class="mobile-nav-link" data-mobile-nav-scroll="standard">Licensing &amp; Standard <span>→</span></a>
+    </div>
+  </nav>
 
   <!-- LIVING 60FPS WEBGL GOLDEN-HOUR SANCTUARY HERO -->
   <section class="hero">
@@ -553,8 +599,8 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="catalog.js?v=5.7"></script>
-  <script src="app.js?v=5.7"></script>
-  <!-- Auto-Reverting Holiday Promo Controller (inactive & zero-footprint after Dec 25, 2026) -->
+  <script src="app.js?v=5.8"></script>
+  <!-- Auto-Reverting Seasonal Promo Controller (dynamically synced via SITE_CONFIG.seasonalPromos) -->
   <script id="wf-holiday-promo-script">
   (function () {
     if (!window.__WF_PROMO_ACTIVE) return;
@@ -616,33 +662,28 @@
 
     /* 1. Top Holiday Promo Banner (with safe navbar/hero offset and instant clean restore on close) */
     var bar = null;
-    var navbar = document.querySelector(".navbar");
-    var hero = document.querySelector(".hero");
-    var origNavTop = navbar ? navbar.style.top : "";
-    var origHeroPadTop = hero ? hero.style.paddingTop : "";
-    var baseHeroPadPx = hero ? parseFloat(getComputedStyle(hero).paddingTop) || 0 : 0;
+    var barObserver = null;
 
     function syncBarOffsets() {
-      if (!bar || !bar.parentNode) return;
-      var h = bar.offsetHeight || 40;
-      if (navbar) {
-        var pos = getComputedStyle(navbar).position;
-        if (pos === "fixed" || pos === "sticky") {
-          navbar.style.top = h + "px";
-        }
+      if (!bar || !bar.parentNode) {
+        document.documentElement.style.setProperty("--wf-promo-h", "0px");
+        return;
       }
-      if (hero) {
-        hero.style.paddingTop = (baseHeroPadPx + h) + "px";
-      }
+      var rect = bar.getBoundingClientRect();
+      var h = Math.ceil(rect.height || bar.offsetHeight || 0);
+      document.documentElement.style.setProperty("--wf-promo-h", h + "px");
     }
 
     function removeBannerAndRestore() {
+      if (barObserver) {
+        try { barObserver.disconnect(); } catch (e) {}
+        barObserver = null;
+      }
       if (bar && bar.parentNode) {
         bar.parentNode.removeChild(bar);
       }
       bar = null;
-      if (navbar) navbar.style.top = origNavTop;
-      if (hero) hero.style.paddingTop = origHeroPadTop;
+      document.documentElement.style.setProperty("--wf-promo-h", "0px");
     }
 
     function openTargetBundle() {
@@ -687,6 +728,10 @@
 
       document.body.insertBefore(bar, document.body.firstChild);
       syncBarOffsets();
+      if (window.ResizeObserver && bar) {
+        barObserver = new ResizeObserver(syncBarOffsets);
+        barObserver.observe(bar);
+      }
       window.addEventListener("resize", syncBarOffsets);
       window.addEventListener("pageshow", syncBarOffsets);
       document.addEventListener("visibilitychange", function () {
@@ -834,7 +879,7 @@
         }
       });
 
-      /* Auto-remove banner if tab stays open past Dec 25, 2026 23:59:59 */
+      /* Auto-remove banner if tab stays open past promo end time */
       var remaining = endMs - Date.now();
       if (remaining > 0 && remaining < 2147483647) {
         setTimeout(function () {

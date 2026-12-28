@@ -184,15 +184,20 @@
       mouseY = 1.0 - e.clientY / window.innerHeight;
     }, { passive: true });
 
-    function resize() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    let lastCanvasW = 0;
+    function resize(force) {
       const rect = canvas.parentElement.getBoundingClientRect();
+      const isMobile = window.innerWidth <= 768;
+      if (!force && isMobile && Math.abs(rect.width - lastCanvasW) < 2) return;
+      lastCanvasW = rect.width;
+      const dpr = isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.max(1, Math.floor(rect.width * dpr));
       canvas.height = Math.max(1, Math.floor(rect.height * dpr));
       gl.viewport(0, 0, canvas.width, canvas.height);
     }
-    resize();
-    window.addEventListener("resize", resize);
+    resize(true);
+    window.addEventListener("resize", () => resize(false));
+    window.addEventListener("orientationchange", () => setTimeout(() => resize(true), 120));
 
     let start = performance.now();
     const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -205,7 +210,8 @@
     function frame(now) {
       if (!reduceMotion) requestAnimationFrame(frame);
       // Pause WebGL shader when tab is hidden or hero is scrolled out of view to prevent compositor glitches
-      if (document.hidden || (window.scrollY || window.pageYOffset || 0) > 720) return;
+      const heroLimit = canvas.parentElement ? canvas.parentElement.offsetHeight + 120 : 720;
+      if (document.hidden || (window.scrollY || window.pageYOffset || 0) > heroLimit) return;
       // Smooth ~30fps cap keeps low-GPU browsers cool and prevents fixed-navbar layer bugs
       if (now - lastDraw < 32) return;
       lastDraw = now;
@@ -248,6 +254,12 @@
   const countEl = document.getElementById("resultCount");
   const searchInput = document.getElementById("searchInput");
   const miniSearchInput = document.getElementById("miniSearchInput");
+  const mobileMenuSearchInput = document.getElementById("mobileMenuSearchInput");
+  const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+  const mobileSearchBtn = document.getElementById("mobileSearchBtn");
+  const mobileNavMenu = document.getElementById("mobileNavMenu");
+  const mobileNavBackdrop = document.getElementById("mobileNavBackdrop");
+  const mobileNavLinks = document.querySelectorAll("[data-mobile-nav-type]");
   const searchClear = document.getElementById("searchClear");
   const searchBtn = document.getElementById("searchBtn");
   const searchSelect = document.getElementById("searchSelect");
@@ -810,7 +822,7 @@
       if (scrollToExpand) {
         const panel = document.getElementById("cinemaExpandPanel");
         if (panel) {
-          requestAnimationFrame(() => panel.scrollIntoView({ behavior: "smooth", block: "nearest" }));
+          requestAnimationFrame(() => panel.scrollIntoView({ behavior: "smooth", block: window.innerWidth <= 900 ? "start" : "nearest" }));
         }
       }
     }
@@ -862,28 +874,31 @@
         }
       });
 
-      scrubZone.addEventListener("mouseenter", () => {
-        if (!video.src) video.src = video.getAttribute("data-src");
-        const p = video.play();
-        if (p && typeof p.then === "function") p.then(() => card.classList.add("is-playing")).catch(() => {});
-      });
+      const isTouchOnly = window.matchMedia && window.matchMedia("(hover: none), (pointer: coarse)").matches;
+      if (!isTouchOnly) {
+        scrubZone.addEventListener("mouseenter", () => {
+          if (!video.src) video.src = video.getAttribute("data-src");
+          const p = video.play();
+          if (p && typeof p.then === "function") p.then(() => card.classList.add("is-playing")).catch(() => {});
+        });
 
-      scrubZone.addEventListener("mousemove", (e) => {
-        if (!video.duration || !card.classList.contains("is-playing")) return;
-        const rect = scrubZone.getBoundingClientRect();
-        if ((e.clientY - rect.top) / rect.height > 0.72) {
-          const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-          video.currentTime = pct * video.duration;
-          if (scrubFill) scrubFill.style.width = `${pct * 100}%`;
-        }
-      });
+        scrubZone.addEventListener("mousemove", (e) => {
+          if (!video.duration || !card.classList.contains("is-playing")) return;
+          const rect = scrubZone.getBoundingClientRect();
+          if ((e.clientY - rect.top) / rect.height > 0.72) {
+            const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+            video.currentTime = pct * video.duration;
+            if (scrubFill) scrubFill.style.width = `${pct * 100}%`;
+          }
+        });
 
-      scrubZone.addEventListener("mouseleave", () => {
-        card.classList.remove("is-playing");
-        video.pause();
-        video.currentTime = 0;
-        if (scrubFill) scrubFill.style.width = "0%";
-      });
+        scrubZone.addEventListener("mouseleave", () => {
+          card.classList.remove("is-playing");
+          video.pause();
+          video.currentTime = 0;
+          if (scrubFill) scrubFill.style.width = "0%";
+        });
+      }
     });
 
     // Click any compact tile -> toggle big inline Cinema Expand Panel!
@@ -1041,6 +1056,7 @@
       state.query = "";
       if (searchInput) searchInput.value = "";
       if (miniSearchInput) miniSearchInput.value = "";
+      if (mobileMenuSearchInput) mobileMenuSearchInput.value = "";
       if (categorySelect) categorySelect.value = "all";
       if (searchSelect) searchSelect.value = "all";
       filterTabs.forEach((b) => b.classList.toggle("active", b.dataset.type === "all"));
@@ -1104,6 +1120,7 @@
     state.query = val;
     if (searchInput && searchInput.value !== val) searchInput.value = val;
     if (miniSearchInput && miniSearchInput.value !== val) miniSearchInput.value = val;
+    if (mobileMenuSearchInput && mobileMenuSearchInput.value !== val) mobileMenuSearchInput.value = val;
     if (searchClear) searchClear.classList.toggle("visible", val.length > 0);
     if (showSuggest) renderSuggestions(val);
     renderGrid();
@@ -1114,6 +1131,7 @@
     if (searchSelect) searchSelect.value = newType;
     filterTabs.forEach((b) => b.classList.toggle("active", b.dataset.type === newType));
     navFilterLinks.forEach((l) => l.classList.toggle("active", l.dataset.navType === newType));
+    mobileNavLinks.forEach((l) => l.classList.toggle("active", l.dataset.mobileNavType === newType));
     bentoTiles.forEach((t) => t.classList.toggle("active", t.dataset.bentoType === newType && !t.dataset.bentoSearch));
     renderGrid();
   }
@@ -1197,7 +1215,8 @@
       e.preventDefault();
       searchInput.focus();
     } else if (e.key === "Escape") {
-      if (legalModal.classList.contains("open")) closeLegalModal();
+      if (mobileNavMenu && mobileNavMenu.classList.contains("open")) closeMobileMenu();
+      else if (legalModal.classList.contains("open")) closeLegalModal();
       else if (savedDrawer.classList.contains("open")) savedDrawer.classList.remove("open");
       else if (state.expandedId) closeExpandedPanel();
       if (suggestionsEl) suggestionsEl.classList.remove("open");
@@ -1215,8 +1234,70 @@
   });
 
   // Reposition inline expand panel cleanly on viewport resize if grid column count changes
+  function closeMobileMenu() {
+    if (!mobileNavMenu) return;
+    mobileNavMenu.classList.remove("open");
+    if (mobileNavBackdrop) mobileNavBackdrop.classList.remove("open");
+    if (mobileMenuBtn) mobileMenuBtn.setAttribute("aria-expanded", "false");
+    if (!legalModal.classList.contains("open")) document.body.style.overflow = "";
+  }
+
+  function toggleMobileMenu() {
+    if (!mobileNavMenu) return;
+    const isOpen = mobileNavMenu.classList.toggle("open");
+    if (mobileNavBackdrop) mobileNavBackdrop.classList.toggle("open", isOpen);
+    if (mobileMenuBtn) mobileMenuBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+  }
+
+  if (mobileMenuBtn) mobileMenuBtn.addEventListener("click", toggleMobileMenu);
+  if (mobileNavBackdrop) mobileNavBackdrop.addEventListener("click", closeMobileMenu);
+
+  mobileNavLinks.forEach((link) => {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      syncTypeUI(link.dataset.mobileNavType || "all");
+      closeMobileMenu();
+      const catEl = document.getElementById("catalog");
+      if (catEl) catEl.scrollIntoView({ behavior: "smooth" });
+    });
+  });
+
+  document.querySelectorAll("[data-mobile-nav-scroll]").forEach((link) => {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      closeMobileMenu();
+      const target = document.getElementById(link.dataset.mobileNavScroll);
+      if (target) target.scrollIntoView({ behavior: "smooth" });
+    });
+  });
+
+  if (mobileMenuSearchInput) {
+    mobileMenuSearchInput.addEventListener("input", () => syncSearchInputs(mobileMenuSearchInput.value, false));
+    mobileMenuSearchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        closeMobileMenu();
+        const catEl = document.getElementById("catalog");
+        if (catEl) catEl.scrollIntoView({ behavior: "smooth" });
+      }
+    });
+  }
+
+  if (mobileSearchBtn) {
+    mobileSearchBtn.addEventListener("click", () => {
+      closeMobileMenu();
+      if (searchInput) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        setTimeout(() => searchInput.focus({ preventScroll: true }), 320);
+      }
+    });
+  }
+
   let lastGridCols = getGridColumnCount();
   window.addEventListener("resize", () => {
+    if (window.innerWidth > 900 && mobileNavMenu && mobileNavMenu.classList.contains("open")) {
+      closeMobileMenu();
+    }
     const nowCols = getGridColumnCount();
     if (nowCols !== lastGridCols) {
       lastGridCols = nowCols;
