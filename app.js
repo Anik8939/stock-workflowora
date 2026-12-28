@@ -15,11 +15,20 @@
     savedIds = [];
   }
 
+  const urlParams = new URLSearchParams(window.location.search || "");
+  const queryPerPage = Number(urlParams.get("per_page"));
+  const ITEMS_PER_PAGE =
+    Number.isFinite(queryPerPage) && queryPerPage >= 1 && queryPerPage <= 500
+      ? Math.floor(queryPerPage)
+      : Math.max(1, Number(config.itemsPerPage) || 60);
+  const initialPage = Math.max(1, Math.floor(Number(urlParams.get("page")) || 1));
+
   const state = {
     query: "",
     type: "all",
     category: "all",
     sort: "featured",
+    page: initialPage,
     mood: localStorage.getItem(STORAGE_MOOD) || config.defaultAtmosphere || "dawn",
     expandedId: null
   };
@@ -273,6 +282,7 @@
   // 2. DOM ELEMENTS & UTILITIES
   // =========================================================================
   const gridEl = document.getElementById("assetGrid");
+  const paginationEl = document.getElementById("catalogPagination");
   const countEl = document.getElementById("resultCount");
   const searchInput = document.getElementById("searchInput");
   const miniSearchInput = document.getElementById("miniSearchInput");
@@ -913,13 +923,99 @@
     }
   }
 
+  function buildPageNumbers(currentPage, totalPages) {
+    if (totalPages <= 7) {
+      return Array.from({ length: totalPages }, (_, i) => i + 1);
+    }
+    const pages = [1];
+    if (currentPage > 3) pages.push("...");
+    const start = Math.max(2, currentPage - 1);
+    const end = Math.min(totalPages - 1, currentPage + 1);
+    for (let p = start; p <= end; p++) pages.push(p);
+    if (currentPage < totalPages - 2) pages.push("...");
+    pages.push(totalPages);
+    return pages;
+  }
+
+  function syncPageUrl() {
+    if (!history.replaceState) return;
+    try {
+      const params = new URLSearchParams(window.location.search || "");
+      if (state.page > 1) params.set("page", String(state.page));
+      else params.delete("page");
+      const qs = params.toString();
+      const nextUrl = `${window.location.pathname}${qs ? "?" + qs : ""}${window.location.hash || ""}`;
+      history.replaceState(null, "", nextUrl);
+    } catch (e) {}
+  }
+
+  function goToPage(targetPage, shouldScroll = true) {
+    const filtered = getFilteredAssets();
+    const totalPages = Math.max(1, Math.ceil(filtered.length / ITEMS_PER_PAGE));
+    const clamped = Math.min(Math.max(1, Number(targetPage) || 1), totalPages);
+    if (clamped === state.page && !shouldScroll) return;
+    state.page = clamped;
+    state.expandedId = null;
+    if (history.replaceState && window.location.hash.startsWith("#asset=")) {
+      history.replaceState(null, "", window.location.pathname + (window.location.search || ""));
+    }
+    syncPageUrl();
+    renderGrid(false);
+    if (shouldScroll) {
+      const catEl = document.getElementById("catalog");
+      if (catEl) catEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  function renderPagination(totalItems, currentPage, totalPages, startIdx, endIdx) {
+    if (!paginationEl) return;
+    if (totalPages <= 1) {
+      paginationEl.classList.remove("visible");
+      paginationEl.innerHTML = "";
+      return;
+    }
+
+    const nums = buildPageNumbers(currentPage, totalPages);
+    const numButtonsHtml = nums
+      .map((p) =>
+        p === "..."
+          ? `<span class="page-ellipsis" aria-hidden="true">…</span>`
+          : `<button class="page-btn ${p === currentPage ? "active" : ""}" type="button" data-page="${p}" ${
+              p === currentPage ? 'aria-current="page"' : ""
+            }>${p}</button>`
+      )
+      .join("");
+
+    paginationEl.innerHTML = `
+      <div class="pagination-meta">
+        Showing <strong>${startIdx + 1}–${endIdx}</strong> of <strong>${totalItems}</strong> assets • Page <strong>${currentPage}</strong> of <strong>${totalPages}</strong>
+      </div>
+      <div class="pagination-controls">
+        <button class="page-btn page-btn-nav" type="button" data-page="${currentPage - 1}" ${currentPage <= 1 ? "disabled" : ""} aria-label="Previous page">← Prev</button>
+        ${numButtonsHtml}
+        <button class="page-btn page-btn-nav" type="button" data-page="${currentPage + 1}" ${currentPage >= totalPages ? "disabled" : ""} aria-label="Next page">Next →</button>
+      </div>
+    `;
+    paginationEl.classList.add("visible");
+
+    paginationEl.querySelectorAll("[data-page]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (btn.disabled) return;
+        const p = Number(btn.getAttribute("data-page"));
+        if (p && p !== state.page) goToPage(p, true);
+      });
+    });
+  }
+
   function renderGrid(scrollToExpand = false) {
     const filtered = getFilteredAssets();
-    countEl.textContent = `${filtered.length} ${filtered.length === 1 ? "release" : "releases"}`;
     syncActiveSearchBar(filtered.length);
 
     if (filtered.length === 0) {
       state.expandedId = null;
+      state.page = 1;
+      countEl.textContent = "0 releases";
+      renderPagination(0, 1, 1, 0, 0);
       gridEl.innerHTML = `
         <div class="empty-state">
           <h3>New works arriving in this collection soon</h3>
@@ -932,30 +1028,47 @@
       return;
     }
 
-    // Ensure expandedId still exists in filtered list
-    const expandedIndex = state.expandedId ? filtered.findIndex((a) => a.id === state.expandedId) : -1;
-    if (state.expandedId && expandedIndex === -1) {
+    const totalPages = Math.max(1, Math.ceil(filtered.length / ITEMS_PER_PAGE));
+
+    // If an asset is expanded, automatically keep state.page aligned to the page containing it
+    const globalExpandedIdx = state.expandedId ? filtered.findIndex((a) => a.id === state.expandedId) : -1;
+    if (state.expandedId && globalExpandedIdx === -1) {
       state.expandedId = null;
+    } else if (globalExpandedIdx >= 0) {
+      state.page = Math.floor(globalExpandedIdx / ITEMS_PER_PAGE) + 1;
     }
 
+    state.page = Math.min(Math.max(1, state.page), totalPages);
+    const startIdx = (state.page - 1) * ITEMS_PER_PAGE;
+    const endIdx = Math.min(filtered.length, startIdx + ITEMS_PER_PAGE);
+    const pageItems = filtered.slice(startIdx, endIdx);
+
+    countEl.textContent =
+      totalPages > 1
+        ? `${startIdx + 1}–${endIdx} of ${filtered.length} releases`
+        : `${filtered.length} ${filtered.length === 1 ? "release" : "releases"}`;
+
+    const pageExpandedIdx = globalExpandedIdx >= 0 ? globalExpandedIdx - startIdx : -1;
     const cols = getGridColumnCount();
     const insertAfterIndex =
-      expandedIndex >= 0
-        ? Math.min(filtered.length - 1, Math.floor(expandedIndex / cols) * cols + cols - 1)
+      pageExpandedIdx >= 0
+        ? Math.min(pageItems.length - 1, Math.floor(pageExpandedIdx / cols) * cols + cols - 1)
         : -1;
 
     let htmlOut = "";
-    filtered.forEach((item, idx) => {
+    pageItems.forEach((item, idx) => {
       htmlOut += renderCompactTile(item);
       if (idx === insertAfterIndex) {
-        htmlOut += renderCinemaExpandPanel(filtered[expandedIndex], expandedIndex, filtered.length);
+        htmlOut += renderCinemaExpandPanel(filtered[globalExpandedIdx], globalExpandedIdx, filtered.length);
       }
     });
 
     gridEl.innerHTML = htmlOut;
-    attachCardBehaviors(filtered);
-    if (expandedIndex >= 0) {
-      attachExpandPanelBehaviors(filtered[expandedIndex], filtered, expandedIndex);
+    renderPagination(filtered.length, state.page, totalPages, startIdx, endIdx);
+    attachCardBehaviors(pageItems);
+
+    if (globalExpandedIdx >= 0) {
+      attachExpandPanelBehaviors(filtered[globalExpandedIdx], filtered, globalExpandedIdx);
       if (scrollToExpand) {
         const panel = document.getElementById("cinemaExpandPanel");
         if (panel) {
@@ -1167,17 +1280,28 @@
   }
 
   function openExpandedAsset(assetId, shouldScroll = true) {
+    const prevPage = state.page;
     state.expandedId = assetId;
-    if (history.replaceState) {
-      history.replaceState(null, "", `#asset=${encodeURIComponent(assetId)}`);
+    const filtered = getFilteredAssets();
+    const idx = filtered.findIndex((a) => a.id === assetId);
+    if (idx >= 0) {
+      state.page = Math.floor(idx / ITEMS_PER_PAGE) + 1;
     }
-    renderGrid(shouldScroll);
+    const pageChanged = state.page !== prevPage;
+    if (history.replaceState) {
+      const params = new URLSearchParams(window.location.search || "");
+      if (state.page > 1) params.set("page", String(state.page));
+      else params.delete("page");
+      const qs = params.toString();
+      history.replaceState(null, "", `${window.location.pathname}${qs ? "?" + qs : ""}#asset=${encodeURIComponent(assetId)}`);
+    }
+    renderGrid(shouldScroll || pageChanged);
   }
 
   function closeExpandedPanel() {
     state.expandedId = null;
     if (history.replaceState && window.location.hash.startsWith("#asset=")) {
-      history.replaceState(null, "", window.location.pathname);
+      history.replaceState(null, "", window.location.pathname + (window.location.search || ""));
     }
     renderGrid(false);
   }
@@ -1255,6 +1379,8 @@
   // ---------- SYNC & EVENTS ----------
   function syncSearchInputs(val, showSuggest = false) {
     state.query = val;
+    state.page = 1;
+    syncPageUrl();
     if (searchInput && searchInput.value !== val) searchInput.value = val;
     if (miniSearchInput && miniSearchInput.value !== val) miniSearchInput.value = val;
     if (mobileMenuSearchInput && mobileMenuSearchInput.value !== val) mobileMenuSearchInput.value = val;
@@ -1265,6 +1391,8 @@
 
   function syncTypeUI(newType) {
     state.type = newType;
+    state.page = 1;
+    syncPageUrl();
     if (searchSelect) searchSelect.value = newType;
     filterTabs.forEach((b) => b.classList.toggle("active", b.dataset.type === newType));
     navFilterLinks.forEach((l) => l.classList.toggle("active", l.dataset.navType === newType));
@@ -1346,8 +1474,8 @@
   if (searchClear) searchClear.addEventListener("click", () => { syncSearchInputs("", false); if (suggestionsEl) suggestionsEl.classList.remove("open"); searchInput.focus(); });
   if (searchBtn) searchBtn.addEventListener("click", runHeroSearch);
   if (searchSelect) searchSelect.addEventListener("change", () => syncTypeUI(searchSelect.value));
-  if (categorySelect) categorySelect.addEventListener("change", () => { state.category = categorySelect.value; renderGrid(); });
-  if (sortSelect) sortSelect.addEventListener("change", () => { state.sort = sortSelect.value; renderGrid(); });
+  if (categorySelect) categorySelect.addEventListener("change", () => { state.category = categorySelect.value; state.page = 1; syncPageUrl(); renderGrid(); });
+  if (sortSelect) sortSelect.addEventListener("change", () => { state.sort = sortSelect.value; state.page = 1; syncPageUrl(); renderGrid(); });
 
   document.addEventListener("click", (e) => {
     if (suggestionsEl && !e.target.closest(".search-wrap")) suggestionsEl.classList.remove("open");
