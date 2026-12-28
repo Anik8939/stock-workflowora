@@ -3,7 +3,7 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://stock.workflowora.com/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
@@ -848,68 +848,328 @@
     </image:image>
   </url>
   <url>
+    <loc>https://stock.workflowora.com/assets/scrolling-earthy-watercolor-spotted-paper-background-4k-60-wf-vid-086.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://stock.workflowora.com/media/scrolling-earthy-watercolor-spots-4k-8ffe6a.jpg</image:loc>
+      <image:title>Scrolling Earthy Watercolor Spotted Paper Background — 4K 60fps Loop</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://stock.workflowora.com/assets/shifting-white-sand-patterns-on-dark-plate-4k-60fps-loop-wf-vid-087.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://stock.workflowora.com/media/shifting-sand-patterns-dark-plate-4k-56537f.jpg</image:loc>
+      <image:title>Shifting White Sand Patterns On Dark Plate — 4K 60fps Loop</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://stock.workflowora.com/assets/twisting-teal-ribbed-torus-abstract-background-4k-60fps-lo-wf-vid-088.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://stock.workflowora.com/media/twisting-teal-ribbed-torus-4k-f3ad9b.jpg</image:loc>
+      <image:title>Twisting Teal Ribbed Torus Abstract Background — 4K 60fps Loop</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://stock.workflowora.com/assets/top-down-merging-icy-streams-over-snowy-terrain-4k-60fps-l-wf-vid-089.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://stock.workflowora.com/media/merging-icy-winter-streams-4k-ffddda.jpg</image:loc>
+      <image:title>Top-Down Merging Icy Streams Over Snowy Terrain — 4K 60fps Loop</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://stock.workflowora.com/assets/airfoil-wing-profile-in-flowing-airflow-simulation-4k-60fp-wf-vid-090.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://stock.workflowora.com/media/airfoil-flowing-airflow-simulation-4k-64596d.jpg</image:loc>
+      <image:title>Airfoil Wing Profile In Flowing Airflow Simulation — 4K 60fps Loop</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://stock.workflowora.com/assets/sailboat-filmstrip-advancing-through-mechanical-gate-verti-wf-vid-091.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://stock.workflowora.com/media/mechanical-filmstrip-gate-sailboat-4k-9x16-9acd71.jpg</image:loc>
+      <image:title>Sailboat Filmstrip Advancing Through Mechanical Gate (Vertical 9:16) — 4K 60fps Loop</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://stock.workflowora.com/assets/water-flowing-down-weathered-copper-rain-chain-vertical-9-wf-vid-092.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://stock.workflowora.com/media/copper-rain-chain-flowing-water-4k-9x16-6fb021.jpg</image:loc>
+      <image:title>Water Flowing Down Weathered Copper Rain Chain (Vertical 9:16) — 4K 60fps Loop</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://stock.workflowora.com/assets/swaying-giant-kelp-forest-underwater-scene-4k-60fps-loop-wf-vid-093.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://stock.workflowora.com/media/swaying-kelp-forest-underwater-4k-645dba.jpg</image:loc>
+      <image:title>Swaying Giant Kelp Forest Underwater Scene — 4K 60fps Loop</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://stock.workflowora.com/assets/spinning-marbled-vinyl-record-on-vintage-turntable-vertica-wf-vid-094.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://stock.workflowora.com/media/spinning-marbled-vinyl-record-turn-4k-9x16-cfcfe9.jpg</image:loc>
+      <image:title>Spinning Marbled Vinyl Record On Vintage Turntable (Vertical 9:16) — 4K 60fps Loop</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://stock.workflowora.com/assets/hardcover-book-revealing-hidden-fore-edge-painting-4k-60fp-wf-vid-095.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://stock.workflowora.com/media/book-fore-edge-painting-4k-376d80.jpg</image:loc>
+      <image:title>Hardcover Book Revealing Hidden Fore-Edge Painting — 4K 60fps Loop</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://stock.workflowora.com/assets/art-deco-stage-red-velvet-curtains-vertical-9-16-4k-60fps-wf-vid-096.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://stock.workflowora.com/media/art-deco-red-stage-curtains-4k-9x16-63df69.jpg</image:loc>
+      <image:title>Art Deco Stage Red Velvet Curtains (Vertical 9:16) — 4K 60fps Loop</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://stock.workflowora.com/assets/opening-layered-chocolate-praline-dome-candy-4k-60fps-loop-wf-vid-097.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://stock.workflowora.com/media/opening-chocolate-praline-dome-4k-de8cfe.jpg</image:loc>
+      <image:title>Opening Layered Chocolate Praline Dome Candy — 4K 60fps Loop</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://stock.workflowora.com/assets/photoelastic-stress-visualization-on-perforated-tensile-sp-wf-vid-098.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://stock.workflowora.com/media/tensile-specimen-stress-analysis-4k-eddc47.jpg</image:loc>
+      <image:title>Photoelastic Stress Visualization On Perforated Tensile Specimen — 4K 60fps Loop</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://stock.workflowora.com/assets/floating-amber-bulb-inside-galileo-thermometer-vertical-9-wf-vid-099.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://stock.workflowora.com/media/galileo-thermometer-floating-bulb-4k-9x16-010a24.jpg</image:loc>
+      <image:title>Floating Amber Bulb Inside Galileo Thermometer (Vertical 9:16) — 4K 60fps Loop</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://stock.workflowora.com/assets/glowing-fireflies-over-misty-twilight-meadow-4k-60fps-loop-wf-vid-100.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://stock.workflowora.com/media/glowing-fireflies-twilight-meadow-4k-1d4577.jpg</image:loc>
+      <image:title>Glowing Fireflies Over Misty Twilight Meadow — 4K 60fps Loop</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://stock.workflowora.com/assets/isometric-bascule-drawbridge-opening-for-sailboat-4k-60fps-wf-vid-101.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://stock.workflowora.com/media/isometric-bascule-drawbridge-sailb-4k-c305fd.jpg</image:loc>
+      <image:title>Isometric Bascule Drawbridge Opening For Sailboat — 4K 60fps Loop</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://stock.workflowora.com/assets/isometric-cmy-color-printing-press-rollers-4k-60fps-loop-wf-vid-102.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://stock.workflowora.com/media/isometric-cmy-printing-press-rolle-4k-00cf78.jpg</image:loc>
+      <image:title>Isometric CMY Color Printing Press Rollers — 4K 60fps Loop</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://stock.workflowora.com/assets/traditional-windcatcher-passive-cooling-airflow-animation-wf-vid-103.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://stock.workflowora.com/media/windcatcher-passive-cooling-airflo-4k-24798d.jpg</image:loc>
+      <image:title>Traditional Windcatcher Passive Cooling Airflow Animation — 4K 60fps Loop</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://stock.workflowora.com/assets/swirling-cloud-vortex-street-behind-ocean-island-4k-60fps-wf-vid-104.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://stock.workflowora.com/media/swirling-cloud-vortex-island-4k-761dfe.jpg</image:loc>
+      <image:title>Swirling Cloud Vortex Street Behind Ocean Island — 4K 60fps Loop</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://stock.workflowora.com/assets/animated-origami-paper-folding-sun-wave-graphic-4k-60fps-l-wf-vid-105.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://stock.workflowora.com/media/origami-paper-folding-loop-4k-03fac1.jpg</image:loc>
+      <image:title>Animated Origami Paper Folding Sun Wave Graphic — 4K 60fps Loop</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://stock.workflowora.com/assets/rotating-metallic-planetary-gear-mechanism-animation-4k-60-wf-vid-106.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://stock.workflowora.com/media/rotating-planetary-gear-mechanism-4k-a06c36.jpg</image:loc>
+      <image:title>Rotating Metallic Planetary Gear Mechanism Animation — 4K 60fps Loop</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://stock.workflowora.com/assets/spinning-pottery-wheel-trimming-clay-bowl-4k-60fps-loop-wf-vid-107.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://stock.workflowora.com/media/trimming-rotating-clay-bowl-4k-555c16.jpg</image:loc>
+      <image:title>Spinning Pottery Wheel Trimming Clay Bowl — 4K 60fps Loop</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://stock.workflowora.com/assets/dual-source-ripple-tank-wave-interference-vertical-9-16-4k-wf-vid-108.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://stock.workflowora.com/media/ripple-tank-wave-interference-4k-9x16-d5331d.jpg</image:loc>
+      <image:title>Dual Source Ripple Tank Wave Interference (Vertical 9:16) — 4K 60fps Loop</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://stock.workflowora.com/assets/rotating-brass-music-box-cylinder-mechanism-4k-60fps-loop-wf-vid-109.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://stock.workflowora.com/media/rotating-music-box-mechanism-4k-6d8dcb.jpg</image:loc>
+      <image:title>Rotating Brass Music Box Cylinder Mechanism — 4K 60fps Loop</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://stock.workflowora.com/assets/sunlit-water-caustics-over-tiled-pool-steps-4k-60fps-loop-wf-vid-110.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://stock.workflowora.com/media/tiled-pool-steps-caustics-4k-3ae287.jpg</image:loc>
+      <image:title>Sunlit Water Caustics Over Tiled Pool Steps — 4K 60fps Loop</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://stock.workflowora.com/assets/animated-ocean-wave-energy-converter-buoy-vertical-9-16-4k-wf-vid-111.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://stock.workflowora.com/media/ocean-wave-energy-buoy-4k-9x16-b7e4b7.jpg</image:loc>
+      <image:title>Animated Ocean Wave Energy Converter Buoy (Vertical 9:16) — 4K 60fps Loop</image:title>
+    </image:image>
+  </url>
+  <url>
     <loc>https://stock.workflowora.com/category/3d-icons-and-ui-elements.html</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
     <loc>https://stock.workflowora.com/category/finance-and-crypto.html</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
     <loc>https://stock.workflowora.com/category/food-and-culinary.html</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
     <loc>https://stock.workflowora.com/category/holiday-and-seasonal.html</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
     <loc>https://stock.workflowora.com/category/isolated-png-cutouts.html</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
     <loc>https://stock.workflowora.com/category/nature-and-organic.html</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
     <loc>https://stock.workflowora.com/category/technology-and-energy.html</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
     <loc>https://stock.workflowora.com/category/textures-and-backgrounds.html</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
     <loc>https://stock.workflowora.com/category/4k-motion-videos.html</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://stock.workflowora.com/category/8k-transparent-pngs.html</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://stock.workflowora.com/category/commercial-asset-bundles.html</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
