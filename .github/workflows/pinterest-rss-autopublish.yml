@@ -7,9 +7,14 @@ on:
   workflow_dispatch:
     inputs:
       pins_per_day:
-        description: "Number of new unique 2:3 Pins to drip into pinterest-feed.xml on this run"
+        description: "Number of new unique 2:3 Luxury Pins to drip on this run"
         required: false
         default: "2"
+      regenerate_existing:
+        description: "Upgrade older pins in media/pins/ to Atelier Luxury v3.0?"
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: write
@@ -25,11 +30,14 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Python & Pillow for 2:3 Pin rendering
+      - name: Set up Python, Pillow & Playwright (Atelier Luxury v3.0 Renderer)
         run: |
-          python3 -m pip install --quiet --upgrade Pillow
+          python3 -m pip install --quiet --upgrade Pillow playwright
+          if ! command -v google-chrome >/dev/null 2>&1; then
+            python3 -m playwright install chromium
+          fi
 
-      - name: Generate unique 2:3 Pinterest Pins & update RSS feed
+      - name: Render Atelier Luxury 2:3 Pins & update Pinterest RSS feed
         env:
           SITE_URL: "https://stock.workflowora.com"
           CATALOG_PATH: "catalog.js"
@@ -37,10 +45,11 @@ jobs:
           FEED_PATH: "pinterest-feed.xml"
           PINS_DIR: "media/pins"
           PINS_PER_DAY: ${{ inputs.pins_per_day || '2' }}
+          REGENERATE_EXISTING: ${{ inputs.regenerate_existing || 'false' }}
           MAX_FEED_ITEMS: "60"
         run: python3 scripts/generate_pinterest_rss.py
 
-      - name: Commit and push 2:3 Pins & RSS feed updates
+      - name: Commit and push Luxury 2:3 Pins & RSS feed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -48,6 +57,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "No new Pinterest RSS updates to commit."
           else
-            git commit -m "chore(pinterest-rss): drip daily unique 2:3 stock pins"
+            git commit -m "chore(pinterest-rss): drip daily Atelier v3.0 luxury pins"
             git push
           fi
