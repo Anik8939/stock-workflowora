@@ -1,7 +1,7 @@
 /**
  * WORKFLOWORA STOCK — ASSET CATALOG & SITE SETTINGS
  * =================================================
- * Auto-verified production catalog for stock.workflowora.com (110 Live Assets)
+ * Auto-verified production catalog for stock.workflowora.com (111 Live Assets)
  * Includes Dual Auto-Reverting Seasonal Promos:
  *   1. Christmas Bundle (wf-bnd-012): $29 with code XMAS29 until Dec 25, 2026 (auto-reverts to $49)
  *   2. New Year 2027 Bundle (wf-bnd-024): $29 with code NY29 until Dec 31, 2026 (auto-reverts to $49)
@@ -4929,6 +4929,52 @@ window.STOCK_ASSETS = [
     ],
     "featured": false,
     "addedDate": "2026-12-28"
+  },
+  {
+    "id": "wf-bnd-112",
+    "title": "Hyper-Realistic Luxury Product Mockups & Objects Vol. 4 — 51× EPS Vector Bundle",
+    "type": "bundle",
+    "category": "3D Icons & UI Elements",
+    "price": 30,
+    "badge": "51× EPS VECTOR BUNDLE",
+    "orientation": "horizontal",
+    "aspectRatio": "16:9",
+    "resolution": "Infinitely Scalable EPS Vector + Bonus 8K JPG (51× Assets)",
+    "format": "ZIP Archive (51× EPS Vectors + 51× Bonus 8K JPGs)",
+    "fps": "51 Assets • EPS + 8K JPG",
+    "duration": "",
+    "license": "Royalty-Free Commercial License",
+    "description": "Volume 4 of our flagship hyper-realistic luxury & vintage studio collection featuring 51 editable commercial vector objects and artisanal heritage flatlays — including antique brass instruments (orrery, armillary sphere, sextant, nautical barometers, chess clock, film projector, trumpet, vintage sewing machine, concierge bell, samovar) alongside curated culinary, coffee, and tabletop compositions. Includes 51× 100% Editable EPS Vector Files (infinitely scalable with customizable colors and layers) plus a Free Bonus of 51× Ready-to-Use 8K JPG Masters (300 DPI) for Canva, Figma, PowerPoint, and instant drag-and-drop workflows. Delivered in a clean, organized ZIP archive with lifetime royalty-free commercial rights and zero subscriptions.",
+    "thumbnail": "media/gold-bullion-coin-51x-8k-asset-bundle-5c02f1-collage.png",
+    "thumbnailFallback": "media/gold-bullion-coin-51x-8k-asset-bundle-5c02f1-collage.jpg",
+    "previewVideo": "",
+    "polarCheckoutUrl": "https://buy.polar.sh/polar_cl_C0oVn1vojgbCVAPRrf4R5HkYWg3mBfKbHu6nA0MfIuo",
+    "palette": [
+      "#1E1611",
+      "#513F2A",
+      "#EBE2D6",
+      "#CEBFA9",
+      "#9F7D4D"
+    ],
+    "tags": [
+      "luxury mockups",
+      "product mockups",
+      "vintage objects",
+      "hyper realistic vector",
+      "eps vector",
+      "51 assets",
+      "bundle pack",
+      "antique brass",
+      "artisanal flatlay",
+      "editorial luxury",
+      "studio objects",
+      "8k jpg",
+      "editable vector",
+      "3d style vector",
+      "commercial stock"
+    ],
+    "featured": true,
+    "addedDate": "2026-12-30"
   }
 ];
 
