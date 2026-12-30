@@ -1,44 +1,53 @@
 #!/usr/bin/env python3
 """
-Workflowora Stock — Anti-Spam Multi-Layout 2:3 Pinterest RSS Generator (v2.0)
-=============================================================================
-Reads window.STOCK_ASSETS from catalog.js, drips PINS_PER_DAY unique assets into
-pinterest-feed.xml, and automatically renders a UNIQUE 1000x1500 (2:3) Pinterest
-Pin image into media/pins/<id>-pin.jpg using:
-  - 6 visually distinct Pin layouts (never repeating the same layout back-to-back)
-  - Dynamic per-asset color palette extraction (no repetitive template colors)
-  - Smart handling for 9:16 vertical, 16:9 landscape, and transparent PNG cutouts
-  - 6 varied SEO title & description styles (zero copy-paste boilerplate)
-  - Category & media-type diversity spacing to stay 100% Pinterest spam-safe
-
-Dependencies: Pillow (PIL) on Python 3.9+ (gracefully falls back to original
-thumbnail if Pillow is unavailable).
+Workflowora Stock — Atelier Luxury 2:3 Pinterest RSS Engine (v3.0)
+==================================================================
+Renders studio-grade, Figma/magazine-quality 1000x1500 (2:3) Pinterest Pins
+using HTML/CSS + Headless Chrome (Playwright) at 2x Retina supersampling
+(2000x3000 -> Lanczos 1000x1500 progressive JPEG), paired with:
+  - 6 completely distinct luxury editorial layouts (zero template repetition)
+  - 3 full-bleed vertical 9:16 cinema layouts for vertical assets
+  - Dynamic per-asset 5-color harmony extraction (harmonized to each asset)
+  - Authentic Workflowora Atelier typography (Cormorant Garamond, Plus Jakarta
+    Sans, Inter) + real vector W monogram crest
+  - Smart uncropped staging for 30x/50x Bundles & 8K Transparent PNG Cutouts
+  - 6 varied anti-spam SEO titles & descriptions + category/type spacing
 """
 
+import base64
 import colorsys
 import hashlib
+import html as html_lib
+import io
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 import urllib.parse
 from datetime import datetime, timezone
 from email.utils import format_datetime
 from xml.sax.saxutils import escape as xml_escape
 
+from PIL import Image, ImageOps
+
 try:
-    from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
-    HAS_PIL = True
+    from playwright.sync_api import sync_playwright
+    HAS_PLAYWRIGHT = True
 except ImportError:
-    HAS_PIL = False
+    HAS_PLAYWRIGHT = False
 
 SITE_URL = os.environ.get("SITE_URL", "https://stock.workflowora.com").rstrip("/")
 CATALOG_PATH = os.environ.get("CATALOG_PATH", "catalog.js")
 STATE_PATH = os.environ.get("STATE_PATH", "pinterest-rss-state.json")
 FEED_PATH = os.environ.get("FEED_PATH", "pinterest-feed.xml")
 PINS_DIR = os.environ.get("PINS_DIR", "media/pins")
-PINS_PER_DAY = max(1, int(os.environ.get("PINS_PER_DAY", "2")))
+PINS_PER_DAY = max(0, int(os.environ.get("PINS_PER_DAY", "2")))
 MAX_FEED_ITEMS = max(10, int(os.environ.get("MAX_FEED_ITEMS", "60")))
+REGENERATE_EXISTING = os.environ.get("REGENERATE_EXISTING", "false").strip().lower() in ("1", "true", "yes")
+ENGINE_VERSION = "atelier_v3"
 
 PIN_W, PIN_H = 1000, 1500
 
@@ -49,13 +58,32 @@ FEED_DESCRIPTION = (
 )
 
 LAYOUT_NAMES = [
-    "editorial_card",
-    "glass_blur_float",
-    "dark_cinema",
-    "minimal_gallery",
-    "bold_split_top",
-    "pure_visual_focus",
+    "atelier_monograph",
+    "obsidian_cinema",
+    "jewel_split_atelier",
+    "frosted_ambient_glass",
+    "editorial_magazine_cover",
+    "quiet_gallery_plate",
 ]
+
+VERTICAL_LAYOUTS = [
+    "vertical_atelier_frame",
+    "vertical_pure_gallery",
+    "vertical_editorial_mast",
+]
+
+GOOGLE_FONTS_LINK = (
+    "https://fonts.googleapis.com/css2?"
+    "family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&"
+    "family=Inter:wght@400;500;600;700&"
+    "family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+)
+
+W_MONOGRAM_SVG = (
+    '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">'
+    '<path d="M3.5 6.5L7.6 17.5H9.9L12 11.4L14.1 17.5H16.4L20.5 6.5H18L15.2 14.3'
+    'L13 8H11L8.8 14.3L6 6.5H3.5Z" fill="currentColor"/></svg>'
+)
 
 
 # =============================================================================
@@ -90,7 +118,7 @@ def load_state(path: str) -> dict:
         if isinstance(data, dict):
             data.setdefault("published", [])
             data.setdefault("skip_ids", [])
-            data.setdefault("layout_cursor", 0)
+            data.setdefault("layout_cursor", len(data.get("published", [])))
             return data
     return {"published": [], "skip_ids": [], "layout_cursor": 0, "last_run_utc": None}
 
@@ -113,34 +141,79 @@ def stable_seed(asset_id: str) -> int:
     return int(hashlib.sha256(asset_id.encode("utf-8")).hexdigest()[:8], 16)
 
 
+def esc(text: str) -> str:
+    return html_lib.escape(str(text or ""), quote=True)
+
+
 # =============================================================================
-# 2. ANTI-SPAM COPY ENGINE (UNIQUE TITLES, HOOKS & HASHTAGS PER ASSET)
+# 2. METADATA & ANTI-SPAM COPY ENGINE
 # =============================================================================
 def get_short_badge(asset: dict) -> str:
     t = str(asset.get("type", "")).lower()
     res = str(asset.get("resolution", ""))
+    title = str(asset.get("title", ""))
     if t == "bundle":
-        if "8K" in res.upper() or "EPS" in res.upper():
-            return "PRO VECTOR & 8K PACK"
-        return "4K PNG BUNDLE"
+        cnt_m = re.search(r"(\d+)\s*[×x]", title + " " + res)
+        cnt_prefix = f"{cnt_m.group(1)}× " if cnt_m else ""
+        if "EPS" in res.upper() or "VECTOR" in title.upper():
+            return f"{cnt_prefix}EPS & 8K BUNDLE"
+        return f"{cnt_prefix}4K PNG BUNDLE"
     if t == "image":
         return "8K TRANSPARENT PNG" if "8K" in res.upper() else "STUDIO VISUAL"
-    return "4K 60FPS LOOP" if "60" in str(asset.get("fps", "")) or "60fps" in str(asset.get("title", "")).lower() else "4K MOTION"
+    return "4K 60FPS LOOP" if "60" in str(asset.get("fps", "")) or "60fps" in title.lower() else "4K MOTION LOOP"
+
+
+def get_short_resolution(asset: dict) -> str:
+    res = clean_text(asset.get("resolution", ""))
+    if "7680" in res or "8K" in res.upper():
+        return "8K UHD • 300 DPI"
+    if "2160 × 3840" in res or "2160 x 3840" in res:
+        return "4K VERTICAL 9:16"
+    if "3840" in res or "4K" in res.upper():
+        return "4K UHD • 3840×2160"
+    if "EPS" in res.upper():
+        return "VECTOR EPS + 8K JPG"
+    return res[:26] if res else "4K UHD MASTER"
+
+
+def get_short_format(asset: dict) -> str:
+    t = str(asset.get("type", "")).lower()
+    if t == "bundle":
+        res = str(asset.get("resolution", "")).upper()
+        return "ZIP (EPS + 8K)" if "EPS" in res else "ZIP (ALPHA PNG)"
+    if t == "image":
+        return "ALPHA PNG"
+    return "MP4 / MOV • 60FPS"
+
+
+def extract_clean_headline(asset: dict) -> str:
+    raw = clean_text(asset.get("title", "Studio Visual Asset"))
+    base = re.split(r"\s+[—–-]\s+(?:4K|8K|30×|40×|42×|48×|50×|51×)", raw, maxsplit=1)[0].strip()
+    base = re.sub(r"\s*\(Vertical\s*9:16\)", "", base, flags=re.I).strip()
+    return base if len(base) >= 10 else raw
+
+
+def format_editorial_headline_html(title: str) -> str:
+    """Styles the final 1-2 meaningful words in Cormorant Garamond italic for luxury craft."""
+    words = title.split()
+    if len(words) <= 2:
+        return f'<em class="serif-accent">{esc(title)}</em>'
+    split_count = 2 if len(words) >= 5 and len(" ".join(words[-2:])) <= 20 else 1
+    lead = " ".join(words[:-split_count])
+    tail = " ".join(words[-split_count:])
+    return f'{esc(lead)} <em class="serif-accent">{esc(tail)}</em>'
 
 
 def build_pin_title(asset: dict, variant: int) -> str:
     raw = clean_text(asset.get("title", "Workflowora Stock Asset"))
-    # Strip trailing format suffix when creating clean varied titles
-    base = re.split(r"\s+[—–-]\s+(?:4K|8K|30×|40×|42×|48×|50×|51×)", raw, maxsplit=1)[0].strip()
-    if len(base) < 12:
-        base = raw
+    base = extract_clean_headline(asset)
     atype = str(asset.get("type", "")).lower()
     cat = clean_text(asset.get("category", "")).split("&")[0].strip()
 
     options = [
         raw,
         f"{base} | {get_short_badge(asset).title()}",
-        f"{base} for Creators & Editors" if atype == "video" else f"{base} — Clean Commercial Asset",
+        f"{base} for Creators & Editors" if atype == "video" else f"{base} — Clean Studio Asset",
         f"{cat}: {base}" if cat and cat.lower() not in base.lower() else raw,
         f"{base} (Royalty-Free Master)",
         base,
@@ -161,7 +234,6 @@ def build_pin_description(asset: dict, variant: int) -> str:
     price_str = f"${price}" if price is not None else ""
     tags = [t.strip() for t in (asset.get("tags") or []) if isinstance(t, str) and t.strip()]
 
-    # Vary hashtag count (0 to 4) so pins don't all look like bot-generated hashtag blocks
     tag_counts = [3, 2, 4, 0, 3, 2]
     n_tags = tag_counts[variant % len(tag_counts)]
     hashtags = []
@@ -179,11 +251,11 @@ def build_pin_description(asset: dict, variant: int) -> str:
 
     closers = [
         f"Clean master file ({res}) available for one-time commercial download." if res else "Instant clean master download.",
-        f"{use_case} No subscription needed.",
+        f"{use_case} No subscription required.",
         f"Inspect full resolution ({res}) and color harmony before downloading." if res else use_case,
-        f"One-time commercial license{f' ({price_str})' if price_str else ''} — download clean files directly from Workflowora Stock.",
+        f"One-time commercial license{f' ({price_str})' if price_str else ''} — download clean files directly at Workflowora Stock.",
         f"Crafted for {cat.lower()} projects and client campaigns." if cat else use_case,
-        f"Preview frame-by-frame or grab the clean {get_short_badge(asset).lower()} master directly.",
+        f"Preview frame-by-frame or license the clean {get_short_badge(asset).lower()} master directly.",
     ]
 
     parts = [desc] if desc else []
@@ -199,38 +271,14 @@ def build_pin_description(asset: dict, variant: int) -> str:
 
 
 # =============================================================================
-# 3. DYNAMIC COLOR EXTRACTION & FONT UTILITIES (PIL)
+# 3. DYNAMIC PER-ASSET COLOR HARMONY ENGINE
 # =============================================================================
-FONT_BOLD_CANDIDATES = [
-    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-    "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
-    "/usr/share/fonts/truetype/ubuntu/Ubuntu-B.ttf",
-    "/usr/share/fonts/opentype/urw-base35/NimbusSans-Bold.otf",
-    "/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf",
-]
-FONT_REG_CANDIDATES = [
-    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-    "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
-    "/usr/share/fonts/truetype/ubuntu/Ubuntu-R.ttf",
-    "/usr/share/fonts/opentype/urw-base35/NimbusSans-Regular.otf",
-    "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
-]
-FONT_SERIF_CANDIDATES = [
-    "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf",
-    "/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf",
-    "/usr/share/fonts/opentype/urw-base35/C059-Bold.otf",
-    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-]
-
-
-def load_font(candidates: list, size: int):
-    for p in candidates:
-        if os.path.exists(p):
-            try:
-                return ImageFont.truetype(p, size)
-            except Exception:
-                continue
-    return ImageFont.load_default()
+def rgb_to_hex(rgb) -> str:
+    return "#{:02X}{:02X}{:02X}".format(
+        max(0, min(255, int(rgb[0]))),
+        max(0, min(255, int(rgb[1]))),
+        max(0, min(255, int(rgb[2]))),
+    )
 
 
 def hex_to_rgb(hex_str: str):
@@ -243,10 +291,10 @@ def hex_to_rgb(hex_str: str):
     return None
 
 
-def adjust_hsv(rgb, s_mult=1.0, v_set=None, v_mult=1.0, s_cap=None):
+def adjust_hsv(rgb, s_mult=1.0, v_set=None, v_mult=1.0, s_cap=None, s_floor=0.0):
     r, g, b = [c / 255.0 for c in rgb]
     h, s, v = colorsys.rgb_to_hsv(r, g, b)
-    s = min(1.0, max(0.0, s * s_mult))
+    s = min(1.0, max(s_floor, s * s_mult))
     if s_cap is not None:
         s = min(s, s_cap)
     v = v_set if v_set is not None else min(1.0, max(0.0, v * v_mult))
@@ -254,378 +302,905 @@ def adjust_hsv(rgb, s_mult=1.0, v_set=None, v_mult=1.0, s_cap=None):
     return (int(nr * 255), int(ng * 255), int(nb * 255))
 
 
-def relative_luminance(rgb) -> float:
-    return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]
+def extract_luxury_palette(img: "Image.Image", asset: dict) -> dict:
+    """Extracts 5 authentic harmonious swatches + derived luxury studio tokens."""
+    rgb_img = img.convert("RGB").resize((80, 80), Image.Resampling.BILINEAR)
+    quant = rgb_img.quantize(colors=10, method=Image.Quantize.MEDIANCUT).convert("RGB")
+    raw_colors = sorted(quant.getcolors(80 * 80) or [], key=lambda x: -x[0])
 
+    # Build 5 distinct palette swatches (avoid near-pure white/black)
+    swatches = []
+    for _, rgb in raw_colors:
+        lum = 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]
+        if lum > 242 or lum < 16:
+            continue
+        if all(((rgb[0] - c[0]) ** 2 + (rgb[1] - c[1]) ** 2 + (rgb[2] - c[2]) ** 2) ** 0.5 >= 42 for c in swatches):
+            swatches.append(rgb)
+        if len(swatches) >= 5:
+            break
 
-def extract_dynamic_theme(img: "Image.Image", asset: dict) -> dict:
-    """Extracts a harmonious, unique color theme from THIS asset's own artwork."""
-    candidates = []
-    # 1. Sample quantized pixels from actual image
-    small = img.convert("RGB").resize((64, 64), Image.Resampling.BILINEAR)
-    quant = small.quantize(colors=8, method=Image.Quantize.MEDIANCUT).convert("RGB")
-    colors = sorted(quant.getcolors(64 * 64) or [], key=lambda x: -x[0])
-    for count, rgb in colors:
-        r, g, b = rgb
-        h, s, v = colorsys.rgb_to_hsv(r / 255.0, g / 255.0, b / 255.0)
-        candidates.append((rgb, s, v, count))
+    # Supplement from catalog palette if needed
+    if len(swatches) < 5 and isinstance(asset.get("palette"), list):
+        for hx in asset["palette"]:
+            p = hex_to_rgb(hx)
+            if p and p not in swatches:
+                swatches.append(p)
+            if len(swatches) >= 5:
+                break
 
-    # 2. Pick richest non-muddy accent color
-    accent = None
-    best_score = -1.0
-    for rgb, s, v, count in candidates:
-        if 0.16 <= v <= 0.92 and s >= 0.18:
-            sc = s * 1.4 + min(0.5, count / 4096.0)
-            if sc > best_score:
-                best_score = sc
+    fallback_swatches = [(13, 74, 62), (184, 137, 64), (132, 169, 140), (212, 163, 115), (59, 56, 50)]
+    for fb in fallback_swatches:
+        if len(swatches) >= 5:
+            break
+        swatches.append(fb)
+
+    # Choose the most expressive accent color for this asset
+    accent = swatches[0]
+    best_sc = -1.0
+    for idx, rgb in enumerate(swatches):
+        _, s, v = colorsys.rgb_to_hsv(rgb[0] / 255.0, rgb[1] / 255.0, rgb[2] / 255.0)
+        if 0.18 <= v <= 0.90:
+            sc = s * 1.55 + (0.25 if idx == 0 else 0.0)
+            if sc > best_sc:
+                best_sc = sc
                 accent = rgb
 
-    # Fallback to catalog.js palette if image is very neutral/monochrome
-    if accent is None and isinstance(asset.get("palette"), list):
-        for hx in asset["palette"]:
-            parsed = hex_to_rgb(hx)
-            if parsed:
-                accent = parsed
-                break
-    if accent is None:
-        accent = (34, 92, 82)  # calm slate-teal fallback
-
-    # Derive balanced theme tones uniquely tinted to this asset
-    dark_bg = adjust_hsv(accent, s_mult=0.72, v_set=0.11, s_cap=0.55)
-    rich_header = adjust_hsv(accent, s_mult=0.92, v_set=0.28, s_cap=0.72)
-    soft_paper = adjust_hsv(accent, s_mult=0.18, v_set=0.96, s_cap=0.09)
-    soft_mat = adjust_hsv(accent, s_mult=0.24, v_set=0.92, s_cap=0.12)
-    bright_accent = adjust_hsv(accent, s_mult=1.05, v_set=0.86, s_cap=0.68)
+    # Derived atelier tokens uniquely tinted to this asset
+    deep_bg = adjust_hsv(accent, s_mult=0.68, v_set=0.10, s_cap=0.52)
+    deep_bg2 = adjust_hsv(accent, s_mult=0.78, v_set=0.17, s_cap=0.58)
+    jewel_top = adjust_hsv(accent, s_mult=0.88, v_set=0.25, s_cap=0.72, s_floor=0.28)
+    jewel_bot = adjust_hsv(accent, s_mult=0.92, v_set=0.15, s_cap=0.76, s_floor=0.28)
+    paper_bg = adjust_hsv(accent, s_mult=0.14, v_set=0.97, s_cap=0.06)
+    mat_bg = adjust_hsv(accent, s_mult=0.20, v_set=0.93, s_cap=0.09)
+    luminous = adjust_hsv(accent, s_mult=0.75, v_set=0.88, s_cap=0.44)
+    gold = (231, 201, 146)
 
     return {
-        "accent": accent,
-        "dark_bg": dark_bg,
-        "rich_header": rich_header,
-        "soft_paper": soft_paper,
-        "soft_mat": soft_mat,
-        "bright_accent": bright_accent,
-        "ink_dark": (22, 22, 20),
-        "ink_muted": (96, 94, 88),
-        "ink_light": (248, 247, 243),
+        "swatches": [rgb_to_hex(c) for c in swatches[:5]],
+        "accent": rgb_to_hex(accent),
+        "deep": rgb_to_hex(deep_bg),
+        "deep2": rgb_to_hex(deep_bg2),
+        "jewel_top": rgb_to_hex(jewel_top),
+        "jewel_bot": rgb_to_hex(jewel_bot),
+        "paper": rgb_to_hex(paper_bg),
+        "mat": rgb_to_hex(mat_bg),
+        "luminous": rgb_to_hex(luminous),
+        "gold": rgb_to_hex(gold),
     }
 
 
-def wrap_lines(draw: "ImageDraw.ImageDraw", text: str, font, max_w: int, max_lines: int = 3) -> list:
-    words = text.split()
-    lines = []
-    cur = ""
-    for w in words:
-        test = f"{cur} {w}".strip()
-        bbox = draw.textbbox((0, 0), test, font=font)
-        if bbox[2] - bbox[0] <= max_w:
-            cur = test
-        else:
-            if cur:
-                lines.append(cur)
-            cur = w
-            if len(lines) >= max_lines:
-                break
-    if cur and len(lines) < max_lines:
-        lines.append(cur)
+def image_to_data_uri(local_path: str) -> tuple:
+    """Loads local image, detects alpha/aspect, and returns (data_uri, width, height, has_alpha, pil_img)."""
+    im = Image.open(local_path)
+    has_alpha = im.mode in ("RGBA", "LA") or (im.mode == "P" and "transparency" in im.info)
+    w, h = im.size
 
-    # Ellipsize last line if overflowed
-    if len(lines) == max_lines and " ".join(lines) != " ".join(words):
-        last = lines[-1]
-        while last and draw.textbbox((0, 0), last + "...", font=font)[2] > max_w:
-            last = last.rsplit(" ", 1)[0] if " " in last else last[:-1]
-        lines[-1] = last.rstrip(".,;:-— ") + "..."
-    return lines
+    # Resize very large 4K/8K source files down to <=1800px so base64 HTML loads instantaneously in Chrome
+    max_dim = 1800
+    work = im.convert("RGBA") if has_alpha else im.convert("RGB")
+    if max(w, h) > max_dim:
+        work.thumbnail((max_dim, max_dim), Image.Resampling.LANCZOS)
 
-
-def draw_rounded_image(canvas: "Image.Image", img: "Image.Image", box: tuple, radius: int = 24, shadow: bool = True):
-    x, y, w, h = box
-    resized = img.resize((w, h), Image.Resampling.LANCZOS).convert("RGBA")
-
-    if shadow:
-        sh_pad = 36
-        sh = Image.new("RGBA", (w + sh_pad * 2, h + sh_pad * 2), (0, 0, 0, 0))
-        sd = ImageDraw.Draw(sh)
-        sd.rounded_rectangle(
-            [sh_pad, sh_pad + 10, sh_pad + w, sh_pad + h + 10],
-            radius=radius,
-            fill=(0, 0, 0, 72),
-        )
-        sh = sh.filter(ImageFilter.GaussianBlur(18))
-        canvas.alpha_composite(sh, (x - sh_pad, y - sh_pad))
-
-    mask = Image.new("L", (w, h), 0)
-    ImageDraw.Draw(mask).rounded_rectangle([0, 0, w, h], radius=radius, fill=255)
-    rounded = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    rounded.paste(resized, (0, 0), mask)
-    canvas.alpha_composite(rounded, (x, y))
-
-
-def prepare_source_image(local_path: str, soft_bg_rgb=(245, 243, 238)) -> "Image.Image":
-    raw = Image.open(local_path)
-    if raw.mode in ("RGBA", "LA") or (raw.mode == "P" and "transparency" in raw.info):
-        rgba = raw.convert("RGBA")
-        # Composite transparent PNG cutouts onto a clean studio alabaster background
-        bg = Image.new("RGBA", rgba.size, (*soft_bg_rgb, 255))
-        bg.alpha_composite(rgba)
-        return bg.convert("RGB")
-    return raw.convert("RGB")
-
-
-def fit_cover(img: "Image.Image", target_w: int, target_h: int) -> "Image.Image":
-    return ImageOps.fit(img, (target_w, target_h), method=Image.Resampling.LANCZOS, centering=(0.5, 0.5))
-
-
-def fit_contain_dims(img_w: int, img_h: int, max_w: int, max_h: int) -> tuple:
-    scale = min(max_w / img_w, max_h / img_h)
-    return max(1, int(round(img_w * scale))), max(1, int(round(img_h * scale)))
-
-
-def make_blurred_backdrop(img: "Image.Image", blur_radius: int = 34, tint_rgba=(12, 14, 16, 85)) -> "Image.Image":
-    bg = fit_cover(img, PIN_W, PIN_H).filter(ImageFilter.GaussianBlur(blur_radius)).convert("RGBA")
-    overlay = Image.new("RGBA", (PIN_W, PIN_H), tint_rgba)
-    bg.alpha_composite(overlay)
-    return bg
-
-
-def draw_pill(draw: "ImageDraw.ImageDraw", x: int, y: int, text: str, font, bg_rgba, fg_rgb, pad_x=22, pad_y=10):
-    bb = draw.textbbox((0, 0), text, font=font)
-    tw, th = bb[2] - bb[0], bb[3] - bb[1]
-    pw, ph = tw + pad_x * 2, th + pad_y * 2
-    draw.rounded_rectangle([x, y, x + pw, y + ph], radius=ph // 2, fill=bg_rgba)
-    draw.text((x + pad_x, y + pad_y - bb[1]), text, font=font, fill=fg_rgb)
-    return pw, ph
-
-
-# =============================================================================
-# 4. SIX DISTINCT ANTI-SPAM 2:3 (1000 x 1500) PIN LAYOUT RENDERERS
-# =============================================================================
-def render_vertical_native(src: "Image.Image", asset: dict, theme: dict, layout_idx: int) -> "Image.Image":
-    """For 9:16 vertical assets: crisp full-bleed 2:3 composition with subtle variation."""
-    canvas = fit_cover(src, PIN_W, PIN_H).convert("RGBA")
-    # Alternate between pure visual (no text at all) and subtle bottom editorial caption
-    if layout_idx % 2 == 0:
-        return canvas.convert("RGB")
-
-    # Subtle bottom gradient scrim + clean minimal title
-    grad = Image.new("RGBA", (PIN_W, 420), (0, 0, 0, 0))
-    gd = ImageDraw.Draw(grad)
-    for row in range(420):
-        alpha = int((row / 420.0) ** 1.7 * 205)
-        gd.line([(0, row), (PIN_W, row)], fill=(10, 12, 12, alpha))
-    canvas.alpha_composite(grad, (0, PIN_H - 420))
-
-    draw = ImageDraw.Draw(canvas)
-    f_badge = load_font(FONT_BOLD_CANDIDATES, 22)
-    f_title = load_font(FONT_BOLD_CANDIDATES if layout_idx % 4 == 1 else FONT_SERIF_CANDIDATES, 46)
-    f_sub = load_font(FONT_REG_CANDIDATES, 24)
-
-    badge = get_short_badge(asset)
-    title_raw = re.split(r"\s+[—–-]\s+(?:4K|8K)", clean_text(asset.get("title", "")), maxsplit=1)[0].strip()
-    lines = wrap_lines(draw, title_raw, f_title, PIN_W - 120, max_lines=2)
-
-    cur_y = PIN_H - 120 - len(lines) * 58 - 64
-    draw_pill(draw, 60, cur_y, badge, f_badge, (*theme["bright_accent"], 235), (18, 18, 16))
-    cur_y += 62
-    for ln in lines:
-        draw.text((60, cur_y), ln, font=f_title, fill=(255, 255, 255))
-        cur_y += 58
-    draw.text((60, PIN_H - 72), "stock.workflowora.com", font=f_sub, fill=(230, 230, 224))
-    return canvas.convert("RGB")
-
-
-def render_pin_2x3(local_thumb_path: str, asset: dict, layout_name: str, out_path: str) -> bool:
-    if not HAS_PIL or not local_thumb_path or not os.path.exists(local_thumb_path):
-        return False
-
-    src = prepare_source_image(local_thumb_path)
-    theme = extract_dynamic_theme(src, asset)
-    is_vertical = src.height > src.width * 1.12 or str(asset.get("orientation", "")).lower() == "vertical"
-
-    if is_vertical:
-        idx = LAYOUT_NAMES.index(layout_name) if layout_name in LAYOUT_NAMES else 0
-        final_img = render_vertical_native(src, asset, theme, idx)
-        os.makedirs(os.path.dirname(out_path), exist_ok=True)
-        final_img.save(out_path, "JPEG", quality=92, optimize=True, progressive=True)
-        return True
-
-    short_title = re.split(
-        r"\s+[—–-]\s+(?:4K|8K|30×|40×|42×|48×|50×|51×)",
-        clean_text(asset.get("title", "Studio Asset")),
-        maxsplit=1,
-    )[0].strip()
-    if len(short_title) < 10:
-        short_title = clean_text(asset.get("title", "Studio Asset"))
-    cat_label = clean_text(asset.get("category", "STUDIO ARCHIVE")).upper()
-    badge_label = get_short_badge(asset)
-
-    f_eyebrow = load_font(FONT_BOLD_CANDIDATES, 22)
-    f_title_sans = load_font(FONT_BOLD_CANDIDATES, 50)
-    f_title_serif = load_font(FONT_SERIF_CANDIDATES, 52)
-    f_meta = load_font(FONT_REG_CANDIDATES, 26)
-    f_small = load_font(FONT_BOLD_CANDIDATES, 22)
-
-    # -------------------------------------------------------------------------
-    # LAYOUT 1: editorial_card (Airy tinted paper + large full-bleed top art)
-    # -------------------------------------------------------------------------
-    if layout_name == "editorial_card":
-        canvas = Image.new("RGBA", (PIN_W, PIN_H), (*theme["soft_paper"], 255))
-        art_h = 840
-        top_art = fit_cover(src, PIN_W, art_h).convert("RGBA")
-        # Keep uncropped inset for bundle/PNG cutouts so nothing on edges gets cut
-        if asset.get("type") in ("bundle", "image"):
-            bg_strip = make_blurred_backdrop(src, blur_radius=28, tint_rgba=(*theme["soft_paper"], 120)).crop((0, 0, PIN_W, art_h))
-            canvas.alpha_composite(bg_strip, (0, 0))
-            cw, ch = fit_contain_dims(src.width, src.height, PIN_W - 96, art_h - 96)
-            draw_rounded_image(canvas, src, ((PIN_W - cw) // 2, (art_h - ch) // 2, cw, ch), radius=24, shadow=True)
-        else:
-            canvas.alpha_composite(top_art, (0, 0))
-
-        draw = ImageDraw.Draw(canvas)
-        draw.text((72, art_h + 64), f"{cat_label}  •  {badge_label}", font=f_eyebrow, fill=theme["rich_header"])
-        lines = wrap_lines(draw, short_title, f_title_serif, PIN_W - 144, max_lines=3)
-        y = art_h + 114
-        for ln in lines:
-            draw.text((72, y), ln, font=f_title_serif, fill=theme["ink_dark"])
-            y += 66
-
-        # Minimal divider + subtle domain
-        draw.rectangle([72, PIN_H - 135, 190, PIN_H - 131], fill=theme["rich_header"])
-        draw.text((72, PIN_H - 102), "WORKFLOWORA STOCK  —  stock.workflowora.com", font=f_small, fill=theme["ink_muted"])
-        final_img = canvas.convert("RGB")
-
-    # -------------------------------------------------------------------------
-    # LAYOUT 2: glass_blur_float (Full ambient color blur + floating card)
-    # -------------------------------------------------------------------------
-    elif layout_name == "glass_blur_float":
-        canvas = make_blurred_backdrop(src, blur_radius=38, tint_rgba=(*theme["dark_bg"], 125))
-        cw, ch = fit_contain_dims(src.width, src.height, PIN_W - 110, 760)
-        cx = (PIN_W - cw) // 2
-        cy = 240 + (760 - ch) // 2
-        draw_rounded_image(canvas, src, (cx, cy, cw, ch), radius=28, shadow=True)
-
-        draw = ImageDraw.Draw(canvas)
-        # Centered top pill
-        bb = draw.textbbox((0, 0), badge_label, font=f_eyebrow)
-        pw = (bb[2] - bb[0]) + 48
-        draw_pill(draw, (PIN_W - pw) // 2, 118, badge_label, f_eyebrow, (255, 255, 255, 232), theme["ink_dark"])
-
-        # Floating frosted bottom glass card
-        card_y = 1070
-        draw.rounded_rectangle([64, card_y, PIN_W - 64, PIN_H - 86], radius=28, fill=(252, 251, 248, 238))
-        lines = wrap_lines(draw, short_title, f_title_sans, PIN_W - 208, max_lines=2)
-        ty = card_y + 46
-        for ln in lines:
-            lb = draw.textbbox((0, 0), ln, font=f_title_sans)
-            draw.text(((PIN_W - (lb[2] - lb[0])) // 2, ty), ln, font=f_title_sans, fill=theme["ink_dark"])
-            ty += 64
-        sub = f"{cat_label.title()}  •  stock.workflowora.com"
-        sb = draw.textbbox((0, 0), sub, font=f_meta)
-        draw.text(((PIN_W - (sb[2] - sb[0])) // 2, PIN_H - 148), sub, font=f_meta, fill=theme["ink_muted"])
-        final_img = canvas.convert("RGB")
-
-    # -------------------------------------------------------------------------
-    # LAYOUT 3: dark_cinema (Obsidian mood-tinted studio poster)
-    # -------------------------------------------------------------------------
-    elif layout_name == "dark_cinema":
-        canvas = Image.new("RGBA", (PIN_W, PIN_H), (*theme["dark_bg"], 255))
-        draw = ImageDraw.Draw(canvas)
-
-        # Subtle top header
-        draw.text((70, 82), "WORKFLOWORA ATELIER", font=f_eyebrow, fill=theme["bright_accent"])
-        _bb = draw.textbbox((0, 0), badge_label, font=f_eyebrow)
-        _pw = (_bb[2] - _bb[0]) + 44
-        draw_pill(draw, PIN_W - 70 - _pw, 72, badge_label, f_eyebrow, (255, 255, 255, 26), theme["ink_light"])
-
-        # Large crisp media showcase in center
-        cw, ch = fit_contain_dims(src.width, src.height, PIN_W - 80, 720)
-        cx, cy = (PIN_W - cw) // 2, 195 + (720 - ch) // 2
-        draw_rounded_image(canvas, src, (cx, cy, cw, ch), radius=20, shadow=True)
-
-        # Bold white title below
-        lines = wrap_lines(draw, short_title, f_title_sans, PIN_W - 140, max_lines=3)
-        ty = 980
-        for ln in lines:
-            draw.text((70, ty), ln, font=f_title_sans, fill=theme["ink_light"])
-            ty += 66
-
-        draw.rectangle([70, PIN_H - 150, PIN_W - 70, PIN_H - 148], fill=(255, 255, 255, 38))
-        draw.text((70, PIN_H - 116), cat_label, font=f_eyebrow, fill=(185, 185, 180))
-        dom = "stock.workflowora.com"
-        db = draw.textbbox((0, 0), dom, font=f_eyebrow)
-        draw.text((PIN_W - 70 - (db[2] - db[0]), PIN_H - 116), dom, font=f_eyebrow, fill=theme["bright_accent"])
-        final_img = canvas.convert("RGB")
-
-    # -------------------------------------------------------------------------
-    # LAYOUT 4: minimal_gallery (Art-gallery poster — ultra-clean, zero spam feel)
-    # -------------------------------------------------------------------------
-    elif layout_name == "minimal_gallery":
-        canvas = Image.new("RGBA", (PIN_W, PIN_H), (*theme["soft_mat"], 255))
-        draw = ImageDraw.Draw(canvas)
-        # Subtle inner gallery frame border
-        draw.rounded_rectangle([42, 42, PIN_W - 42, PIN_H - 42], radius=22, outline=(20, 20, 18, 28), width=2)
-
-        cw, ch = fit_contain_dims(src.width, src.height, PIN_W - 160, 880)
-        cx, cy = (PIN_W - cw) // 2, 130 + (880 - ch) // 2
-        draw_rounded_image(canvas, src, (cx, cy, cw, ch), radius=14, shadow=True)
-
-        lines = wrap_lines(draw, short_title, f_title_serif, PIN_W - 180, max_lines=2)
-        ty = 1110
-        for ln in lines:
-            lb = draw.textbbox((0, 0), ln, font=f_title_serif)
-            draw.text(((PIN_W - (lb[2] - lb[0])) // 2, ty), ln, font=f_title_serif, fill=theme["ink_dark"])
-            ty += 64
-
-        meta_line = f"{badge_label}   •   {cat_label}"
-        mb = draw.textbbox((0, 0), meta_line, font=f_eyebrow)
-        draw.text(((PIN_W - (mb[2] - mb[0])) // 2, PIN_H - 148), meta_line, font=f_eyebrow, fill=theme["ink_muted"])
-        final_img = canvas.convert("RGB")
-
-    # -------------------------------------------------------------------------
-    # LAYOUT 5: bold_split_top (Rich tinted headline header + clean lower art)
-    # -------------------------------------------------------------------------
-    elif layout_name == "bold_split_top":
-        canvas = Image.new("RGBA", (PIN_W, PIN_H), (*theme["soft_paper"], 255))
-        draw = ImageDraw.Draw(canvas)
-        header_h = 540
-        draw.rectangle([0, 0, PIN_W, header_h], fill=(*theme["rich_header"], 255))
-
-        draw_pill(draw, 70, 74, badge_label, f_eyebrow, (*theme["bright_accent"], 255), (18, 18, 16))
-        lines = wrap_lines(draw, short_title, f_title_sans, PIN_W - 140, max_lines=3)
-        ty = 166
-        for ln in lines:
-            draw.text((70, ty), ln, font=f_title_sans, fill=(255, 255, 255))
-            ty += 66
-        draw.text((70, header_h - 76), f"{cat_label.title()}  •  stock.workflowora.com", font=f_meta, fill=(235, 232, 224))
-
-        # Lower large artwork area
-        area_y = header_h + 52
-        area_h = PIN_H - area_y - 68
-        cw, ch = fit_contain_dims(src.width, src.height, PIN_W - 104, area_h)
-        cx, cy = (PIN_W - cw) // 2, area_y + (area_h - ch) // 2
-        draw_rounded_image(canvas, src, (cx, cy, cw, ch), radius=24, shadow=True)
-        final_img = canvas.convert("RGB")
-
-    # -------------------------------------------------------------------------
-    # LAYOUT 6: pure_visual_focus (Organic visual-first pin, minimal subtle tag)
-    # -------------------------------------------------------------------------
+    buf = io.BytesIO()
+    if has_alpha:
+        work.save(buf, format="PNG", optimize=True)
+        mime = "image/png"
     else:
-        canvas = make_blurred_backdrop(src, blur_radius=32, tint_rgba=(16, 18, 18, 55))
-        cw, ch = fit_contain_dims(src.width, src.height, PIN_W - 64, 1140)
-        cx, cy = (PIN_W - cw) // 2, (PIN_H - ch) // 2
-        draw_rounded_image(canvas, src, (cx, cy, cw, ch), radius=24, shadow=True)
+        work.save(buf, format="JPEG", quality=92, optimize=True)
+        mime = "image/jpeg"
 
-        draw = ImageDraw.Draw(canvas)
-        # Only a tiny subtle badge in the bottom-left corner so the Pin looks 100% organic
-        draw_pill(draw, 54, PIN_H - 110, badge_label, f_eyebrow, (16, 18, 18, 195), (255, 255, 255), pad_x=20, pad_y=10)
-        final_img = canvas.convert("RGB")
-
-    os.makedirs(os.path.dirname(out_path), exist_ok=True)
-    final_img.save(out_path, "JPEG", quality=91, optimize=True, progressive=True)
-    return True
+    b64 = base64.b64encode(buf.getvalue()).decode("ascii")
+    return f"data:{mime};base64,{b64}", w, h, has_alpha, work
 
 
 # =============================================================================
-# 5. SMART ANTI-SPAM ASSET SELECTION & RSS 2.0 XML GENERATION
+# 4. ATELIER LUXURY HTML/CSS TEMPLATES (6 HORIZONTAL + 3 VERTICAL)
+# =============================================================================
+COMMON_BASE_CSS = f"""
+  @import url('{GOOGLE_FONTS_LINK}');
+  * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+  html, body {{
+    width: {PIN_W}px;
+    height: {PIN_H}px;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }}
+  .pin {{
+    position: relative;
+    width: {PIN_W}px;
+    height: {PIN_H}px;
+    overflow: hidden;
+  }}
+  .serif-accent {{
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-style: italic;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+  }}
+  .grain {{
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.045;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    z-index: 90;
+  }}
+  .alpha-stage {{
+    background-color: #f6f4ef;
+    background-image:
+      linear-gradient(45deg, #eae6dc 25%, transparent 25%),
+      linear-gradient(-45deg, #eae6dc 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #eae6dc 75%),
+      linear-gradient(-45deg, transparent 75%, #eae6dc 75%);
+    background-size: 28px 28px;
+    background-position: 0 0, 0 14px, 14px -14px, -14px 0;
+  }}
+  .monogram-badge {{
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }}
+  .monogram-badge svg {{ width: 19px; height: 19px; display: block; }}
+"""
+
+
+def build_pin_html(asset: dict, data_uri: str, has_alpha: bool, is_vertical: bool, theme: dict, layout_name: str, issue_num: int) -> str:
+    headline_plain = extract_clean_headline(asset)
+    headline_html = format_editorial_headline_html(headline_plain)
+    cat_upper = clean_text(asset.get("category", "STUDIO ARCHIVE")).upper()
+    cat_short = cat_upper.split("&")[0].strip()
+    badge = get_short_badge(asset)
+    res_short = get_short_resolution(asset)
+    fmt_short = get_short_format(asset)
+    is_cutout_or_bundle = has_alpha or asset.get("type") in ("bundle", "image")
+    archive_code = f"NO. {issue_num:03d}"
+
+    swatches_html = "".join(
+        f'<span class="sw-item"><i style="background:{hx}"></i><em>{hx}</em></span>'
+        for hx in theme["swatches"]
+    )
+    swatches_dots_html = "".join(
+        f'<i class="sw-dot" style="background:{hx}"></i>'
+        for hx in theme["swatches"]
+    )
+
+    # Dynamic title sizing so long titles never clip or wrap awkwardly
+    tlen = len(headline_plain)
+    title_px = 54 if tlen <= 32 else (47 if tlen <= 48 else 41)
+    mag_px = 68 if tlen <= 28 else (58 if tlen <= 44 else 50)
+
+    # =========================================================================
+    # VERTICAL 9:16 ASSETS (3 LUXURY FULL-BLEED VARIATIONS)
+    # =========================================================================
+    if is_vertical:
+        if layout_name == "vertical_pure_gallery":
+            body = f"""
+            <style>
+              {COMMON_BASE_CSS}
+              .v-bg {{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }}
+              .v-pill {{
+                position:absolute; left:46px; bottom:46px;
+                display:inline-flex; align-items:center; gap:10px;
+                padding:11px 20px; border-radius:999px;
+                background:rgba(14,16,15,0.68);
+                backdrop-filter:blur(16px);
+                border:1px solid rgba(255,255,255,0.22);
+                color:#f7f5f0; font-size:16px; font-weight:700;
+                letter-spacing:0.12em; text-transform:uppercase;
+              }}
+              .v-pill .dot {{ width:8px; height:8px; border-radius:50%; background:{theme['gold']}; }}
+            </style>
+            <div class="pin">
+              <img class="v-bg" src="{data_uri}" alt="" />
+              <div class="v-pill"><span class="dot"></span>{esc(badge)}</div>
+            </div>
+            """
+        elif layout_name == "vertical_editorial_mast":
+            body = f"""
+            <style>
+              {COMMON_BASE_CSS}
+              .v-bg {{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }}
+              .v-top-grad {{
+                position:absolute; top:0; left:0; right:0; height:280px;
+                background:linear-gradient(180deg, rgba(10,12,12,0.72) 0%, rgba(10,12,12,0) 100%);
+              }}
+              .v-bot-grad {{
+                position:absolute; bottom:0; left:0; right:0; height:520px;
+                background:linear-gradient(0deg, rgba(8,10,10,0.88) 0%, rgba(8,10,10,0.45) 58%, rgba(8,10,10,0) 100%);
+              }}
+              .v-mast {{
+                position:absolute; top:48px; left:54px; right:54px;
+                display:flex; align-items:center; justify-content:space-between;
+                color:#ffffff;
+              }}
+              .v-brand {{ display:flex; align-items:center; gap:12px; font-size:18px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; }}
+              .v-tag {{
+                padding:8px 18px; border-radius:999px;
+                background:rgba(255,255,255,0.16); backdrop-filter:blur(12px);
+                border:1px solid rgba(255,255,255,0.28);
+                font-size:15px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase;
+              }}
+              .v-foot {{
+                position:absolute; left:54px; right:54px; bottom:56px; color:#ffffff;
+              }}
+              .v-cat {{ font-size:16px; font-weight:700; letter-spacing:0.18em; text-transform:uppercase; color:{theme['gold']}; margin-bottom:14px; }}
+              .v-title {{ font-family:'Plus Jakarta Sans',sans-serif; font-size:{title_px}px; font-weight:700; line-height:1.12; letter-spacing:-0.025em; margin-bottom:22px; }}
+              .v-title .serif-accent {{ font-size:1.16em; color:{theme['gold']}; font-weight:500; }}
+              .v-meta {{ display:flex; justify-content:space-between; align-items:center; padding-top:18px; border-top:1px solid rgba(255,255,255,0.24); font-size:16px; color:rgba(255,255,255,0.82); letter-spacing:0.06em; }}
+            </style>
+            <div class="pin">
+              <img class="v-bg" src="{data_uri}" alt="" />
+              <div class="v-top-grad"></div>
+              <div class="v-bot-grad"></div>
+              <div class="v-mast">
+                <div class="v-brand">
+                  <span class="monogram-badge" style="background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.3);color:#fff;">{W_MONOGRAM_SVG}</span>
+                  <span>WORKFLOWORA</span>
+                </div>
+                <span class="v-tag">{esc(badge)}</span>
+              </div>
+              <div class="v-foot">
+                <div class="v-cat">{esc(cat_upper)} • {esc(archive_code)}</div>
+                <h1 class="v-title">{headline_html}</h1>
+                <div class="v-meta">
+                  <span>{esc(res_short)}</span>
+                  <span>stock.workflowora.com</span>
+                </div>
+              </div>
+            </div>
+            """
+        else:  # vertical_atelier_frame
+            body = f"""
+            <style>
+              {COMMON_BASE_CSS}
+              .v-bg {{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }}
+              .v-frame {{
+                position:absolute; inset:30px; border-radius:20px;
+                border:1.5px solid rgba(231,201,146,0.52);
+                pointer-events:none; z-index:20;
+              }}
+              .v-scrim {{
+                position:absolute; left:0; right:0; bottom:0; height:470px;
+                background:linear-gradient(0deg, rgba(10,12,12,0.92) 0%, rgba(10,12,12,0.52) 55%, rgba(10,12,12,0) 100%);
+                z-index:10;
+              }}
+              .v-copy {{
+                position:absolute; left:68px; right:68px; bottom:68px; z-index:30; text-align:center; color:#ffffff;
+              }}
+              .v-kicker {{
+                display:inline-block; padding:7px 18px; border-radius:999px;
+                background:rgba(231,201,146,0.18); border:1px solid rgba(231,201,146,0.5);
+                color:{theme['gold']}; font-size:15px; font-weight:700; letter-spacing:0.16em; text-transform:uppercase;
+                margin-bottom:18px;
+              }}
+              .v-title {{ font-family:'Cormorant Garamond',Georgia,serif; font-size:{mag_px}px; font-weight:600; line-height:1.06; margin-bottom:18px; }}
+              .v-title .serif-accent {{ color:{theme['gold']}; }}
+              .v-sub {{ font-size:16px; letter-spacing:0.14em; text-transform:uppercase; color:rgba(255,255,255,0.78); }}
+            </style>
+            <div class="pin">
+              <img class="v-bg" src="{data_uri}" alt="" />
+              <div class="v-scrim"></div>
+              <div class="v-frame"></div>
+              <div class="v-copy">
+                <div class="v-kicker">{esc(badge)}</div>
+                <h1 class="v-title">{headline_html}</h1>
+                <div class="v-sub">{esc(cat_short)} &nbsp;•&nbsp; stock.workflowora.com</div>
+              </div>
+            </div>
+            """
+        return f"<!DOCTYPE html><html><head><meta charset='utf-8'></head><body>{body}</body></html>"
+
+    # =========================================================================
+    # LAYOUT 1: atelier_monograph (Sunlit Alabaster Editorial + Color Harmony)
+    # =========================================================================
+    if layout_name == "atelier_monograph":
+        stage_cls = "art-box alpha-stage" if has_alpha else "art-box"
+        img_fit = "contain" if is_cutout_or_bundle else "cover"
+        img_pad = "24px" if is_cutout_or_bundle else "0"
+        body = f"""
+        <style>
+          {COMMON_BASE_CSS}
+          .pin {{
+            background: linear-gradient(165deg, {theme['paper']} 0%, {theme['mat']} 100%);
+            color: #161513;
+            padding: 58px 60px 54px;
+            display: flex;
+            flex-direction: column;
+          }}
+          .outer-rule {{
+            position: absolute; inset: 24px;
+            border: 1px solid rgba(20,19,17,0.13);
+            border-radius: 18px; pointer-events: none;
+          }}
+          .top-bar {{
+            display: flex; align-items: center; justify-content: space-between;
+            padding-bottom: 24px; border-bottom: 1px solid rgba(20,19,17,0.12);
+            margin-bottom: 34px;
+          }}
+          .brand-lockup {{ display:flex; align-items:center; gap:12px; }}
+          .brand-label {{ font-family:'Plus Jakarta Sans',sans-serif; font-size:17px; font-weight:800; letter-spacing:0.12em; text-transform:uppercase; color:#161513; }}
+          .archive-tag {{ font-size:15px; font-weight:700; letter-spacing:0.16em; color:{theme['jewel_top']}; text-transform:uppercase; }}
+          .art-wrap {{
+            position: relative; width: 100%; height: 610px;
+            border-radius: 22px; overflow: hidden;
+            box-shadow: 0 28px 64px rgba(18,17,15,0.14), 0 4px 16px rgba(18,17,15,0.06);
+            border: 1px solid rgba(20,19,17,0.08);
+            margin-bottom: 42px;
+            background: #ffffff;
+          }}
+          .art-box {{ width:100%; height:100%; display:flex; align-items:center; justify-content:center; padding:{img_pad}; }}
+          .art-box img {{ width:100%; height:100%; object-fit:{img_fit}; border-radius:12px; }}
+          .art-pill {{
+            position:absolute; top:20px; left:20px;
+            padding:9px 18px; border-radius:999px;
+            background:rgba(20,19,17,0.82); backdrop-filter:blur(10px);
+            color:{theme['gold']}; font-size:14px; font-weight:800; letter-spacing:0.12em; text-transform:uppercase;
+          }}
+          .eyebrow {{ font-size:15px; font-weight:700; letter-spacing:0.18em; text-transform:uppercase; color:{theme['jewel_top']}; margin-bottom:14px; }}
+          .headline {{
+            font-family:'Plus Jakarta Sans',sans-serif; font-size:{title_px}px; font-weight:700;
+            line-height:1.12; letter-spacing:-0.03em; color:#141311; margin-bottom:32px;
+          }}
+          .headline .serif-accent {{ font-size:1.18em; color:{theme['jewel_top']}; }}
+          .harmony-row {{
+            display:flex; align-items:center; justify-content:space-between;
+            padding:18px 22px; border-radius:16px;
+            background:rgba(255,255,255,0.72); border:1px solid rgba(20,19,17,0.08);
+            margin-top:auto; margin-bottom:26px;
+          }}
+          .harmony-lbl {{ font-size:13px; font-weight:700; letter-spacing:0.16em; text-transform:uppercase; color:#6d685e; }}
+          .harmony-list {{ display:flex; align-items:center; gap:16px; }}
+          .sw-item {{ display:flex; flex-direction:column; align-items:center; gap:5px; }}
+          .sw-item i {{ width:32px; height:32px; border-radius:50%; display:block; border:2px solid #ffffff; box-shadow:0 2px 8px rgba(0,0,0,0.14); }}
+          .sw-item em {{ font-style:normal; font-size:11px; font-weight:600; color:#6d685e; font-family:ui-monospace,monospace; }}
+          .footer-bar {{
+            display:flex; align-items:center; justify-content:space-between;
+            font-size:15px; font-weight:600; color:#5a564d; letter-spacing:0.06em;
+          }}
+          .footer-domain {{ color:{theme['jewel_top']}; font-weight:700; }}
+        </style>
+        <div class="pin">
+          <div class="grain"></div>
+          <div class="outer-rule"></div>
+          <div class="top-bar">
+            <div class="brand-lockup">
+              <span class="monogram-badge" style="background:{theme['jewel_top']};color:#fff;">{W_MONOGRAM_SVG}</span>
+              <span class="brand-label">Workflowora Atelier</span>
+            </div>
+            <span class="archive-tag">Curated Edition • {esc(archive_code)}</span>
+          </div>
+          <div class="art-wrap">
+            <div class="{stage_cls}"><img src="{data_uri}" alt="" /></div>
+            <span class="art-pill">{esc(badge)}</span>
+          </div>
+          <div class="eyebrow">{esc(cat_upper)}</div>
+          <h1 class="headline">{headline_html}</h1>
+          <div class="harmony-row">
+            <span class="harmony-lbl">Color Harmony</span>
+            <div class="harmony-list">{swatches_html}</div>
+          </div>
+          <div class="footer-bar">
+            <span>{esc(res_short)} &nbsp;•&nbsp; ROYALTY-FREE MASTER</span>
+            <span class="footer-domain">stock.workflowora.com</span>
+          </div>
+        </div>
+        """
+
+    # =========================================================================
+    # LAYOUT 2: obsidian_cinema (Dark Luxury Collector Poster + Gold Hairline)
+    # =========================================================================
+    elif layout_name == "obsidian_cinema":
+        art_bg = "alpha-stage" if has_alpha else "cinema-img-bg"
+        img_fit = "contain" if is_cutout_or_bundle else "cover"
+        img_pad = "20px" if is_cutout_or_bundle else "0"
+        body = f"""
+        <style>
+          {COMMON_BASE_CSS}
+          .pin {{
+            background: radial-gradient(ellipse 85% 55% at 50% 34%, {theme['deep2']} 0%, {theme['deep']} 68%, #070808 100%);
+            color: #f8f6f1;
+            padding: 62px 60px 56px;
+            display: flex;
+            flex-direction: column;
+          }}
+          .gold-frame {{
+            position: absolute; inset: 24px;
+            border: 1px solid rgba(231,201,146,0.32);
+            border-radius: 20px; pointer-events: none;
+          }}
+          .top-row {{
+            display:flex; align-items:center; justify-content:space-between;
+            margin-bottom: 42px;
+          }}
+          .brand-wrap {{ display:flex; align-items:center; gap:12px; }}
+          .brand-txt {{ font-family:'Plus Jakarta Sans',sans-serif; font-size:16px; font-weight:700; letter-spacing:0.18em; text-transform:uppercase; color:{theme['gold']}; }}
+          .spec-pill {{
+            padding:9px 20px; border-radius:999px;
+            background:rgba(231,201,146,0.12); border:1px solid rgba(231,201,146,0.42);
+            color:{theme['gold']}; font-size:14px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase;
+          }}
+          .cinema-stage {{
+            position:relative; width:100%; height:570px;
+            border-radius:20px; overflow:hidden;
+            border:1px solid rgba(255,255,255,0.14);
+            box-shadow: 0 36px 80px rgba(0,0,0,0.58), 0 0 90px rgba(231,201,146,0.08);
+            margin-bottom: 46px;
+            display:flex; align-items:center; justify-content:center;
+            padding:{img_pad};
+          }}
+          .cinema-img-bg {{ background:#0a0b0b; }}
+          .cinema-stage img {{ width:100%; height:100%; object-fit:{img_fit}; border-radius:10px; }}
+          .cat-kicker {{ font-size:15px; font-weight:700; letter-spacing:0.2em; text-transform:uppercase; color:rgba(231,201,146,0.82); margin-bottom:14px; }}
+          .headline {{
+            font-family:'Plus Jakarta Sans',sans-serif; font-size:{title_px}px; font-weight:700;
+            line-height:1.12; letter-spacing:-0.025em; color:#ffffff; margin-bottom:36px;
+          }}
+          .headline .serif-accent {{ font-size:1.18em; color:{theme['gold']}; font-weight:500; }}
+          .spec-grid {{
+            display:grid; grid-template-columns:repeat(3, 1fr); gap:16px;
+            padding:22px 24px; border-radius:16px;
+            background:rgba(255,255,255,0.045); border:1px solid rgba(255,255,255,0.10);
+            margin-top:auto; margin-bottom:30px;
+          }}
+          .spec-cell span {{ display:block; font-size:12px; font-weight:700; letter-spacing:0.15em; text-transform:uppercase; color:rgba(255,255,255,0.48); margin-bottom:6px; }}
+          .spec-cell strong {{ display:block; font-size:17px; font-weight:600; color:#ffffff; }}
+          .spec-cell strong.gold {{ color:{theme['gold']}; }}
+          .foot {{
+            display:flex; align-items:center; justify-content:space-between;
+            padding-top:20px; border-top:1px solid rgba(231,201,146,0.22);
+            font-size:16px; color:rgba(255,255,255,0.7); letter-spacing:0.08em;
+          }}
+          .foot-dots {{ display:flex; align-items:center; gap:8px; }}
+          .sw-dot {{ width:16px; height:16px; border-radius:50%; display:inline-block; border:1.5px solid rgba(255,255,255,0.35); }}
+        </style>
+        <div class="pin">
+          <div class="grain"></div>
+          <div class="gold-frame"></div>
+          <div class="top-row">
+            <div class="brand-wrap">
+              <span class="monogram-badge" style="background:rgba(231,201,146,0.14);border:1px solid rgba(231,201,146,0.45);color:{theme['gold']};">{W_MONOGRAM_SVG}</span>
+              <span class="brand-txt">Workflowora Stock</span>
+            </div>
+            <span class="spec-pill">{esc(badge)}</span>
+          </div>
+          <div class="cinema-stage {art_bg}"><img src="{data_uri}" alt="" /></div>
+          <div class="cat-kicker">{esc(cat_upper)}</div>
+          <h1 class="headline">{headline_html}</h1>
+          <div class="spec-grid">
+            <div class="spec-cell"><span>Resolution</span><strong>{esc(res_short)}</strong></div>
+            <div class="spec-cell"><span>Format</span><strong>{esc(fmt_short)}</strong></div>
+            <div class="spec-cell"><span>License</span><strong class="gold">Commercial</strong></div>
+          </div>
+          <div class="foot">
+            <div class="foot-dots">{swatches_dots_html}</div>
+            <span>stock.workflowora.com</span>
+          </div>
+        </div>
+        """
+
+    # =========================================================================
+    # LAYOUT 3: jewel_split_atelier (Signature Jewel-Tone Top + Floating Art)
+    # =========================================================================
+    elif layout_name == "jewel_split_atelier":
+        art_bg = "alpha-stage" if has_alpha else "white-stage"
+        img_fit = "contain" if is_cutout_or_bundle else "cover"
+        img_pad = "22px" if is_cutout_or_bundle else "0"
+        body = f"""
+        <style>
+          {COMMON_BASE_CSS}
+          .pin {{ background:{theme['paper']}; display:flex; flex-direction:column; }}
+          .jewel-top {{
+            position:relative; height:675px; padding:66px 64px 120px;
+            background: linear-gradient(155deg, {theme['jewel_top']} 0%, {theme['jewel_bot']} 100%);
+            color:#ffffff; overflow:hidden;
+          }}
+          .jewel-top::before {{
+            content:''; position:absolute; width:560px; height:560px; right:-160px; top:-160px;
+            border-radius:50%; background:radial-gradient(circle, rgba(231,201,146,0.28) 0%, transparent 68%);
+          }}
+          .jewel-border {{
+            position:absolute; inset:24px 24px 0 24px;
+            border-top:1px solid rgba(231,201,146,0.38);
+            border-left:1px solid rgba(231,201,146,0.38);
+            border-right:1px solid rgba(231,201,146,0.38);
+            border-radius:18px 18px 0 0; pointer-events:none;
+          }}
+          .top-meta {{
+            position:relative; display:flex; align-items:center; justify-content:space-between;
+            margin-bottom:44px;
+          }}
+          .pill-gold {{
+            display:inline-flex; align-items:center; gap:8px;
+            padding:9px 20px; border-radius:999px;
+            background:{theme['gold']}; color:#141311;
+            font-size:14px; font-weight:800; letter-spacing:0.12em; text-transform:uppercase;
+          }}
+          .cat-lbl {{ font-size:14px; font-weight:700; letter-spacing:0.18em; color:rgba(255,255,255,0.78); text-transform:uppercase; }}
+          .headline {{
+            position:relative; font-family:'Plus Jakarta Sans',sans-serif;
+            font-size:{title_px + 2}px; font-weight:700; line-height:1.12; letter-spacing:-0.028em;
+            color:#ffffff; margin-bottom:20px;
+          }}
+          .headline .serif-accent {{ font-size:1.18em; color:{theme['gold']}; font-weight:500; }}
+          .subline {{
+            position:relative; font-size:21px; color:rgba(255,255,255,0.82); font-weight:400; letter-spacing:0.01em;
+          }}
+          .float-card {{
+            position:relative; z-index:20;
+            margin: -115px 56px 0;
+            height: 675px;
+            border-radius: 26px;
+            overflow: hidden;
+            background: #ffffff;
+            border: 8px solid #ffffff;
+            box-shadow: 0 34px 72px rgba(14,18,16,0.22), 0 8px 20px rgba(14,18,16,0.08);
+            display:flex; align-items:center; justify-content:center;
+            padding:{img_pad};
+          }}
+          .white-stage {{ background:#f6f4ef; }}
+          .float-card img {{ width:100%; height:100%; object-fit:{img_fit}; border-radius:18px; }}
+          .bottom-bar {{
+            margin-top:auto; padding:0 62px 54px;
+            display:flex; align-items:center; justify-content:space-between;
+          }}
+          .b-left {{ display:flex; align-items:center; gap:12px; }}
+          .b-name {{ font-family:'Plus Jakarta Sans',sans-serif; font-size:18px; font-weight:800; color:#141311; letter-spacing:-0.01em; }}
+          .b-domain {{ font-size:16px; font-weight:700; color:{theme['jewel_top']}; letter-spacing:0.06em; }}
+        </style>
+        <div class="pin">
+          <div class="grain"></div>
+          <div class="jewel-top">
+            <div class="jewel-border"></div>
+            <div class="top-meta">
+              <span class="pill-gold">{esc(badge)}</span>
+              <span class="cat-lbl">{esc(cat_short)}</span>
+            </div>
+            <h1 class="headline">{headline_html}</h1>
+            <div class="subline">{esc(res_short)} &nbsp;•&nbsp; Instant Clean Master Download</div>
+          </div>
+          <div class="float-card {art_bg}"><img src="{data_uri}" alt="" /></div>
+          <div class="bottom-bar">
+            <div class="b-left">
+              <span class="monogram-badge" style="background:{theme['jewel_top']};color:#fff;">{W_MONOGRAM_SVG}</span>
+              <span class="b-name">Workflowora Stock</span>
+            </div>
+            <span class="b-domain">stock.workflowora.com</span>
+          </div>
+        </div>
+        """
+
+    # =========================================================================
+    # LAYOUT 4: frosted_ambient_glass (Rich Ambient Blur + Frosted Glass Card)
+    # =========================================================================
+    elif layout_name == "frosted_ambient_glass":
+        art_bg = "alpha-stage" if has_alpha else "glass-inner-bg"
+        img_fit = "contain" if is_cutout_or_bundle else "cover"
+        img_pad = "20px" if is_cutout_or_bundle else "0"
+        body = f"""
+        <style>
+          {COMMON_BASE_CSS}
+          .pin {{ background:{theme['deep']}; position:relative; }}
+          .ambient-bg {{
+            position:absolute; inset:-40px; width:calc(100% + 80px); height:calc(100% + 80px);
+            object-fit:cover; filter:blur(42px) saturate(1.25) brightness(0.62);
+            transform:scale(1.06);
+          }}
+          .ambient-tint {{
+            position:absolute; inset:0;
+            background:linear-gradient(180deg, rgba(10,14,13,0.32) 0%, rgba(10,14,13,0.52) 100%);
+          }}
+          .content {{
+            position:relative; z-index:10; height:100%;
+            padding: 72px 58px 66px;
+            display:flex; flex-direction:column; align-items:center; justify-content:space-between;
+          }}
+          .top-pill {{
+            padding:10px 24px; border-radius:999px;
+            background:rgba(255,255,255,0.16); backdrop-filter:blur(16px);
+            border:1px solid rgba(255,255,255,0.32);
+            color:#ffffff; font-size:15px; font-weight:700; letter-spacing:0.16em; text-transform:uppercase;
+          }}
+          .hero-frame {{
+            width:100%; height:640px; border-radius:28px; overflow:hidden;
+            border:1.5px solid rgba(255,255,255,0.28);
+            box-shadow:0 36px 86px rgba(0,0,0,0.48);
+            display:flex; align-items:center; justify-content:center;
+            padding:{img_pad};
+          }}
+          .glass-inner-bg {{ background:#111; }}
+          .hero-frame img {{ width:100%; height:100%; object-fit:{img_fit}; border-radius:16px; }}
+          .glass-plate {{
+            width:100%; padding:42px 46px 38px; border-radius:28px;
+            background:rgba(252,250,245,0.92); backdrop-filter:blur(26px);
+            border:1px solid rgba(255,255,255,0.85);
+            box-shadow:0 24px 60px rgba(0,0,0,0.28);
+            text-align:center; color:#141311;
+          }}
+          .g-cat {{ font-size:14px; font-weight:700; letter-spacing:0.18em; text-transform:uppercase; color:{theme['jewel_top']}; margin-bottom:14px; }}
+          .g-title {{
+            font-family:'Plus Jakarta Sans',sans-serif; font-size:{title_px - 2}px; font-weight:700;
+            line-height:1.14; letter-spacing:-0.025em; margin-bottom:22px; color:#141311;
+          }}
+          .g-title .serif-accent {{ font-size:1.16em; color:{theme['jewel_top']}; }}
+          .g-foot {{
+            display:inline-flex; align-items:center; gap:12px;
+            padding-top:18px; border-top:1px solid rgba(20,19,17,0.12);
+            font-size:16px; font-weight:600; color:#57534a; letter-spacing:0.05em;
+          }}
+        </style>
+        <div class="pin">
+          <img class="ambient-bg" src="{data_uri}" alt="" />
+          <div class="ambient-tint"></div>
+          <div class="grain"></div>
+          <div class="content">
+            <span class="top-pill">{esc(badge)}</span>
+            <div class="hero-frame {art_bg}"><img src="{data_uri}" alt="" /></div>
+            <div class="glass-plate">
+              <div class="g-cat">{esc(cat_upper)} • {esc(res_short)}</div>
+              <h1 class="g-title">{headline_html}</h1>
+              <div class="g-foot">
+                <span class="monogram-badge" style="width:28px;height:28px;border-radius:8px;background:{theme['jewel_top']};color:#fff;">{W_MONOGRAM_SVG}</span>
+                <span>stock.workflowora.com</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        """
+
+    # =========================================================================
+    # LAYOUT 5: editorial_magazine_cover (Silk-Gradient Magazine Cover)
+    # =========================================================================
+    elif layout_name == "editorial_magazine_cover":
+        if is_cutout_or_bundle:
+            top_media_html = f"""
+              <img class="mag-blur" src="{data_uri}" alt="" />
+              <div class="mag-center-stage {'alpha-stage' if has_alpha else ''}">
+                <img src="{data_uri}" alt="" />
+              </div>
+            """
+        else:
+            top_media_html = f'<img class="mag-full" src="{data_uri}" alt="" />'
+
+        body = f"""
+        <style>
+          {COMMON_BASE_CSS}
+          .pin {{ background:{theme['deep']}; color:#ffffff; }}
+          .mag-full {{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }}
+          .mag-blur {{
+            position:absolute; inset:-30px; width:calc(100% + 60px); height:calc(100% + 60px);
+            object-fit:cover; filter:blur(36px) brightness(0.55);
+          }}
+          .mag-center-stage {{
+            position:absolute; top:140px; left:62px; right:62px; height:670px;
+            border-radius:24px; overflow:hidden; padding:24px;
+            background:#f7f5ef; display:flex; align-items:center; justify-content:center;
+            box-shadow:0 36px 80px rgba(0,0,0,0.48);
+          }}
+          .mag-center-stage img {{ width:100%; height:100%; object-fit:contain; }}
+          .mag-top-scrim {{
+            position:absolute; top:0; left:0; right:0; height:240px;
+            background:linear-gradient(180deg, rgba(8,10,10,0.72) 0%, rgba(8,10,10,0) 100%);
+            z-index:10;
+          }}
+          .mag-bot-scrim {{
+            position:absolute; bottom:0; left:0; right:0; height:760px;
+            background:linear-gradient(0deg, {theme['deep']} 0%, {theme['deep']}E8 44%, rgba(8,10,10,0.52) 76%, rgba(8,10,10,0) 100%);
+            z-index:10;
+          }}
+          .mag-header {{
+            position:absolute; top:48px; left:60px; right:60px; z-index:20;
+            display:flex; align-items:center; justify-content:space-between;
+            font-size:15px; font-weight:700; letter-spacing:0.22em; text-transform:uppercase;
+            color:rgba(255,255,255,0.88);
+          }}
+          .mag-body {{
+            position:absolute; left:60px; right:60px; bottom:62px; z-index:20;
+          }}
+          .mag-kicker {{
+            font-size:15px; font-weight:700; letter-spacing:0.2em; text-transform:uppercase;
+            color:{theme['gold']}; margin-bottom:18px;
+          }}
+          .mag-title {{
+            font-family:'Cormorant Garamond',Georgia,serif; font-size:{mag_px}px; font-weight:600;
+            line-height:1.05; letter-spacing:-0.01em; color:#ffffff; margin-bottom:28px;
+          }}
+          .mag-title .serif-accent {{ color:{theme['gold']}; }}
+          .mag-rule {{ width:96px; height:2px; background:{theme['gold']}; margin-bottom:24px; }}
+          .mag-foot {{
+            display:flex; align-items:center; justify-content:space-between;
+            font-size:16px; color:rgba(255,255,255,0.82); letter-spacing:0.06em;
+          }}
+          .mag-badge {{
+            padding:8px 18px; border-radius:999px;
+            background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.28);
+            font-size:14px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:#fff;
+          }}
+        </style>
+        <div class="pin">
+          {top_media_html}
+          <div class="mag-top-scrim"></div>
+          <div class="mag-bot-scrim"></div>
+          <div class="grain"></div>
+          <div class="mag-header">
+            <span>WORKFLOWORA ATELIER</span>
+            <span>{esc(archive_code)}</span>
+          </div>
+          <div class="mag-body">
+            <div class="mag-kicker">{esc(cat_upper)}</div>
+            <h1 class="mag-title">{headline_html}</h1>
+            <div class="mag-rule"></div>
+            <div class="mag-foot">
+              <span class="mag-badge">{esc(badge)}</span>
+              <span>stock.workflowora.com</span>
+            </div>
+          </div>
+        </div>
+        """
+
+    # =========================================================================
+    # LAYOUT 6: quiet_gallery_plate (Museum Minimalist — Organic Anti-Spam)
+    # =========================================================================
+    else:
+        art_bg = "alpha-stage" if has_alpha else "gal-inner"
+        img_fit = "contain" if is_cutout_or_bundle else "cover"
+        img_pad = "22px" if is_cutout_or_bundle else "0"
+        body = f"""
+        <style>
+          {COMMON_BASE_CSS}
+          .pin {{
+            background: {theme['mat']};
+            padding: 86px 70px 76px;
+            display:flex; flex-direction:column; align-items:center; justify-content:space-between;
+            color:#181715;
+          }}
+          .inner-mat {{
+            position:absolute; inset:34px;
+            border:1px solid rgba(20,19,17,0.11);
+            border-radius:16px; pointer-events:none;
+          }}
+          .gal-frame {{
+            width:100%; height:930px;
+            border-radius:16px; overflow:hidden;
+            background:#ffffff; padding:18px;
+            box-shadow:0 30px 70px rgba(20,19,17,0.12), 0 4px 12px rgba(20,19,17,0.05);
+          }}
+          .gal-media {{
+            width:100%; height:100%; border-radius:10px; overflow:hidden;
+            display:flex; align-items:center; justify-content:center;
+            padding:{img_pad};
+          }}
+          .gal-inner {{ background:#f3efe7; }}
+          .gal-media img {{ width:100%; height:100%; object-fit:{img_fit}; }}
+          .plaque {{
+            width:100%; text-align:center; padding:0 24px;
+          }}
+          .plaque-title {{
+            font-family:'Cormorant Garamond',Georgia,serif; font-size:{min(54, title_px + 4)}px; font-weight:600;
+            line-height:1.12; color:#151412; margin-bottom:16px;
+          }}
+          .plaque-title .serif-accent {{ color:{theme['jewel_top']}; }}
+          .plaque-meta {{
+            font-size:15px; font-weight:700; letter-spacing:0.18em; text-transform:uppercase;
+            color:#6d685e; margin-bottom:18px;
+          }}
+          .plaque-sw {{ display:inline-flex; align-items:center; gap:10px; }}
+          .sw-dot {{ width:14px; height:14px; border-radius:50%; display:inline-block; border:1.5px solid #ffffff; box-shadow:0 1px 4px rgba(0,0,0,0.18); }}
+        </style>
+        <div class="pin">
+          <div class="grain"></div>
+          <div class="inner-mat"></div>
+          <div class="gal-frame">
+            <div class="gal-media {art_bg}"><img src="{data_uri}" alt="" /></div>
+          </div>
+          <div class="plaque">
+            <h1 class="plaque-title">{headline_html}</h1>
+            <div class="plaque-meta">{esc(badge)} &nbsp;•&nbsp; {esc(cat_short)} &nbsp;•&nbsp; WORKFLOWORA</div>
+            <div class="plaque-sw">{swatches_dots_html}</div>
+          </div>
+        </div>
+        """
+
+    return f"<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'></head><body>{body}</body></html>"
+
+
+# =============================================================================
+# 5. HIGH-DPI HEADLESS CHROME RENDERER (PLAYWRIGHT -> 2X RETINA -> LANCZOS JPG)
+# =============================================================================
+class AtelierChromeRenderer:
+    def __init__(self):
+        self._pw = None
+        self._browser = None
+        self._page = None
+        self._chrome_bin = (
+            shutil.which("google-chrome")
+            or shutil.which("google-chrome-stable")
+            or shutil.which("chromium")
+            or shutil.which("chromium-browser")
+        )
+
+    def __enter__(self):
+        if HAS_PLAYWRIGHT:
+            self._pw = sync_playwright().start()
+            launch_kwargs = {
+                "headless": True,
+                "args": ["--no-sandbox", "--disable-dev-shm-usage", "--font-render-hinting=none"],
+            }
+            if self._chrome_bin:
+                launch_kwargs["executable_path"] = self._chrome_bin
+            self._browser = self._pw.chromium.launch(**launch_kwargs)
+            ctx = self._browser.new_context(
+                viewport={"width": PIN_W, "height": PIN_H},
+                device_scale_factor=2,
+            )
+            self._page = ctx.new_page()
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        if self._browser:
+            try:
+                self._browser.close()
+            except Exception:
+                pass
+        if self._pw:
+            try:
+                self._pw.stop()
+            except Exception:
+                pass
+
+    def render_html_to_jpg(self, html_doc: str, out_jpg_path: str) -> bool:
+        os.makedirs(os.path.dirname(out_jpg_path), exist_ok=True)
+        with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as tf:
+            tmp_png = tf.name
+
+        try:
+            if self._page is not None:
+                self._page.set_content(html_doc, wait_until="networkidle", timeout=30000)
+                self._page.evaluate("() => document.fonts ? document.fonts.ready : Promise.resolve()")
+                self._page.wait_for_timeout(150)
+                self._page.screenshot(path=tmp_png, full_page=False, type="png")
+            elif self._chrome_bin:
+                with tempfile.NamedTemporaryFile("w", suffix=".html", encoding="utf-8", delete=False) as hf:
+                    hf.write(html_doc)
+                    tmp_html = hf.name
+                try:
+                    cmd = [
+                        self._chrome_bin,
+                        "--headless=new",
+                        "--no-sandbox",
+                        "--disable-gpu",
+                        "--hide-scrollbars",
+                        f"--window-size={PIN_W},{PIN_H}",
+                        "--force-device-scale-factor=2",
+                        "--virtual-time-budget=6000",
+                        f"--screenshot={tmp_png}",
+                        f"file://{os.path.abspath(tmp_html)}",
+                    ]
+                    subprocess.run(cmd, check=True, capture_output=True, timeout=45)
+                finally:
+                    if os.path.exists(tmp_html):
+                        os.remove(tmp_html)
+            else:
+                return False
+
+            # Downsample 2x Retina PNG (2000x3000) -> razor-sharp 1000x1500 progressive JPEG
+            im = Image.open(tmp_png).convert("RGB")
+            if im.size != (PIN_W, PIN_H):
+                im = im.resize((PIN_W, PIN_H), Image.Resampling.LANCZOS)
+            im.save(out_jpg_path, "JPEG", quality=93, subsampling=0, optimize=True, progressive=True)
+            return True
+        finally:
+            if os.path.exists(tmp_png):
+                os.remove(tmp_png)
+
+
+# =============================================================================
+# 6. SMART ANTI-SPAM SELECTION & RSS 2.0 XML BUILDER
 # =============================================================================
 def is_seasonal_holiday(asset: dict) -> bool:
     hay = f"{asset.get('title', '')} {asset.get('category', '')}".lower()
@@ -671,6 +1246,8 @@ def build_public_url(rel_or_url: str) -> tuple:
 
 
 def pick_next_assets(assets: list, published_ids: set, skip_ids: set, count: int, last_cat: str, last_type: str) -> list:
+    if count <= 0:
+        return []
     candidates = [
         a for a in assets
         if a.get("id")
@@ -694,18 +1271,15 @@ def pick_next_assets(assets: list, published_ids: set, skip_ids: set, count: int
     used_types = {last_type} if last_type else set()
     used_cats = {last_cat} if last_cat else set()
 
-    # Pass 1: maximize diversity across both type & category (and differ from yesterday's last item)
     for asset in candidates:
         if len(chosen) >= count:
             break
-        t = asset.get("type", "")
-        c = asset.get("category", "")
+        t, c = asset.get("type", ""), asset.get("category", "")
         if t not in used_types and c not in used_cats:
             chosen.append(asset)
             used_types.add(t)
             used_cats.add(c)
 
-    # Pass 2: differ at least on category
     if len(chosen) < count:
         chosen_ids = {a["id"] for a in chosen}
         for asset in candidates:
@@ -716,7 +1290,6 @@ def pick_next_assets(assets: list, published_ids: set, skip_ids: set, count: int
                 chosen_ids.add(asset["id"])
                 used_cats.add(asset.get("category", ""))
 
-    # Pass 3: fill remaining
     if len(chosen) < count:
         chosen_ids = {a["id"] for a in chosen}
         for asset in candidates:
@@ -791,6 +1364,24 @@ def generate_rss_xml(published_records: list, asset_map: dict, now_utc: datetime
     return "\n".join(lines)
 
 
+def render_single_asset_pin(renderer: AtelierChromeRenderer, asset: dict, layout_idx: int, issue_num: int, out_path: str) -> tuple:
+    local_thumb = resolve_local_thumbnail(asset)
+    if not local_thumb:
+        return False, "original_fallback"
+
+    data_uri, w, h, has_alpha, pil_img = image_to_data_uri(local_thumb)
+    is_vertical = (h > w * 1.12) or (str(asset.get("orientation", "")).lower() == "vertical")
+    theme = extract_luxury_palette(pil_img, asset)
+    chosen_layout = (
+        VERTICAL_LAYOUTS[layout_idx % len(VERTICAL_LAYOUTS)]
+        if is_vertical
+        else LAYOUT_NAMES[layout_idx % len(LAYOUT_NAMES)]
+    )
+    html_doc = build_pin_html(asset, data_uri, has_alpha, is_vertical, theme, chosen_layout, issue_num)
+    ok = renderer.render_html_to_jpg(html_doc, out_path)
+    return ok, (chosen_layout if ok else "original_fallback")
+
+
 def main() -> int:
     assets = load_catalog_assets(CATALOG_PATH)
     asset_map = {a["id"]: a for a in assets if a.get("id")}
@@ -811,47 +1402,58 @@ def main() -> int:
     now_utc = datetime.now(timezone.utc).replace(microsecond=0)
     next_batch = pick_next_assets(assets, published_ids, skip_ids, PINS_PER_DAY, last_cat, last_type)
 
-    if not next_batch and os.path.exists(FEED_PATH):
-        print(f"All {len(published_ids)} eligible catalog assets are already in the Pinterest RSS feed.")
+    need_regen = [
+        (i, rec)
+        for i, rec in enumerate(published_records)
+        if REGENERATE_EXISTING and rec.get("engine") != ENGINE_VERSION and rec.get("id") in asset_map
+    ]
+
+    if not next_batch and not need_regen and os.path.exists(FEED_PATH):
+        print(f"All {len(published_ids)} eligible catalog assets are already up-to-date in {FEED_PATH}.")
         return 0
 
-    for idx, asset in enumerate(next_batch):
-        aid = asset["id"]
-        layout_name = LAYOUT_NAMES[layout_cursor % len(LAYOUT_NAMES)]
-        copy_variant = (layout_cursor + stable_seed(aid)) % 6
-        layout_cursor += 1
+    with AtelierChromeRenderer() as renderer:
+        # Optional one-time upgrade of existing pins to Atelier Luxury v3.0
+        for rec_idx, rec in need_regen:
+            aid = rec["id"]
+            asset = asset_map[aid]
+            pin_rel = f"{PINS_DIR.rstrip('/')}/{aid}-pin.jpg"
+            ok, chosen_layout = render_single_asset_pin(renderer, asset, rec_idx, rec_idx + 1, pin_rel)
+            if ok:
+                rec["pin_image"] = pin_rel
+                rec["layout"] = chosen_layout
+                rec["engine"] = ENGINE_VERSION
+                print(f"Upgraded existing pin to v3.0: {aid} | layout={chosen_layout}")
 
-        # Render unique 2:3 (1000x1500) Pin image into media/pins/<id>-pin.jpg
-        pin_rel_path = f"{PINS_DIR.rstrip('/')}/{aid}-pin.jpg"
-        local_thumb = resolve_local_thumbnail(asset)
-        made_pin = False
-        if local_thumb:
-            try:
-                made_pin = render_pin_2x3(local_thumb, asset, layout_name, pin_rel_path)
-            except Exception as exc:
-                print(f"Warning: 2:3 render failed for {aid} ({exc}); falling back to original thumbnail.")
+        # Drip today's fresh unique luxury Pins
+        for idx, asset in enumerate(next_batch):
+            aid = asset["id"]
+            issue_num = len(published_records) + 1
+            copy_variant = (layout_cursor + stable_seed(aid)) % 6
+            pin_rel = f"{PINS_DIR.rstrip('/')}/{aid}-pin.jpg"
+            ok, chosen_layout = render_single_asset_pin(renderer, asset, layout_cursor, issue_num, pin_rel)
+            layout_cursor += 1
 
-        item_dt = now_utc.replace(second=(now_utc.second + idx) % 60)
-        pin_title = build_pin_title(asset, copy_variant)
-        pin_desc = build_pin_description(asset, copy_variant)
+            item_dt = now_utc.replace(second=(now_utc.second + idx) % 60)
+            pin_title = build_pin_title(asset, copy_variant)
+            pin_desc = build_pin_description(asset, copy_variant)
 
-        published_records.append({
-            "id": aid,
-            "title": asset.get("title", ""),
-            "pin_title": pin_title,
-            "pin_description": pin_desc,
-            "layout": layout_name if made_pin else "original_fallback",
-            "copy_variant": copy_variant,
-            "pin_image": pin_rel_path if made_pin else "",
-            "pubDate_iso": item_dt.isoformat(),
-        })
-        print(
-            f"Dripped {aid} | layout={layout_name if made_pin else 'fallback'} | "
-            f"title={pin_title}"
-        )
+            published_records.append({
+                "id": aid,
+                "title": asset.get("title", ""),
+                "pin_title": pin_title,
+                "pin_description": pin_desc,
+                "layout": chosen_layout,
+                "engine": ENGINE_VERSION if ok else "fallback",
+                "copy_variant": copy_variant,
+                "pin_image": pin_rel if ok else "",
+                "pubDate_iso": item_dt.isoformat(),
+            })
+            print(f"Dripped v3.0 Pin: {aid} | layout={chosen_layout} | title={pin_title}")
 
     state["published"] = published_records
     state["layout_cursor"] = layout_cursor
+    state["engine_version"] = ENGINE_VERSION
     state["last_run_utc"] = now_utc.isoformat()
     state["total_published"] = len(published_records)
     state["total_catalog_assets"] = len(assets)
