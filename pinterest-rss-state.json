@@ -75,12 +75,34 @@
       "copy_variant": 1,
       "pin_image": "media/pins/wf-vid-013-pin.jpg",
       "pubDate_iso": "2026-12-30T05:07:00+00:00"
+    },
+    {
+      "id": "wf-bnd-082",
+      "title": "Editorial Minimalist Vector Backgrounds Vol. 2 — 50× EPS Vector Bundle",
+      "pin_title": "Editorial Minimalist Vector Backgrounds Vol. 2 | 50× Eps & 8K Bundle",
+      "pin_description": "A curated studio collection of 50 editorial minimalist vector backgrounds crafted for modern pitch decks, website hero sections, YouTube thumbnails, brand identities, book covers, and high-end social media layouts. Includes 50× 100% Editable EPS Vector Files (infinitely scalable with customizable colors and shapes) plus a Free Bonus of 50× Ready-to-Use 8K JPG Masters (300 DPI) for Canva, Figma, and instant drag-and-drop workflows. Delivered in a clean, organized ZIP archive with...",
+      "layout": "editorial_magazine_cover",
+      "engine": "atelier_v3",
+      "copy_variant": 1,
+      "pin_image": "media/pins/wf-bnd-082-pin.jpg",
+      "pubDate_iso": "2026-12-30T15:45:29+00:00"
+    },
+    {
+      "id": "wf-img-004",
+      "title": "Raised Bed Drainage Scupper with Steel Filter — 8K Transparent PNG",
+      "pin_title": "Raised Bed Drainage Scupper with Steel Filter | 8K Transparent Png",
+      "pin_description": "Crisp 8K architectural studio cutout of a raised bed drainage scupper insert fitted with a perforated stainless steel filter. Isolated on a clean transparent background for landscape architecture diagrams, product brochures, and instructional visuals. Ready to drop into posters, brand decks, thumbnails, and editorial layouts. No subscription required. #DrainageScupper #StainlessSteel",
+      "layout": "quiet_gallery_plate",
+      "engine": "atelier_v3",
+      "copy_variant": 1,
+      "pin_image": "media/pins/wf-img-004-pin.jpg",
+      "pubDate_iso": "2026-12-30T15:45:30+00:00"
     }
   ],
   "skip_ids": [],
-  "last_run_utc": "2026-12-30T05:07:59+00:00",
-  "total_published": 8,
-  "total_catalog_assets": 110,
-  "layout_cursor": 4,
+  "last_run_utc": "2026-12-30T15:45:29+00:00",
+  "total_published": 10,
+  "total_catalog_assets": 111,
+  "layout_cursor": 6,
   "engine_version": "atelier_v3"
 }
