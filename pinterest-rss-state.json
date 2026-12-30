@@ -19,10 +19,31 @@
       "id": "wf-vid-002",
       "title": "Layered Puff Pastry Dough Folding — 4K 60fps Loop",
       "pubDate_iso": "2026-12-30T04:05:26+00:00"
+    },
+    {
+      "id": "wf-bnd-081",
+      "title": "Editorial Minimalist Vector Backgrounds Vol. 1 — 40× EPS Vector Bundle",
+      "pin_title": "Editorial Minimalist Vector Backgrounds Vol. 1 (Royalty-Free Master)",
+      "pin_description": "A curated studio collection of 40 editorial minimalist vector backgrounds crafted for modern pitch decks, website hero sections, YouTube thumbnails, brand identities, book covers, and high-end social media layouts. Includes 40× 100% Editable EPS Vector Files (infinitely scalable with customizable colors and shapes) plus a Free Bonus of 40× Ready-to-Use 8K JPG Masters (300 DPI) for Canva, Figma, and instant drag-and-drop workflows. Delivered in a clean, organized ZIP archive with...",
+      "layout": "editorial_card",
+      "copy_variant": 4,
+      "pin_image": "media/pins/wf-bnd-081-pin.jpg",
+      "pubDate_iso": "2026-12-30T04:32:55+00:00"
+    },
+    {
+      "id": "wf-img-003",
+      "title": "Brown Wool Fabric Swatch with Buttonhole & Button — 8K Transparent PNG",
+      "pin_title": "Brown Wool Fabric Swatch with Buttonhole & Button — Clean Commercial Asset",
+      "pin_description": "High-detail 8K macro studio cutout of a brown wool fabric swatch featuring a stitched corded buttonhole and matching button. Isolated on a clean transparent background for fashion mockups, textile presentations, editorial collages, and commercial designs. Inspect full resolution (7680 × 4320 px (8K UHD • 300 DPI • Transparent PNG)) and color harmony before downloading. #WoolFabric #FabricSwatch #Buttonhole #Button",
+      "layout": "glass_blur_float",
+      "copy_variant": 2,
+      "pin_image": "media/pins/wf-img-003-pin.jpg",
+      "pubDate_iso": "2026-12-30T04:32:56+00:00"
     }
   ],
   "skip_ids": [],
-  "last_run_utc": "2026-12-30T04:05:25+00:00",
-  "total_published": 4,
-  "total_catalog_assets": 110
+  "last_run_utc": "2026-12-30T04:32:55+00:00",
+  "total_published": 6,
+  "total_catalog_assets": 110,
+  "layout_cursor": 2
 }
