@@ -2,12 +2,12 @@ name: Pinterest RSS Auto-Publish Feed
 
 on:
   schedule:
-    # Runs daily at 08:00 UTC (2:00 PM Bangladesh Time / morning US East Coast)
+    # Runs daily at 08:00 UTC (2:00 PM Bangladesh Time / morning EU / pre-US peak)
     - cron: "0 8 * * *"
   workflow_dispatch:
     inputs:
       pins_per_day:
-        description: "Number of new assets to drip into pinterest-feed.xml on this run"
+        description: "Number of new unique 2:3 Pins to drip into pinterest-feed.xml on this run"
         required: false
         default: "2"
 
@@ -25,24 +25,29 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Generate updated Pinterest RSS feed
+      - name: Set up Python & Pillow for 2:3 Pin rendering
+        run: |
+          python3 -m pip install --quiet --upgrade Pillow
+
+      - name: Generate unique 2:3 Pinterest Pins & update RSS feed
         env:
           SITE_URL: "https://stock.workflowora.com"
           CATALOG_PATH: "catalog.js"
           STATE_PATH: "pinterest-rss-state.json"
           FEED_PATH: "pinterest-feed.xml"
+          PINS_DIR: "media/pins"
           PINS_PER_DAY: ${{ inputs.pins_per_day || '2' }}
           MAX_FEED_ITEMS: "60"
         run: python3 scripts/generate_pinterest_rss.py
 
-      - name: Commit and push feed updates
+      - name: Commit and push 2:3 Pins & RSS feed updates
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add pinterest-feed.xml pinterest-rss-state.json
+          git add pinterest-feed.xml pinterest-rss-state.json media/pins/
           if git diff --cached --quiet; then
-            echo "No new RSS feed changes to commit."
+            echo "No new Pinterest RSS updates to commit."
           else
-            git commit -m "chore(pinterest-rss): drip daily stock assets to feed"
+            git commit -m "chore(pinterest-rss): drip daily unique 2:3 stock pins"
             git push
           fi
