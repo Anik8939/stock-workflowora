@@ -1,0 +1,48 @@
+name: Pinterest RSS Auto-Publish Feed
+
+on:
+  schedule:
+    # Runs daily at 08:00 UTC (2:00 PM Bangladesh Time / morning US East Coast)
+    - cron: "0 8 * * *"
+  workflow_dispatch:
+    inputs:
+      pins_per_day:
+        description: "Number of new assets to drip into pinterest-feed.xml on this run"
+        required: false
+        default: "2"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pinterest-rss-feed
+  cancel-in-progress: false
+
+jobs:
+  update-pinterest-rss:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate updated Pinterest RSS feed
+        env:
+          SITE_URL: "https://stock.workflowora.com"
+          CATALOG_PATH: "catalog.js"
+          STATE_PATH: "pinterest-rss-state.json"
+          FEED_PATH: "pinterest-feed.xml"
+          PINS_PER_DAY: ${{ inputs.pins_per_day || '2' }}
+          MAX_FEED_ITEMS: "60"
+        run: python3 scripts/generate_pinterest_rss.py
+
+      - name: Commit and push feed updates
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pinterest-feed.xml pinterest-rss-state.json
+          if git diff --cached --quiet; then
+            echo "No new RSS feed changes to commit."
+          else
+            git commit -m "chore(pinterest-rss): drip daily stock assets to feed"
+            git push
+          fi
