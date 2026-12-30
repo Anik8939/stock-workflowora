@@ -1715,8 +1715,14 @@
 
   function checkDeepLink() {
     const hash = window.location.hash || "";
+    let targetId = "";
     if (hash.startsWith("#asset=")) {
-      const targetId = decodeURIComponent(hash.replace("#asset=", ""));
+      targetId = decodeURIComponent(hash.replace("#asset=", ""));
+    } else {
+      const qAsset = new URLSearchParams(window.location.search || "").get("asset");
+      if (qAsset) targetId = qAsset.trim();
+    }
+    if (targetId) {
       const found = assets.find((a) => a.id === targetId);
       if (found) openDetailModal(found);
     }
