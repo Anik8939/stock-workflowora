@@ -97,12 +97,34 @@
       "copy_variant": 1,
       "pin_image": "media/pins/wf-img-004-pin.jpg",
       "pubDate_iso": "2026-12-30T15:45:30+00:00"
+    },
+    {
+      "id": "wf-bnd-083",
+      "title": "Hyper-Realistic Luxury Product Mockups & Objects — 42× EPS Vector Bundle",
+      "pin_title": "3D Icons: Hyper-Realistic Luxury Product Mockups & Objects",
+      "pin_description": "A premium studio collection of 42 hyper-realistic luxury product mockups and commercial vector objects — featuring cosmetics, perfume bottles, Swiss watches, smartphones, laptops, metal credit cards, coffee & barware, headphones, candles, and studio accessories. Includes 42× 100% Editable EPS Vector Files (infinitely scalable with customizable colors and layers) plus a Free Bonus of 42× Ready-to-Use 8K JPG Masters (300 DPI) for Canva, Figma, and instant drag-and-drop workflows...",
+      "layout": "atelier_monograph",
+      "engine": "atelier_v3",
+      "copy_variant": 3,
+      "pin_image": "media/pins/wf-bnd-083-pin.jpg",
+      "pubDate_iso": "2026-12-31T12:47:32+00:00"
+    },
+    {
+      "id": "wf-vid-014",
+      "title": "Minimalist Sunset Mountain Range Horizon — 4K 60fps Loop",
+      "pin_title": "Nature: Minimalist Sunset Mountain Range Horizon",
+      "pin_description": "Warm stylized mountain range silhouette bathed in glowing sunset light under a clean horizon sky. One-time commercial license ($19) — download clean files directly at Workflowora Stock.",
+      "layout": "obsidian_cinema",
+      "engine": "atelier_v3",
+      "copy_variant": 3,
+      "pin_image": "media/pins/wf-vid-014-pin.jpg",
+      "pubDate_iso": "2026-12-31T12:47:33+00:00"
     }
   ],
   "skip_ids": [],
-  "last_run_utc": "2026-12-30T15:45:29+00:00",
-  "total_published": 10,
-  "total_catalog_assets": 111,
-  "layout_cursor": 6,
+  "last_run_utc": "2026-12-31T12:47:32+00:00",
+  "total_published": 12,
+  "total_catalog_assets": 130,
+  "layout_cursor": 8,
   "engine_version": "atelier_v3"
 }
