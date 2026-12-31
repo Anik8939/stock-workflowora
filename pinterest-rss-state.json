@@ -119,12 +119,34 @@
       "copy_variant": 3,
       "pin_image": "media/pins/wf-vid-014-pin.jpg",
       "pubDate_iso": "2026-12-31T12:47:33+00:00"
+    },
+    {
+      "id": "wf-bnd-084",
+      "title": "Hyper-Realistic Luxury Product Mockups & Objects Vol. 2 — 48× EPS Vector Bundle",
+      "pin_title": "Hyper-Realistic Luxury Product Mockups & Objects Vol. 2 — 48× EPS Vector Bundle",
+      "pin_description": "Volume 2 of our studio collection featuring 48 hyper-realistic luxury & vintage vector objects — including brass instruments (hourglass, telescope, balance scale, compass), culinary & gourmet items (moka pot, copper cookware, ramen, macarons, champagne), retro audio gear, mechanical keyboard, faceted gemstones, chess & backgammon sets, leather travel goods, and editorial desk accessories. Includes 48× 100% Editable EPS Vector Files (infinitely scalable with customizable colors and...",
+      "layout": "jewel_split_atelier",
+      "engine": "atelier_v3",
+      "copy_variant": 0,
+      "pin_image": "media/pins/wf-bnd-084-pin.jpg",
+      "pubDate_iso": "2026-12-31T15:57:09+00:00"
+    },
+    {
+      "id": "wf-img-005",
+      "title": "Abstract Swirling Iridescent Ribbon — 8K Transparent PNG",
+      "pin_title": "Abstract Swirling Iridescent Ribbon",
+      "pin_description": "High-detail 8K 3D render of an abstract swirling iridescent metallic ribbon with luminous reflections. Isolated on a clean transparent background for hero banners, brand visuals, posters, and editorial designs. Preview frame-by-frame or license the clean 8k transparent png master directly. #AbstractWaves #Iridescent",
+      "layout": "frosted_ambient_glass",
+      "engine": "atelier_v3",
+      "copy_variant": 5,
+      "pin_image": "media/pins/wf-img-005-pin.jpg",
+      "pubDate_iso": "2026-12-31T15:57:10+00:00"
     }
   ],
   "skip_ids": [],
-  "last_run_utc": "2026-12-31T12:47:32+00:00",
-  "total_published": 12,
+  "last_run_utc": "2026-12-31T15:57:09+00:00",
+  "total_published": 14,
   "total_catalog_assets": 130,
-  "layout_cursor": 8,
+  "layout_cursor": 10,
   "engine_version": "atelier_v3"
 }
