@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Workflowora Stock — Atelier Luxury 2:3 Pinterest RSS Engine (v3.0)
+Workflowora Stock — Atelier Luxury 2:3 Pinterest RSS Engine (v3.1)
 ==================================================================
 Renders studio-grade, Figma/magazine-quality 1000x1500 (2:3) Pinterest Pins
 using HTML/CSS + Headless Chrome (Playwright) at 2x Retina supersampling
@@ -27,7 +27,7 @@ import subprocess
 import sys
 import tempfile
 import urllib.parse
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from email.utils import format_datetime
 from xml.sax.saxutils import escape as xml_escape
 
@@ -148,6 +148,14 @@ def esc(text: str) -> str:
 # =============================================================================
 # 2. METADATA & ANTI-SPAM COPY ENGINE
 # =============================================================================
+def is_transparent_cutout(asset: dict) -> bool:
+    hay = " ".join(
+        str(asset.get(k, "") or "")
+        for k in ("badge", "resolution", "format", "category", "title")
+    ).lower()
+    return any(tok in hay for tok in ("transparent", "alpha", "isolated png", "cutout"))
+
+
 def get_short_badge(asset: dict) -> str:
     t = str(asset.get("type", "")).lower()
     res = str(asset.get("resolution", ""))
@@ -159,7 +167,12 @@ def get_short_badge(asset: dict) -> str:
             return f"{cnt_prefix}EPS & 8K BUNDLE"
         return f"{cnt_prefix}4K PNG BUNDLE"
     if t == "image":
-        return "8K TRANSPARENT PNG" if "8K" in res.upper() else "STUDIO VISUAL"
+        if is_transparent_cutout(asset):
+            return "8K TRANSPARENT PNG" if "8K" in res.upper() else "TRANSPARENT PNG"
+        return "8K STOCK IMAGE" if "8K" in res.upper() else "STUDIO VISUAL"
+    badge_raw = str(asset.get("badge", "")).upper()
+    if "MORPH" in badge_raw or "SIGNATURE" in badge_raw:
+        return badge_raw[:24]
     return "4K 60FPS LOOP" if "60" in str(asset.get("fps", "")) or "60fps" in title.lower() else "4K MOTION LOOP"
 
 
@@ -182,7 +195,7 @@ def get_short_format(asset: dict) -> str:
         res = str(asset.get("resolution", "")).upper()
         return "ZIP (EPS + 8K)" if "EPS" in res else "ZIP (ALPHA PNG)"
     if t == "image":
-        return "ALPHA PNG"
+        return "ALPHA PNG" if is_transparent_cutout(asset) else "8K JPG / PNG"
     return "MP4 / MOV • 60FPS"
 
 
@@ -458,7 +471,7 @@ def build_pin_html(asset: dict, data_uri: str, has_alpha: bool, is_vertical: boo
     badge = get_short_badge(asset)
     res_short = get_short_resolution(asset)
     fmt_short = get_short_format(asset)
-    is_cutout_or_bundle = has_alpha or asset.get("type") in ("bundle", "image")
+    is_cutout_or_bundle = has_alpha or asset.get("type") == "bundle" or is_transparent_cutout(asset)
     archive_code = f"NO. {issue_num:03d}"
 
     swatches_html = "".join(
@@ -1302,6 +1315,26 @@ def pick_next_assets(assets: list, published_ids: set, skip_ids: set, count: int
     return chosen
 
 
+def inspect_local_image(rel_or_url: str) -> tuple:
+    """Returns (byte_size, width, height) for a local image file, or (0, 0, 0) if unavailable."""
+    val = str(rel_or_url or "").strip()
+    if not val or val.startswith(("http://", "https://")):
+        return 0, 0, 0
+    rel = val.lstrip("/").replace("\\", "/")
+    candidates = [rel, urllib.parse.unquote(rel)]
+    for path in candidates:
+        if os.path.isfile(path):
+            size = os.path.getsize(path)
+            w, h = 0, 0
+            try:
+                with Image.open(path) as im:
+                    w, h = im.size
+            except Exception:
+                pass
+            return size, w, h
+    return 0, 0, 0
+
+
 def generate_rss_xml(published_records: list, asset_map: dict, now_utc: datetime) -> str:
     recent = list(reversed(published_records[-MAX_FEED_ITEMS:]))
     build_date = format_datetime(now_utc)
@@ -1330,7 +1363,7 @@ def generate_rss_xml(published_records: list, asset_map: dict, now_utc: datetime
         desc = rec.get("pin_description") or build_pin_description(asset, variant)
 
         encoded_id = urllib.parse.quote(asset_id, safe="-_.")
-        item_link = f"{SITE_URL}/?asset={encoded_id}#asset={encoded_id}"
+        item_link = f"{SITE_URL}/?asset={encoded_id}"
 
         pin_rel = rec.get("pin_image") or ""
         img_source = pin_rel if pin_rel else asset.get("thumbnail", "")
@@ -1338,12 +1371,26 @@ def generate_rss_xml(published_records: list, asset_map: dict, now_utc: datetime
         if not img_url:
             continue
 
+        img_bytes, img_w, img_h = inspect_local_image(img_source)
+        if not img_w or not img_h:
+            img_w, img_h = (PIN_W, PIN_H) if pin_rel else (1920, 1080)
+
         pub_dt = datetime.fromisoformat(rec["pubDate_iso"])
         pub_rfc2822 = format_datetime(pub_dt)
         guid = f"workflowora-stock-{asset_id}"
         category = clean_text(asset.get("category", "Stock Assets"))
 
-        lines.extend([
+        enclosure_line = (
+            f'      <enclosure url="{xml_escape(img_url)}" length="{img_bytes}" type="{xml_escape(img_mime)}" />'
+            if img_bytes > 0
+            else None
+        )
+        media_line = (
+            f'      <media:content url="{xml_escape(img_url)}" medium="image" '
+            f'type="{xml_escape(img_mime)}" width="{img_w}" height="{img_h}" />'
+        )
+
+        item_lines = [
             "    <item>",
             f"      <title>{xml_escape(title)}</title>",
             f"      <link>{xml_escape(item_link)}</link>",
@@ -1351,10 +1398,14 @@ def generate_rss_xml(published_records: list, asset_map: dict, now_utc: datetime
             f"      <pubDate>{xml_escape(pub_rfc2822)}</pubDate>",
             f"      <category>{xml_escape(category)}</category>",
             f"      <description>{xml_escape(desc)}</description>",
-            f'      <enclosure url="{xml_escape(img_url)}" length="0" type="{xml_escape(img_mime)}" />',
-            f'      <media:content url="{xml_escape(img_url)}" medium="image" type="{xml_escape(img_mime)}" />',
+        ]
+        if enclosure_line:
+            item_lines.append(enclosure_line)
+        item_lines.extend([
+            media_line,
             "    </item>",
         ])
+        lines.extend(item_lines)
 
     lines.extend([
         "  </channel>",
@@ -1408,7 +1459,16 @@ def main() -> int:
         if REGENERATE_EXISTING and rec.get("engine") != ENGINE_VERSION and rec.get("id") in asset_map
     ]
 
-    if not next_batch and not need_regen and os.path.exists(FEED_PATH):
+    feed_needs_heal = True
+    if os.path.exists(FEED_PATH):
+        try:
+            with open(FEED_PATH, "r", encoding="utf-8") as ff:
+                existing_xml = ff.read()
+            feed_needs_heal = ('length="0"' in existing_xml) or ("#asset=" in existing_xml) or ('width="' not in existing_xml)
+        except Exception:
+            feed_needs_heal = True
+
+    if not next_batch and not need_regen and not feed_needs_heal:
         print(f"All {len(published_ids)} eligible catalog assets are already up-to-date in {FEED_PATH}.")
         return 0
 
@@ -1434,7 +1494,7 @@ def main() -> int:
             ok, chosen_layout = render_single_asset_pin(renderer, asset, layout_cursor, issue_num, pin_rel)
             layout_cursor += 1
 
-            item_dt = now_utc.replace(second=(now_utc.second + idx) % 60)
+            item_dt = now_utc + timedelta(seconds=idx)
             pin_title = build_pin_title(asset, copy_variant)
             pin_desc = build_pin_description(asset, copy_variant)
 
