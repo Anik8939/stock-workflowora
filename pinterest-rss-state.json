@@ -163,12 +163,34 @@
       "copy_variant": 1,
       "pin_image": "media/pins/wf-vid-015-pin.jpg",
       "pubDate_iso": "2027-01-01T16:20:26+00:00"
+    },
+    {
+      "id": "wf-bnd-112",
+      "title": "Hyper-Realistic Luxury Product Mockups & Objects Vol. 4 — 51× EPS Vector Bundle",
+      "pin_title": "Hyper-Realistic Luxury Product Mockups & Objects Vol. 4 (Royalty-Free Master)",
+      "pin_description": "Volume 4 of our flagship hyper-realistic luxury & vintage studio collection featuring 51 editable commercial vector objects and artisanal heritage flatlays — including antique brass instruments (orrery, armillary sphere, sextant, nautical barometers, chess clock, film projector, trumpet, vintage sewing machine, concierge bell, samovar) alongside curated culinary, coffee, and tabletop compositions. Includes 51× 100% Editable EPS Vector Files (infinitely scalable with customizable...",
+      "layout": "atelier_monograph",
+      "engine": "atelier_v3",
+      "copy_variant": 4,
+      "pin_image": "media/pins/wf-bnd-112-pin.jpg",
+      "pubDate_iso": "2027-01-02T15:02:03+00:00"
+    },
+    {
+      "id": "wf-img-006",
+      "title": "Black Rubber Seal Cross-Section — 8K Transparent PNG",
+      "pin_title": "Black Rubber Seal Cross-Section — Clean Studio Asset",
+      "pin_description": "Crisp 8K technical studio cutout showing a black rubber seal gasket cross-section profile. Isolated on a clean transparent background for engineering diagrams, product manuals, architectural specs, and explainer visuals. Inspect full resolution (7680 × 4320 px (8K UHD • 300 DPI • Transparent PNG)) and color harmony before downloading. #RubberSeal #CrossSection #GasketProfile #IndustrialDiagram",
+      "layout": "obsidian_cinema",
+      "engine": "atelier_v3",
+      "copy_variant": 2,
+      "pin_image": "media/pins/wf-img-006-pin.jpg",
+      "pubDate_iso": "2027-01-02T15:02:04+00:00"
     }
   ],
   "skip_ids": [],
-  "last_run_utc": "2027-01-01T16:20:25+00:00",
-  "total_published": 16,
+  "last_run_utc": "2027-01-02T15:02:03+00:00",
+  "total_published": 18,
   "total_catalog_assets": 130,
-  "layout_cursor": 12,
+  "layout_cursor": 14,
   "engine_version": "atelier_v3"
 }
